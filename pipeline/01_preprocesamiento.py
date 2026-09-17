@@ -158,7 +158,7 @@ def leer_parametros_camara(ruta_tif):
     Irradiance sin descontar antes esa ganancia, estarias corrigiendo
     la iluminacion DOS VECES de forma inconsistente: una vez porque la
     camara ya auto-compenso al capturar, y otra porque Irradiance vuelve
-    a corregir por el mismo cambio de luz. Hay que dejar el DN en una
+    a c orregir por el mismo cambio de luz. Hay que dejar el DN en una
     escala "por unidad de ganancia y tiempo" antes del segundo paso:
 
         DN_normalizado = (DN - BlackLevel) / (SensorGain * ExposureTime)
