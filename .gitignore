@@ -1,0 +1,44 @@
+# ---------------------------------------------------------------------------
+# Qué NO se versiona, y por qué.
+#
+# GitHub RECHAZA cualquier archivo individual de más de 100 MB. Las tres
+# primeras entradas chocan con ese límite de forma absoluta: no es una
+# preferencia, el push falla. Todas son regenerables o descargables.
+# ---------------------------------------------------------------------------
+
+# Cubos de pseudo-reflectancia: 24 archivos de 154 MB cada uno (3,7 GB).
+# Se regeneran con `python ejecutar_pipeline.py` a partir de datos/ (~3 min).
+pipeline/salidas/cubos/
+
+# Checkpoints de SAM2: 309 MB y 176 MB (485 MB).
+# Se descargan de Meta; ver GUIA_DE_USO.md. Solo hacen falta para metodo="sam2".
+modelos/
+
+# Respaldo comprimido de esta misma carpeta: 4 GB en un solo archivo.
+CLAUDE.zip
+
+# Copias completas de la tarjeta SD: 11 GB. Las 24 tomas del experimento ya
+# están, organizadas por planta y visita, en datos/. Se conserva únicamente la
+# subcarpeta de la Misión 4 que necesita 16_color_rgb_misiones.py (ver abajo).
+datos_crudos/*
+!datos_crudos/Mision4_040822026/
+datos_crudos/Mision4_040822026/*
+!datos_crudos/Mision4_040822026/DJI_202608041126_001/
+
+# Python
+__pycache__/
+*.pyc
+
+# LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# Estado local de Claude Code
+.claude/

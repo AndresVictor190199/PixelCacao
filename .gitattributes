@@ -1,0 +1,15 @@
+* text=auto
+
+*.npy   binary
+*.npz   binary
+*.TIF   binary
+*.tif   binary
+*.JPG   binary
+*.jpg   binary
+*.png   binary
+*.pdf   binary
+*.pt    binary
+*.zip   binary
+*.obs   binary
+*.bin   binary
+*.nav   binary
