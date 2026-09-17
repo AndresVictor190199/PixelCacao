@@ -64,8 +64,8 @@ Chlorophyll_Image_Analysis/
 ├── INFORME_METRICAS.md        qué mide cada métrica, cómo se calcula, qué dio
 ├── CLAUDE.md                  decisiones, problemas resueltos, historial
 ├── datos/                     ENTRADA: planta_XX/visita_YYYY-MM-DD/ (4 TIFF + JPG)
-├── datos_crudos/              copias originales de la tarjeta SD (Mision1..4)
-├── modelos/                   checkpoints de SAM2
+├── datos_crudos/              copias de la tarjeta SD      ◄ NO está en el repo
+├── modelos/                   checkpoints de SAM2          ◄ NO está en el repo
 ├── entregables/               informes finales html/pdf
 │   └── historial/             borradores conservados, no editar
 └── pipeline/
@@ -73,7 +73,7 @@ Chlorophyll_Image_Analysis/
     ├── ejecutar_pipeline.py   ← el que se corre para calcular índices
     ├── 01..14_*.py            librerías y análisis (ver tabla abajo)
     └── salidas/
-        ├── cubos/             24 cubos de reflectancia, COMPARTIDOS
+        ├── cubos/             24 cubos de reflectancia    ◄ NO está en el repo
         ├── espectral/         ┐
         ├── exg/               ├ un juego idéntico por método:
         ├── sam2/              ┘   pixeles/ mapas/ tablas/ figuras/
@@ -87,6 +87,86 @@ Chlorophyll_Image_Analysis/
 **El cubo de reflectancia no depende de la máscara**, por eso vive aparte y
 se reutiliza: probar otro método de segmentación no vuelve a tocar los TIFF
 crudos (que es lo más lento del pipeline, por el co-registro).
+
+---
+
+## Lo que NO viene en el repositorio
+
+**Al clonar faltan tres carpetas.** No es un olvido: GitHub rechaza en el push
+cualquier archivo individual de más de 100 MB, y estas lo superan holgadamente.
+Quedan listadas en `.gitignore` con la misma explicación.
+
+| carpeta que falta | tamaño | por qué no está | cómo conseguirla |
+|---|---|---|---|
+| `pipeline/salidas/cubos/` | 3,7 GB | 24 archivos de **154 MB cada uno** | **se regenera sola**: `python ejecutar_pipeline.py` (~15-20 min) |
+| `modelos/` | 485 MB | archivos de **309 y 176 MB** | descarga pública (ver abajo) |
+| `datos_crudos/` | 11 GB | 11 GB en un repo no es viable | **pedirla aparte** (solo si hace falta) |
+
+**Ninguna hace falta para empezar a trabajar.** `datos/` —los TIFF de las 24
+tomas— y todas las salidas ya calculadas (CSV, figuras, máscaras y los
+`_px.npy`) sí están en el repositorio, así que esto corre recién clonado:
+
+```bash
+cd pipeline
+python ejecutar_pipeline.py            # reconstruye los cubos + índices (~15-20 min)
+python 07_metricas_completas.py        # y a partir de aquí, todo lo demás
+python 06_estadisticas_avanzadas.py
+python 08_figuras_metricas.py
+python 17_descriptivos_mision.py
+```
+
+De esos, los scripts **06 y 17 ni siquiera necesitan los cubos** —leen los
+`_px.npy`, que sí están versionados— y **08** solo lee tablas CSV ya
+calculadas. El único que abre los cubos es **07**, porque recorre los 8
+índices píxel a píxel; por eso conviene correr `ejecutar_pipeline.py` primero.
+
+### Detalle de cada una
+
+**`pipeline/salidas/cubos/`** — no hay que pedirla a nadie. Son los cubos de
+pseudo-reflectancia que produce `01_preprocesamiento.py` a partir de los TIFF
+de `datos/`. `ejecutar_pipeline.py` los escribe si no existen y los reutiliza
+si ya están. **La primera corrida tarda ~15-20 min** porque tiene que hacer el
+co-registro ECC banda por banda de las 24 tomas; una vez escritos los cubos,
+las corridas siguientes bajan a ~2-3 min.
+
+> **Antes de esa primera corrida hay que ajustar una ruta.** `exiftool` está
+> hardcodeado en `01_preprocesamiento.py` (`EXIFTOOL_PATH`) apuntando a la
+> máquina de Victor. En otro equipo hay que instalar
+> [exiftool](https://exiftool.org/) y cambiar esa constante, o el
+> preprocesamiento falla al leer los metadatos XMP de cada banda. Ver
+> *Trampas conocidas* al final.
+
+**`modelos/`** — solo hace falta para `metodo="sam2"`, que en este experimento
+**no se usa**: el método elegido es ExG (ver la tabla de métodos más arriba).
+Si se quiere correr SAM2 de todos modos, son los checkpoints
+`sam2.1_hiera_small.pt` y `sam2.1_hiera_base_plus.pt` del repositorio oficial
+de Meta ([facebookresearch/sam2](https://github.com/facebookresearch/sam2),
+sección *Download Checkpoints*), colocados directamente dentro de `modelos/`.
+Requieren además `torch` con CUDA cu128 — ver *Trampas conocidas* al final.
+
+**`datos_crudos/`** — son las copias completas de la tarjeta SD de las cuatro
+salidas de campo. **Las 24 tomas del experimento ya están en `datos/`**, así
+que esta carpeta solo se necesita para revisar material que no entró en el
+análisis. La única parte imprescindible —las 8 fotos RGB de la Misión 4 que
+usa `16_color_rgb_misiones.py`— **sí está versionada**, en
+`datos_crudos/Mision4_040822026/DJI_202608041126_001/`. Si hiciera falta el
+resto, hay que pedírselo a Victor por disco externo o Drive y descomprimirlo
+respetando esta estructura:
+
+```
+datos_crudos/
+├── Mision1_07062026_end/
+├── Mision2_07142026/
+├── Mision3_07202026/
+└── Mision4_040822026/
+    ├── DJI_202608041126_001/   ← esta ya viene en el repo, no sobreescribir
+    ├── DJI_202608041453_005/
+    ├── DJI_202608041504_006/
+    └── DJI_202608041511_007/
+```
+
+Las rutas se resuelven desde `pipeline/rutas.py`, así que basta con dejar las
+carpetas en su sitio: no hay que tocar ningún script.
 
 ---
 
