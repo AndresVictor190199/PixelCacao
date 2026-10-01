@@ -1,0 +1,7 @@
+﻿Grupo,Mision,N_Mascaras,Pixeles_por_Mascara,Severidad_Media_pct,Severidad_Mediana_pct,Severidad_SD_pct,Severidad_Min_pct,Severidad_Max_pct,Cambio_vs_M1_Medio_pts,Cambio_vs_M1_SD_pts,GNDVI_Mediana_Media,GNDVI_Mediana_SD
+Nacional,M1,5,399064,50.0,50.0,0.0,50.0,50.0,0.0,0.0,0.4794,0.0182
+Nacional,M2,5,399064,37.162,35.57,4.9375,33.21,45.63,-12.838,4.9375,0.5198,0.0177
+Nacional,M3,5,399064,39.654,38.44,2.1039,37.87,42.75,-10.346,2.1039,0.5106,0.0144
+CCN51,M1,3,399064,50.0,50.0,0.0,50.0,50.0,0.0,0.0,0.4438,0.0217
+CCN51,M2,3,399064,36.55,39.67,6.8366,28.71,41.27,-13.45,6.8366,0.4825,0.0046
+CCN51,M3,3,399064,36.18,36.31,5.4462,30.67,41.56,-13.82,5.4462,0.4837,0.0128
