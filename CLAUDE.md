@@ -2425,6 +2425,18 @@ consistencia: R^2 de mision+planta a nivel toma = 0.9425, o sea residual
 No se agrego la parte de R^2 al informe -- era una pregunta de verificacion;
 queda documentada aqui con los numeros por si se decide incorporarla.
 
+**Informe mensual de septiembre (2026-09-29)**: `entregables/Informe_Septiembre_VB_2026_borrador.docx`
+(15 pags), producto "estrategias de correlacion aplicadas y planes de mitigacion de metales pesados",
+generado sobre la plantilla Word del informe de agosto (`Downloads/Informe_Agosto_VB_2026.docx`).
+Veredicto que sostiene: las correlaciones son implementables en el pipeline pero NO validables sin Cd
+medido en tejido/sustrato; mitigacion = identificacion preliminar (Codex CXS 193 / CXC 81-2022,
+UE 2023/915, TULSMA Anexo 2: Cd suelo 0.5 mg/kg calidad, 2 mg/kg remediacion agricola; Arguello 2019
+y 2023 Chemosphere: enmiendas bajan Cd en hoja pero NO en almendra). Pendientes marcados en amarillo
+dentro del docx: (1) UNIDAD DE DOSIS -- pipeline y figuras dicen ug/L, el informe de agosto dice mg/L;
+(2) volumen/frecuencia de aplicacion; (3) si existen resultados quimicos de t0 y t_final. En los
+informes mensuales las "plantas" del pipeline se llaman GAVETAS (G1-G8, 12 plantas c/u, muestra
+compuesta).
+
 **Informe**: seccion 7 reescrita (7.1 descriptiva completa en tres longtables
 con p01/p99, 7.2 mapas de media y mediana, 7.3 variacion entre misiones con
 tabla comparativa de representaciones y recomendacion de lectura). 42
