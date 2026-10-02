@@ -2429,3 +2429,169 @@ queda documentada aqui con los numeros por si se decide incorporarla.
 con p01/p99, 7.2 mapas de media y mediana, 7.3 variacion entre misiones con
 tabla comparativa de representaciones y recomendacion de lectura). 42
 paginas, 0 errores, 0 referencias indefinidas, 0 overfull boxes.
+
+### Decimoseptima ronda: Mision 4 en la severidad por color (2026-09-24)
+
+Arquitectura hibrida a pedido de Victor: M4 entra a los scripts 19 y 20 (color)
+y el 21 (GNDVI) la omite con `[AVISO] Misión 4 omitida: No contiene banda NIR
+para GNDVI`.
+
+- **`22_ingesta_mision4.py` nuevo**: copia las 8 fotos M4 (mapeo por piedras
+  de `MISION_4` del script 16) a `datos/planta_XX/visita_2026-08-04/` con su
+  nombre DJI original, y genera el `.npz` con SAM2 sobre la foto NATIVA
+  (5280x3956, `forma` lo indica). Caja de prompt = follaje del 16 conectado al
+  prior ExG (la caja ExG sola cubria 69 % del follaje de planta_02; la del
+  follaje solo hacia segmentar la lona). `prod_sam2` = SAM2 - lona azul -
+  V<30 (analogo sin NIR del veto de lona + filtro de sombra de produccion;
+  quita la tierra de la maceta, 5-17 % de la mascara). `sam2` crudo se guarda
+  al lado. **No es metodologicamente identica a M1-M3** (sin crecimiento NIR).
+- **Script 19**: toma sin `*_MS_G.TIF` = solo RGB -> sin homografia,
+  `Inliers_Registro_RGB_MS`="RGB Nativo", `Marco_Coordenadas`=RGB_nativo,
+  coordenadas en px nativos. Radio 40 -> 80 px MS; en M4 se escala por la
+  escala RGB/MS mediana de las homografias M1-M3 de esa planta (1.58-1.73 ->
+  127-139 px nativos), misma area fisica. Filtros antipiso NUEVOS (no existian
+  en el codigo): centro valido solo si >=85 % del circulo es mascara con V>=30;
+  afecta solo la ubicacion de S1-S4. Las 128 submuestras quedaron dirigidas.
+- **Script 20**: M4 en CIELAB contra los centroides M1 de su planta, sin
+  homografia; lee las coordenadas nativas del CSV del 19.
+- Verificado contra respaldo previo: nivel 1 de M1-M3 IDENTICO en 19, 20 y 21
+  (y lineas base M1 identicas). Solo cambian las submuestras (radio 80).
+- Resultado M4 (19, severidad HSV, cambio vs M1): Nacional +26 a +54 pts,
+  CCN51 -1 a +7 pts. Coincide con el colapso por variedad del script 16.
+- `05_lote_indices.py` imprime "SALTADA" para las 8 carpetas M4 (sin TIF): esperado.
+
+### Decimoctava ronda: linea base ABSOLUTA planta_01 M1 (2026-09-25)
+
+> **ELIMINADO el 2026-09-30** (vigesimoprimera ronda): script y salidas borrados. Se conserva el registro como historial.
+
+
+`23_severidad_lineabase_absoluta.py` nuevo, sin tocar 19-22 (verificado por
+SHA-256 antes/despues). Igual que el 20, pero con UNA sola linea base para las
+32 tomas: los centroides CIELAB de `planta_01`/M1 (entrenamiento HSV del 19).
+Importa en solo lectura las funciones puras del 20 (`preparar_toma`,
+`extraer_linea_base_planta`, `clasificar`, `cargar_coordenadas_19`...). Salidas
+en `salidas/severidad_lineabase_absoluta/`; columna `Cambio_vs_Planta01_M1_pts`.
+Verificado: mascara identica al 19 (32/32), coordenadas identicas (128
+submuestras), planta_01 identica al 20 (4/4 tomas), 1,272 chequeos sin fallos.
+
+- Referencia: planta_01 M1 = 22.48 %. M4: Nacional 37-73 %, CCN51 14-21 % --
+  mismo patron por variedad que el 16 y el 19.
+- CUIDADO: el centroide "Cafe" de planta_01 M1 (#495C73) es en realidad AZUL en
+  CIELAB (h_ab 266 deg): el residuo "necrosis" del 19 en esa toma es sobre todo
+  sombra/lona, no tejido cafe. Ya pasaba en el 20 para planta_01.
+- Con regla comun la severidad entre plantas SI es comparable, pero absorbe la
+  diferencia de color intrinseca entre variedades (CCN51 frente a un verde de
+  Nacional).
+
+### Decimonovena ronda: umbral GNDVI ABSOLUTO planta_01 M1 (2026-09-25)
+
+> **ELIMINADO el 2026-09-30** (vigesimoprimera ronda): script y salidas borrados. Se conserva el registro como historial.
+
+
+`24_severidad_gndvi_lineabase_absoluta.py` nuevo, sin tocar 19-23 (SHA-256
+antes/despues). Igual que el 21, pero con UN solo umbral para las 24 tomas:
+mediana GNDVI de `planta_01`/M1 = **0.4706** (1,144,138 px, capa prod_sam2).
+Importa en solo lectura las funciones puras del 21 (cubo -> GNDVI, mascara,
+listado que omite M4 con su aviso). Salidas en
+`salidas/severidad_gndvi_lineabase_absoluta/`; `Cambio_vs_Planta01_M1_pts` =
+severidad - 50.0. Verificado: planta_01 M1 = 50.00 % exacto, planta_01
+identica al 21 (3/3), mediana por toma = indices_maestro sam2 (24/24),
+coordenadas del 19 identicas (96), 836 chequeos sin fallos.
+
+- La severidad BAJA de M1 a M2 en las 8 plantas (p. ej. planta_01 50.0 ->
+  33.1): es el salto comun de GNDVI M1->M2 ya documentado (efecto de mision /
+  iluminacion), NO recuperacion.
+- planta_06 (control CCN51) es la mas "danada" en M1 (68.5 %). Las 3 CCN51
+  quedan por encima de todas las Nacional en M1 y M2; en M3 casi (planta_08
+  40.5 % < planta_03 41.6 %). El umbral comun mide sobre todo la brecha de
+  variedad, igual que GNDVI_mediana.
+
+### Vigesima ronda: scripts 20 y 21 -- N constante, grupos y nomenclatura "mascara" (2026-09-28)
+
+- **N pixeles constante por RAREFACCION** (`rarefaccionar()`): submuestreo
+  uniforme sin reemplazo, semilla 20260928 + crc32 de la toma, hasta la mascara
+  mas chica de la corrida (20: 399,156 px sobre 32 tomas; 21: 399,064 px sobre
+  24), o `--n-pixeles`. Se aplica al preparar, ANTES de linea base / umbral y
+  severidades. Se descarto redimensionar: inventa pixeles mezcla en bordes,
+  nunca da area exacta y mueve el marco de las coordenadas del 19. Efecto
+  medido: severidades a ~0.1 pts de las anteriores; mediana GNDVI rarefactada vs
+  completa dif. max 3.3e-4. La severidad ya era una proporcion: la rarefaccion
+  iguala tamano de muestra y conteos absolutos, no cambia lo que se estima.
+- **Grupos**: mascara_01-05 Nacional, 06-08 CCN51; mapas/submuestras/figuras/
+  tablas separados en `<grupo>/`, una grafica general por grupo,
+  `resumen_severidad[_gndvi]_por_grupo.csv`.
+- **Salidas dicen `mascara_XX`**; los datos se siguen leyendo de `planta_XX`.
+- Tablas combinadas renombradas a `..._mascaras.csv`: los cruces 23->20 y
+  24->21 ahora se omiten con aviso (sus funciones importadas no cambiaron;
+  19, 22, 23 y 24 intactos por SHA-256).
+- **Orden taxonomico forzado** (misma fecha): el bucle de preparacion de 20 y 21 ya no
+  depende del orden alfabetico del glob -- ordena las tomas por `clave_taxonomica`
+  (Nacional 01-05 -> CCN51 06-08, luego visita), y `resumen_por_grupo()` verifica que
+  Nacional va arriba. Re-corridos: todos los CSV identicos a los previos (la semilla de
+  rarefaccion es por toma, no depende del orden).
+- **`grafica_evolucion()` auditable** (2026-09-29): recuadro sobre el eje con la linea base
+  de SU M1 -- en el 20 los 3 hex con muestra de color, en el 21 "Umbral GNDVI (Mediana
+  propia M1)" a 4 decimales. Se leen de la fila `Es_Linea_Base` y se verifica que todas
+  las filas de la mascara lleven el mismo valor. Solo presentacion: CSV identicos.
+- **`grafica_general()` del 21** (2026-09-29): sobre la linea del 50 % de cada mascara se
+  imprime su umbral GNDVI real ("Umbral: 0.XXXX", verificado unico por mascara). La
+  etiqueta "50 % = M1 por definicion" paso al pie (chocaba con mascara_05); titulo y
+  pie en dos lineas (se cortaban en la figura CCN51, mas angosta).
+- **CUARTEO** (2026-09-29), agregado a 20 y 21 sin tocar N1/N2/rarefaccion: la mascara
+  EVALUADA (rarefactada) se parte en Q1-Q4 por la cruz que pasa por su centroide (media de
+  X, Y; Q1 sup-izq, Q2 sup-der, Q3 inf-izq, Q4 inf-der). Columnas `Cuarteo_Centro_X/Y_px`,
+  `Q{1-4}_Pixeles_Totales/_Danados/_Severidad_pct`, `Cuarteo_N_Cuadrantes_Validos`,
+  `Severidad_Promedio_Cuadrantes_pct` (media ARITMETICA de los Q validos; Q vacio = NaN).
+  Auditoria: particion exacta + recuento independiente por recorte. OJO: el promedio
+  pesa igual a los 4 cuadrantes, asi que NO es la severidad global (media ponderada):
+  difiere -3.90..+2.42 pts en el 20 y -2.75..+1.88 en el 21. Todas las columnas previas
+  de los CSV quedaron identicas. La figura va APARTE (mismo dia, a pedido): el mapa
+  principal volvio a no llevar cuarteo; `figura_submuestra_cuarteo()` guarda
+  `submuestras_cuarteo/<Nacional|CCN51>/<toma>_cuarteo.png` (sin prefijos 1_/2_: ninguna
+  carpeta de grupo los usa) con centroide marcado, cruz amarilla y Q1-Q4.
+- Limpieza de salidas tolerante a archivos bloqueados (unidad de red): avisa y
+  sigue. Quedaron 2 PNG viejos + `submuestras/planta_08/` en el 21 que estaban
+  abiertos en otro programa.
+
+### Vigesimoprimera ronda: limpieza de experimentos descartados (2026-09-30)
+
+A pedido de Victor se eliminaron los metodos de linea base ABSOLUTA, descartados:
+- **Borrados**: `23_severidad_lineabase_absoluta.py`, `24_severidad_gndvi_lineabase_absoluta.py`
+  (no se pudo confirmar que esten en git: el repo en la unidad de red da error de
+  "dubious ownership" y `git log` no respondio) y sus salidas completas `salidas/severidad_lineabase_absoluta/` y
+  `salidas/severidad_gndvi_lineabase_absoluta/` (no versionadas; habria que re-correr los scripts).
+- **Imagenes del 19 borradas**: `salidas/severidad_color/{mapas,submuestras,figuras}/`. Se
+  regeneran si se vuelve a correr el 19. **Se conserva `severidad_color/tablas/`**: el 20 y el 21
+  leen de ahi las coordenadas S1-S4 (`severidad_color_submuestras.csv`). El script 19 tampoco se
+  toca: el 20 lo importa (solo usa `REGISTRO_RGB_NATIVO`; importarlo no lee ni crea carpetas).
+- Liberados 162 MB. Verificado despues del borrado: SHA-256 identico en 19-22 y en el CSV de
+  coordenadas; las carpetas `severidad_color/tablas/`, `severidad_lineabase_m1/` y
+  `severidad_gndvi_lineabase_m1/` sin cambios (nombre, tamano y fecha de cada archivo); el 20
+  sigue importando el 19 y carga coordenadas de las 32 tomas. Ningun script vigente referenciaba
+  al 23 o al 24 (la dependencia era la inversa: 23 importaba del 20 y 24 del 21).
+
+### Vigesimosegunda ronda: N por grupo y reportes de cuarteo en 20 y 21 (2026-10-01)
+
+Sin tocar Delta E, umbrales GNDVI ni S1-S4; solo asignacion de N y reportes.
+- **Rarefaccion INDEPENDIENTE por grupo** (`n_objetivo_por_grupo()`): N = mascara mas chica
+  DE CADA grupo. 20: Nacional 544,438 / CCN51 399,156 px. 21: Nacional 543,111 / CCN51
+  399,064 px. Antes las Nacional bajaban al N de la CCN51 mas chica. `--n-pixeles` sigue
+  siendo comun a ambos grupos y debe caber en los dos. La severidad solo es de igual N
+  DENTRO de un grupo.
+- **Verificado contra respaldo**: las filas CCN51 salen IDENTICAS (su N no cambio y la
+  semilla es por toma); Nacional se mueve <= 0.10 pts (20) y <= 0.08 pts (21) en severidad
+  global, umbral GNDVI <= 2.1e-4: es ruido de rarefaccion, no cambio de metodo. 0 fallos
+  de auditoria en los dos.
+- **Cuarteo aislado**: `tablas/<grupo>/evolucion_cuarteo_<grupo>.csv` (Toma, Mascara, Grupo,
+  Mision, Visita + 17 columnas de cuarteo) y `figuras/<grupo>/cuarteo/
+  Evolucion_Cuarteo_mascara_XX.png` (`grafica_evolucion_cuarteo()`): lineas Q1-Q4 con
+  marcador distinto cada una + promedio punteado; el valor del promedio va en la etiqueta
+  del eje X (sobre el punto tapaba marcadores). Paleta azul/naranja/aqua/amarillo validada
+  con validate_palette.js; aqua y amarillo < 3:1 contra el fondo, compensado con marcadores
+  y la tabla.
+- **Barras de cuarteo** (misma fecha, a pedido): `graficar_barras_cuarteo_por_planta(d)` en 20
+  y 21, llamada una vez por grupo. Una figura por mascara: Q1-Q4 agrupadas por mision +
+  segmento discontinuo = severidad GLOBAL de la hoja entera (N1, ponderada por pixel, no el
+  promedio de cuadrantes). Sale en `figuras/<grupo>/cuarteo/barras_mascara_XX.png`
+  (`mascara_XX` por la convencion de la 20a ronda; el pedido decia `planta_XX`). Verifica que
+  cada barra mida exactamente el valor del CSV. Tablas identicas antes/despues (diff -r).
