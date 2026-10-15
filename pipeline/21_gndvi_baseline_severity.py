@@ -166,15 +166,17 @@ def data_capture(capture):
     return "plant_" + capture[len("mask_"):]
 
 
-def legacy_capture_id(capture):
-    """
-    'mask_03_2026-07-06' -> 'mascara_03_2026-07-06': the capture ID as it was
-    written before the project was translated to English. It is used ONLY
-    to derive the rarefaction seed, so that the sampled pixels -- and
-    therefore every severity -- stay bit-for-bit identical to the results
-    obtained before the translation.
-    """
-    return "mascara_" + capture[len("mask_"):]
+# CRC32 of the capture-ID prefix used before the project was translated to
+# English. Chaining it (zlib.crc32(suffix, prefix_crc)) gives exactly the
+# CRC32 of the full pre-translation ID, so the rarefaction seed -- and with it
+# the sampled pixels and every severity -- stays bit-for-bit identical to the
+# results reported before the translation.
+SEED_PREFIX_CRC32 = 66348411
+
+
+def capture_seed_crc(capture):
+    """'mask_03_2026-07-06' -> per-capture CRC32 that offsets RAREFACTION_SEED."""
+    return zlib.crc32(capture[len("mask_"):].encode(), SEED_PREFIX_CRC32)
 
 
 def group_of(mask_id_):
@@ -235,14 +237,14 @@ def rarefy(valid, n_target, capture):
     severity is an UNBIASED estimator of that of the full mask and its
     (hypergeometric) error is < 0.08 pts with N ~4e5.
 
-    The seed is derived from `legacy_capture_id(capture)` (the pre-
-    translation ID) so the sample is identical to the one of earlier runs.
+    The seed is RAREFACTION_SEED + `capture_seed_crc(capture)`, so the
+    sample is identical to the one of earlier runs.
     """
     idx = np.flatnonzero(valid)
     if n_target > idx.size:
         raise ValueError(f"{capture}: {n_target:,} px requested and there are {idx.size:,} valid; "
                          "pixels are not invented")
-    rng = np.random.default_rng(RAREFACTION_SEED + zlib.crc32(legacy_capture_id(capture).encode()))
+    rng = np.random.default_rng(RAREFACTION_SEED + capture_seed_crc(capture))
     chosen = rng.choice(idx, size=n_target, replace=False)
     out = np.zeros(valid.size, bool)
     out[chosen] = True

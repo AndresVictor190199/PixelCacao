@@ -80,6 +80,7 @@ Outputs in outputs/segmentation/ (see paths.py):
                                      with np.packbits
     mask_evaluation.csv              one row per capture and method
     cross_iou.csv                    mean IoU matrix between methods
+    confusion_matrix.csv             production masks vs the color reference
 """
 
 import glob
@@ -273,6 +274,45 @@ def cross_iou(df_list):
     return pd.DataFrame(rows)
 
 
+def confusion_matrix(plants=PLANTS, visits=VISITS):
+    """
+    Confusion matrix of each PRODUCTION mask against the HSV color
+    reference, accumulated over the captures (15th round).
+
+    The reference is three-valued, so only its two unambiguous classes take
+    part -- the AMBIGUOUS ~25 % (pot, specular reflection, deep shadow)
+    judges nothing, as in mask_evaluation.csv:
+        TP = mask & safe leaf          FP = mask & safe background (tarp)
+        FN = safe leaf outside mask    TN = safe background outside mask
+    precision is the "purity" against tarp and recall the "recall" of the
+    unambiguous green. For averaging an index the errors are NOT symmetric:
+    a FP biases the value, a FN only shrinks the sample -- precision is the
+    pertinent column, not F1.
+    """
+    acc = {m: np.zeros(4, np.int64) for m in ("spectral", "exg", "sam2")}
+    for plant in plants:
+        for visit in visits:
+            z = load_masks(plant, visit)
+            leaf, bg = z["ref_leaf"], z["ref_background"]
+            for m in acc:
+                mask = z[f"prod_{m}"]
+                acc[m] += [(mask & leaf).sum(), (mask & bg).sum(),
+                           (~mask & leaf).sum(), (~mask & bg).sum()]
+    rows = []
+    for m, (tp, fp, fn, tn) in acc.items():
+        precision, recall = 100 * tp / (tp + fp), 100 * tp / (tp + fn)
+        n = tp + fp + fn + tn
+        accuracy = (tp + tn) / n
+        p_chance = ((tp + fp) * (tp + fn) + (fn + tn) * (fp + tn)) / n ** 2
+        rows.append({"method": m, "TP": tp, "FP": fp, "FN": fn, "TN": tn,
+                     "precision": precision, "recall": recall,
+                     "specificity": 100 * tn / (tn + fp),
+                     "F1": 2 * precision * recall / (precision + recall),
+                     "accuracy": 100 * accuracy,
+                     "kappa": (accuracy - p_chance) / (1 - p_chance)})
+    return pd.DataFrame(rows)
+
+
 def stability(df):
     """CV of the mask area across the 3 visits of the same plant."""
     g = df.groupby(["method", "plant"])["px"]
@@ -309,6 +349,12 @@ if __name__ == "__main__":
 
     M = cross_iou(saved)
     M.to_csv(paths.segmentation("tables") / "cross_iou.csv", index=False)
+
+    if not only:
+        C = confusion_matrix()
+        C.to_csv(paths.segmentation("tables") / "confusion_matrix.csv", index=False)
+        print("\n--- confusion matrix of the production masks vs the HSV reference ---")
+        print(C.round(3).to_string(index=False))
 
     n_captures = df[["plant", "visit"]].drop_duplicates().shape[0]
     print(f"\n{n_captures} captures in {time.time()-t0:.0f} s")

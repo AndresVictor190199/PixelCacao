@@ -36,6 +36,8 @@ Author: Victor Berrazueta.
 """
 
 import json
+import os
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -60,14 +62,21 @@ REFERENCE_BAND = "NIR"                    # base band for co-registration
 # the sensor.
 SATURATION_THRESHOLD = 60000
 
-# Path to the exiftool executable. If plain "exiftool" already works for
-# you from any PowerShell folder (check with "exiftool -ver"), leave it as
-# is. Otherwise, replace it with the full path to your installation, for
-# example:
-#     EXIFTOOL_PATH = r"C:\Users\vic_a\exiftool\exiftool.exe"
-# Using the full path avoids depending on the system PATH being properly
-# configured -- more robust and without additional setup steps.
-EXIFTOOL_PATH = r"C:\Users\vic_a\exiftool\exiftool.exe"
+# Path to the exiftool executable, resolved in this order:
+#   1. the EXIFTOOL environment variable, if set (full path to the exe);
+#   2. "exiftool" on the system PATH (check with "exiftool -ver");
+#   3. ~/exiftool/exiftool.exe, where it is installed on the original
+#      Windows workstation of the project.
+def _find_exiftool():
+    if os.environ.get("EXIFTOOL"):
+        return os.environ["EXIFTOOL"]
+    on_path = shutil.which("exiftool")
+    if on_path:
+        return on_path
+    return str(Path.home() / "exiftool" / "exiftool.exe")
+
+
+EXIFTOOL_PATH = _find_exiftool()
 
 # Nominal reflectance of the calibration panel in each band.
 # ---> REPLACE with the values from YOUR panel's certificate. <---

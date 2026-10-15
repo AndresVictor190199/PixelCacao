@@ -25,7 +25,9 @@ passes:
     whether the double criterion of leaf_mask() is already enough or the
     threshold has to be raised by hand.
 
-Adjust CAPTURE_FOLDER, ROI_BACKGROUND and ROI_LEAF in the final section.
+The capture is given on the command line (default plant_01 2026-07-14):
+    python test_full_diagnostic.py plant_03 2026-07-20
+ROI_BACKGROUND and ROI_LEAF are set in the final section.
 """
 
 import importlib.util
@@ -202,12 +204,14 @@ def capture_diagnostic(capture_folder, roi_background=None, roi_leaf=None,
 
 if __name__ == "__main__":
     # ==========================================================
-    # Adjust this -- one capture at a time
+    # One capture at a time:  python test_full_diagnostic.py plant_01 2026-07-14
     # ==========================================================
-    CAPTURE_FOLDER = Path(
-        r"C:\Users\vic_a\Documents\Chlorophyll_Image_Analysis\data"
-        r"\plant_01\visit_2026-07-14"
-    )
+    import sys
+    sys.path.insert(0, str(BASE))
+    import paths
+    PLANT = sys.argv[1] if len(sys.argv) > 1 else "plant_01"
+    VISIT = sys.argv[2] if len(sys.argv) > 2 else "2026-07-14"
+    CAPTURE_FOLDER = paths.DATA / PLANT / f"visit_{VISIT}"
 
     # Pass 1: leave this as None, run, and read the coordinates from the
     # grid.png saved in outputs/diagnostics/. Pass 2: fill in (x, y, w, h).

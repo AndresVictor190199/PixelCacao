@@ -5,27 +5,33 @@ Checks whether any band of a specific capture saturated the sensor (values
 very close to the 16-bit maximum = 65535), which would invalidate those
 pixels regardless of any later correction.
 
-Adjust CAPTURE_FOLDER below and run: python test_saturation.py
+Use (from pipeline/):
+    python test_saturation.py                         plant_01, visit 2026-07-20
+    python test_saturation.py plant_03 2026-07-14     any other capture
 """
 
 import importlib.util
+import sys
 from pathlib import Path
 
 import numpy as np
 import tifffile
 
-spec = importlib.util.spec_from_file_location("batch", "05_batch_indices.py")
+BASE = Path(__file__).parent
+sys.path.insert(0, str(BASE))
+import paths  # noqa: E402
+
+spec = importlib.util.spec_from_file_location("batch", BASE / "05_batch_indices.py")
 batch = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(batch)
 
 
 # ============================================================
-# Adjust this to the capture you want to check
+# Capture to check: plant and visit from the command line
 # ============================================================
-CAPTURE_FOLDER = Path(
-    r"C:\Users\vic_a\Documents\Chlorophyll_Image_Analysis\data"
-    r"\plant_01\visit_2026-07-20"
-)
+PLANT = sys.argv[1] if len(sys.argv) > 1 else "plant_01"
+VISIT = sys.argv[2] if len(sys.argv) > 2 else "2026-07-20"
+CAPTURE_FOLDER = paths.DATA / PLANT / f"visit_{VISIT}"
 
 
 if __name__ == "__main__":

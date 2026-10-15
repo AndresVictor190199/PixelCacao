@@ -1,0 +1,17 @@
+# Versions used for the reference run of 2026-10-15 (Python 3.14.5, Windows 11).
+# Install:  pip install -r requirements.txt
+# Also needed, outside pip: exiftool (https://exiftool.org, 13.59 used) -- see docs/USAGE_GUIDE.md
+
+numpy==2.4.6
+scipy==1.17.1
+pandas==3.0.3
+matplotlib==3.10.9
+scikit-image==0.26.0
+opencv-python==5.0.0.93
+tifffile==2026.7.31
+pillow==12.2.0
+
+# SAM2 (mask method "sam2", scripts 12 and 22). torch must be the CUDA build that
+# matches your GPU; for an RTX 50xx (Blackwell) that is cu128:
+#   pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128
+sam2==1.1.0

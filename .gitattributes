@@ -13,3 +13,6 @@
 *.obs   binary
 *.bin   binary
 *.nav   binary
+*.MRK   binary
+*.mrk   binary
+*.tex   text eol=lf

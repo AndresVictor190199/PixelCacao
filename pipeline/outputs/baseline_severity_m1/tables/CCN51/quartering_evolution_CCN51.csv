@@ -1,0 +1,13 @@
+﻿Capture,Mask,Group,Mission,Visit,Quartering_Center_Criterion,Quartering_Center_X_px,Quartering_Center_Y_px,Q1_Total_Pixels,Q1_Damaged_Pixels,Q1_Severity_pct,Q2_Total_Pixels,Q2_Damaged_Pixels,Q2_Severity_pct,Q3_Total_Pixels,Q3_Damaged_Pixels,Q3_Severity_pct,Q4_Total_Pixels,Q4_Damaged_Pixels,Q4_Severity_pct,Quartering_N_Valid_Quadrants,Mean_Quadrant_Severity_pct
+mask_06_2026-07-06,mask_06,CCN51,M1,2026-07-06,centroid of the evaluated mask (rarefied),1239.7,917.8,117193,12816,10.94,73317,17069,23.28,103267,20105,19.47,105379,10790,10.24,4,15.98
+mask_06_2026-07-14,mask_06,CCN51,M2,2026-07-14,centroid of the evaluated mask (rarefied),1182.0,1022.5,108202,24470,22.62,100066,26626,26.61,99247,26864,27.07,91641,15054,16.43,4,23.18
+mask_06_2026-07-20,mask_06,CCN51,M3,2026-07-20,centroid of the evaluated mask (rarefied),1336.2,1101.5,86520,23711,27.41,109317,32012,29.28,98747,28515,28.88,104572,35877,34.31,4,29.97
+mask_06_2026-08-04,mask_06,CCN51,M4,2026-08-04,centroid of the evaluated mask (rarefied),2611.0,1975.5,117381,33127,28.22,98948,39839,40.26,96544,25761,26.68,86283,16050,18.6,4,28.44
+mask_07_2026-07-06,mask_07,CCN51,M1,2026-07-06,centroid of the evaluated mask (rarefied),1289.7,1084.2,94836,16293,17.18,112368,18157,16.16,109594,16564,15.11,82358,23710,28.79,4,19.31
+mask_07_2026-07-14,mask_07,CCN51,M2,2026-07-14,centroid of the evaluated mask (rarefied),1277.9,1081.7,101078,10363,10.25,107396,15751,14.67,87889,11393,12.96,102793,15097,14.69,4,13.14
+mask_07_2026-07-20,mask_07,CCN51,M3,2026-07-20,centroid of the evaluated mask (rarefied),1256.0,1094.5,115903,19322,16.67,99763,20465,20.51,78271,19057,24.35,105219,20178,19.18,4,20.18
+mask_07_2026-08-04,mask_07,CCN51,M4,2026-08-04,centroid of the evaluated mask (rarefied),2705.7,2042.8,107394,19201,17.88,103090,8749,8.49,80308,17652,21.98,108364,14663,13.53,4,15.47
+mask_08_2026-07-06,mask_08,CCN51,M1,2026-07-06,centroid of the evaluated mask (rarefied),1291.3,996.0,92107,11560,12.55,96324,17686,18.36,104059,14425,13.86,106666,15922,14.93,4,14.93
+mask_08_2026-07-14,mask_08,CCN51,M2,2026-07-14,centroid of the evaluated mask (rarefied),1307.8,1081.1,100418,11144,11.1,100248,12998,12.97,95596,12611,13.19,102894,26204,25.47,4,15.68
+mask_08_2026-07-20,mask_08,CCN51,M3,2026-07-20,centroid of the evaluated mask (rarefied),1316.2,1042.1,96142,24362,25.34,110595,31082,28.1,105855,23147,21.87,86564,42499,49.1,4,31.1
+mask_08_2026-08-04,mask_08,CCN51,M4,2026-08-04,centroid of the evaluated mask (rarefied),2624.8,2042.3,77223,24810,32.13,125919,10955,8.7,122320,26892,21.98,73694,9027,12.25,4,18.77
