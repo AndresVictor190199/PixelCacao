@@ -2677,3 +2677,24 @@ the scripts:
 - New `pipeline/run_all.py` runs every step in dependency order from a
   clean state; the clean re-run and its comparison against the earlier
   outputs are summarized in `docs/REPRODUCIBILITY.md`.
+
+### Note carried over from `main` (commit `cef4bd9`, 2026-10-01)
+
+**September monthly report (2026-09-29)**: a 15-page Word draft
+(`Informe_Septiembre_VB_2026_borrador.docx`, not versioned), deliverable
+"correlation strategies applied and mitigation plans for heavy metals",
+built on the Word template of the August report. Verdict it supports: the
+correlations are implementable in the pipeline but NOT validatable without
+Cd measured in tissue/substrate; mitigation = preliminary identification
+(Codex CXS 193 / CXC 81-2022, EU 2023/915, TULSMA Annex 2: soil Cd
+0.5 mg/kg quality, 2 mg/kg agricultural remediation; Arguello 2019 and
+2023 Chemosphere: amendments lower Cd in leaf but NOT in almond).
+
+Open items marked in yellow inside the docx:
+1. **DOSE UNIT** — the pipeline and figures say µg/L, the August report
+   says mg/L. Unresolved: confirm before the paper.
+2. Application volume/frequency.
+3. Whether t0 and t_final chemical results exist.
+
+In the monthly reports the pipeline's "plants" are called **GAVETAS**
+(G1-G8, 12 plants each, composite sample).
