@@ -1,0 +1,40 @@
+
+=== run_all.py  2026-10-15 16:48:18  python 3.14.5  steps 1-37 ===
+  1  [A]  run_pipeline.py exg                               1533.4 s  ok
+  2  [A]  run_pipeline.py spectral                           139.2 s  ok
+  3  [A]  run_pipeline.py sam2                               280.2 s  ok
+  4  [A]  07_full_metrics.py exg                             218.8 s  ok
+  5  [A]  06_advanced_statistics.py exg                       16.2 s  ok
+  6  [A]  08_metric_figures.py exg                             6.8 s  ok
+  7  [A]  10_explanatory_figure.py exg                         3.8 s  ok
+  8  [A]  17_mission_descriptives.py exg                       5.8 s  ok
+  9  [A]  07_full_metrics.py spectral                         73.5 s  ok
+ 10  [A]  06_advanced_statistics.py spectral                  16.4 s  ok
+ 11  [A]  08_metric_figures.py spectral                        7.6 s  ok
+ 12  [A]  10_explanatory_figure.py spectral                    3.5 s  ok
+ 13  [A]  17_mission_descriptives.py spectral                  5.5 s  ok
+ 14  [A]  07_full_metrics.py sam2                            204.8 s  ok
+ 15  [A]  06_advanced_statistics.py sam2                      19.1 s  ok
+ 16  [A]  08_metric_figures.py sam2                            7.0 s  ok
+ 17  [A]  10_explanatory_figure.py sam2                        3.2 s  ok
+ 18  [A]  17_mission_descriptives.py sam2                      5.5 s  ok
+ 19  [B]  12_mask_evaluation.py                              788.2 s  ok
+ 20  [B]  13_mask_figures.py                                  96.1 s  ok
+ 21  [B]  14_exg_vs_sam2.py                                   77.0 s  ok
+ 22  [B]  11_rgb_mask.py                                     223.3 s  ok
+ 23  [B]  15_mask_transfer.py exg                           1006.5 s  ok
+ 24  [B]  15_mask_transfer.py sam2                           744.1 s  ok
+ 25  [B]  09_segmentation.py                                  89.9 s  ok
+ 26  [B]  16_rgb_color_missions.py                            12.8 s  ok
+ 27  [C]  22_mission4_ingest.py                               20.3 s  ok
+ 28  [C]  19_color_severity.py --severity-only                65.1 s  ok
+ 29  [C]  20_baseline_severity.py                             91.5 s  ok
+ 30  [C]  21_gndvi_baseline_severity.py                       65.4 s  ok
+ 31  [D]  test_full_diagnostic.py plant_01 2026-07-14         31.5 s  ok
+ 32  [D]  test_full_diagnostic.py plant_01 2026-07-20         34.5 s  ok
+ 33  [D]  test_full_diagnostic.py plant_03 2026-07-20         30.4 s  ok
+ 34  [D]  test_full_diagnostic.py plant_06 2026-07-20         29.1 s  ok
+ 35  [D]  test_full_diagnostic.py plant_08 2026-07-20         26.3 s  ok
+ 36  [D]  test_saturation.py plant_01 2026-07-20               1.0 s  ok
+ 37  [E]  make_figures.py                                     15.9 s  ok
+    total 5999 s

@@ -1,29 +1,31 @@
 # ---------------------------------------------------------------------------
-# Qué NO se versiona, y por qué.
+# What is NOT versioned, and why.
 #
-# GitHub RECHAZA cualquier archivo individual de más de 100 MB. Las tres
-# primeras entradas chocan con ese límite de forma absoluta: no es una
-# preferencia, el push falla. Todas son regenerables o descargables.
+# GitHub REJECTS any single file larger than 100 MB. The first three entries
+# hit that limit in absolute terms: it is not a preference, the push fails.
+# All of them are regenerable or downloadable -- see docs/DATA_MANIFEST.md.
 # ---------------------------------------------------------------------------
 
-# Cubos de pseudo-reflectancia: 24 archivos de 154 MB cada uno (3,7 GB).
-# Se regeneran con `python ejecutar_pipeline.py` a partir de datos/ (~3 min).
-pipeline/salidas/cubos/
+# Pseudo-reflectance cubes: 24 files of 154 MB each (3.7 GB).
+# Regenerated from data/ by `python pipeline/run_pipeline.py` (~1 h the first time).
+/pipeline/outputs/cubes/
 
-# Checkpoints de SAM2: 309 MB y 176 MB (485 MB).
-# Se descargan de Meta; ver GUIA_DE_USO.md. Solo hacen falta para metodo="sam2".
-modelos/
+# SAM2 checkpoints: 309 MB and 176 MB. Downloaded from Meta (docs/DATA_MANIFEST.md).
+/models/
 
-# Respaldo comprimido de esta misma carpeta: 4 GB en un solo archivo.
-CLAUDE.zip
+# Full copies of the SD card: 11 GB. The 24 captures of the experiment are
+# already in data/, organized by plant and visit. Only the Mission 4 sub-folder
+# that scripts 16 and 22 read is versioned.
+/raw_data/*
+!/raw_data/Mission4_040822026/
+/raw_data/Mission4_040822026/*
+!/raw_data/Mission4_040822026/DJI_202608041126_001/
 
-# Copias completas de la tarjeta SD: 11 GB. Las 24 tomas del experimento ya
-# están, organizadas por planta y visita, en datos/. Se conserva únicamente la
-# subcarpeta de la Misión 4 que necesita 16_color_rgb_misiones.py (ver abajo).
-datos_crudos/*
-!datos_crudos/Mision4_040822026/
-datos_crudos/Mision4_040822026/*
-!datos_crudos/Mision4_040822026/DJI_202608041126_001/
+# Regenerable, used by nobody else:
+#   script 19 --visual-only exports ~640 PNG/TIF of every .npz layer
+#   script 18 is interactive (boxes drawn by hand), its crops are personal
+/pipeline/outputs/segmentation_visual/
+/pipeline/outputs/submasks/
 
 # Python
 __pycache__/
@@ -40,5 +42,7 @@ __pycache__/
 *.fls
 *.fdb_latexmk
 
-# Estado local de Claude Code
+# Archives and local editor / Claude Code state
+*.zip
 .claude/
+.vscode/
