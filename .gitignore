@@ -42,3 +42,15 @@ __pycache__/
 
 # Estado local de Claude Code
 .claude/
+
+# ---------------------------------------------------------------------------
+# Nombres en inglés (traducción del framework): resultados y datos que NO se
+# versionan. Todo se regenera con los scripts de pipeline/ (ver README.md).
+# ---------------------------------------------------------------------------
+/pipeline/outputs/
+/pipeline/entregables/
+/data/
+/raw_data/
+/models/
+/deliverables/
+*.zip
