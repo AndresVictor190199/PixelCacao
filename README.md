@@ -72,7 +72,7 @@ Chlorophyll-Image-Analysis/
     ├── paths.py               ← SINGLE source of paths. Start reading here.
     ├── run_all.py             ← reproduces every result, in order
     ├── run_pipeline.py        ← cubes + indices for one mask method
-    ├── 01..22_*.py            libraries and analyses (table below)
+    ├── 01..23_*.py            libraries and analyses (table below)
     ├── palette.py             colour maps of the value figures
     ├── test_*.py              point diagnostics of one capture
     └── outputs/
@@ -83,6 +83,7 @@ Chlorophyll-Image-Analysis/
         ├── color_severity/              script 19
         ├── baseline_severity_m1/        script 20  — by group (Nacional / CCN51)
         ├── gndvi_baseline_severity_m1/  script 21  — by group
+        ├── color_palette_analysis/      script 23  — yellow→brown range and dominant colours
         ├── diagnostics/       test_full_diagnostic.py
         └── run_log.txt        durations of the last run_all.py
 ```
@@ -117,13 +118,15 @@ again (the slowest part of the pipeline, because of the co-registration).
 | C | `19_color_severity.py --severity-only` | leaf severity by HSV colour (healthy / chlorosis / necrosis) on the `prod_sam2` mask |
 | C | `20_baseline_severity.py` | severity in **CIELAB** against each plant's own Mission 1 centroids (ΔE to the nearest); rarefaction to constant N per group; quartering Q1-Q4 |
 | C | `21_gndvi_baseline_severity.py` | severity by **GNDVI** = % of pixels below the plant's own Mission 1 median (M1 = 50 % by definition); skips M4 (no NIR) |
+| C | `23_color_range_analysis.py` | chromatic range of the **damaged** pixels on a fixed yellow→brown axis (CIELAB hue) and 6 dominant colours (K-means), per capture, whole leaf and per quadrant Q1-Q4. Imports 20 read-only and aborts if its severities differ; writes only to `outputs/color_palette_analysis/` |
 | D | `test_full_diagnostic.py plant visit`, `test_saturation.py plant visit` | saturation and plastic-vs-leaf diagnostic of one capture |
 | E | `deliverables/extended_abstract/make_figures.py` | the 3 figures of the extended abstract |
 | — | `18_extract_submasks.py` | interactive crops of hand-drawn boxes on the GNDVI maps (not in `run_all.py`) |
 
 There are no `03_`/`04_` (calibration to absolute chlorophyll, discarded
-before being written) nor `23_`/`24_` (absolute baselines, removed on
-2026-09-30). See the development log.
+before being written) nor a `24_` (the absolute-baseline scripts that once used `23_`/`24_`
+were removed on 2026-09-30; `23_` now names the chromatic-range analysis).
+See the development log.
 
 ### The three mask methods
 

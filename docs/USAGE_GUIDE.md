@@ -108,6 +108,7 @@ python 22_mission4_ingest.py                 # Mission 4 photos + SAM2 masks (GP
 python 19_color_severity.py --severity-only  # HSV severity, writes color_severity.csv
 python 20_baseline_severity.py               # CIELAB vs the plant's own M1 baseline
 python 21_gndvi_baseline_severity.py         # GNDVI vs the plant's own M1 median
+python 23_color_range_analysis.py            # yellow->brown range + dominant colours of the damage
 ```
 
 - **12 → 22 → 19**: 19 reads the `.npz` masks of M1-M3 (script 12) and M4
@@ -116,6 +117,9 @@ python 21_gndvi_baseline_severity.py         # GNDVI vs the plant's own M1 media
 - **15 (sam2) → 20**: the mask figures of 20 include the SAM2 panel cropped
   from `segmentation/figures/sam2/fig_bands_plant_XX.png`.
 - **cubes → 21**: 21 computes GNDVI from the cubes.
+- **20 → 23**: 23 imports 20 (read-only), recomputes its severities and
+  quadrant counts and stops if any differs; it writes only to
+  `outputs/color_palette_analysis/` and never touches the outputs of 19-22.
 - 19, 20 and 21 **empty their output folders** before writing.
 - `--severity-only` skips Part 1 of 19 (exporting ~640 PNG/TIF of every
   `.npz` layer to `outputs/segmentation_visual/`, which nobody else uses).

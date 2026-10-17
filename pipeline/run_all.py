@@ -25,9 +25,11 @@ STAGES
                     transfer audit (11, 15), backend comparison (09) and the
                     RGB colorimetry of the 4 missions (16).
   C. Severity       Mission 4 ingest (22) -> HSV severity (19) -> CIELAB
-                    baseline severity (20) and GNDVI baseline severity (21).
+                    baseline severity (20), GNDVI baseline severity (21) and the
+                    yellow -> brown chromatic range of the damaged pixels (23).
                     STRICT order: 19 writes the sub-sample coordinates that
-                    20 and 21 read, and 22 writes the Mission 4 masks.
+                    20 and 21 read, 22 writes the Mission 4 masks, and 23
+                    imports 20 and checks its numbers before drawing.
   D. Diagnostics    saturation / plastic-vs-leaf diagnostic of 5 captures.
   E. Deliverables   figures of the extended abstract.
 
@@ -79,7 +81,8 @@ def build_steps():
     steps += [("C", "22_mission4_ingest.py", []),
               ("C", "19_color_severity.py", ["--severity-only"]),
               ("C", "20_baseline_severity.py", []),
-              ("C", "21_gndvi_baseline_severity.py", [])]
+              ("C", "21_gndvi_baseline_severity.py", []),
+              ("C", "23_color_range_analysis.py", [])]
 
     for plant, visit in DIAGNOSTIC_CAPTURES:
         steps.append(("D", "test_full_diagnostic.py", [plant, visit]))

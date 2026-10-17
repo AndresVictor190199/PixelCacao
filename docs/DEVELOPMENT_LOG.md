@@ -2678,6 +2678,13 @@ the scripts:
   clean state; the clean re-run and its comparison against the earlier
   outputs are summarized in `docs/REPRODUCIBILITY.md`.
 
+### Script 23 integrated from `Ingles_Gissel` (2026-10-16)
+
+`origin/Ingles_Gissel` (Gissel Davila, commit `e29ee53`) branched from the pre-restructure tree and carried its own English translation of scripts 01-22, which `main` had already superseded (restructure of 2026-10-15). It was merged into `main` keeping `main`'s tree (folders, `run_all.py`, `confusion_matrix`, portable exiftool, CLI diagnostics) and adding the only new piece:
+
+- **New `23_color_range_analysis.py`**: independent script; chromatic range (yellow -> brown axis by CIELAB hue) and K=6 dominant colours of the damaged pixels, whole leaf and per quadrant. Reuses script 20 read-only and aborts if its numbers differ. Registered in `run_all.py` (stage C, after 21), README and USAGE_GUIDE. Outputs go to `outputs/color_palette_analysis/`.
+- Not carried over (superseded by `main`): the Spanish-named folders, the older translation of 01/12/20/21 and the tests, `GUIA_DE_USO.md`, `INFORME_METRICAS.md`.
+
 ### Note carried over from `main` (commit `cef4bd9`, 2026-10-01)
 
 **September monthly report (2026-09-29)**: a 15-page Word draft
