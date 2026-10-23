@@ -354,7 +354,7 @@ def fig_trajectory(df, output=None):
         marker = "o" if DOSE[p] > 0 else "s"
         axis = ax[0] if VARIETY[p] == "Nacional" else ax[1]
         axis.plot(s.mission, s.pct_green, style, marker=marker, color=col,
-                  lw=2, ms=7, label=f"{p.replace('plant_','P')} · {DOSE[p]} µg/L"
+                  lw=2, ms=7, label=f"{p.replace('plant_','P')} · {DOSE[p]} mg/L"
                                     + (" (control)" if DOSE[p] == 0 else ""))
     for i, (axis, title) in enumerate(zip(ax, ["Nacional (P01–P05)", "CCN51 (P06–P08)"])):
         axis.axvspan(3, 4, color="0.85", alpha=.55, zorder=0)
@@ -399,7 +399,7 @@ def fig_foliage_area(df, output=None):
                   "-" if VARIETY[p] == "Nacional" else "--",
                   marker="o" if DOSE[p] > 0 else "s",
                   color=plt.cm.viridis(DOSE[p] / 3.0), lw=2, ms=7,
-                  label=f"{p.replace('plant_','P')} · {DOSE[p]} µg/L"
+                  label=f"{p.replace('plant_','P')} · {DOSE[p]} mg/L"
                         + (" (control)" if DOSE[p] == 0 else ""))
     for i, (axis, title) in enumerate(zip(ax, ["Nacional (P01–P05)", "CCN51 (P06–P08)"])):
         axis.axvspan(3, 4, color="0.85", alpha=.55, zorder=0)
@@ -480,7 +480,7 @@ def fig_m4_contact_sheet(output=None):
         h, w = rgb.shape[:2]
         axis.imshow(rgb[int(h * .18):int(h * .82), int(w * .22):int(w * .78)])
         axis.set_xticks([]); axis.set_yticks([])
-        label = "control" if DOSE[plant] == 0 else f"{DOSE[plant]} µg/L"
+        label = "control" if DOSE[plant] == 0 else f"{DOSE[plant]} mg/L"
         axis.set_title(f"{plant.replace('plant_','P')} · {VARIETY[plant]} · {label}\n"
                        f"green {met['pct_green']:.0f}% · senescent {met['pct_senescent']:.0f}%",
                        fontsize=10, loc="left")

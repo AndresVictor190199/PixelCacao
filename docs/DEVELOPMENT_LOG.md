@@ -69,7 +69,7 @@ not in any file of `data/`): two varieties of baby cacao — `plant_01`-
 variety). The other 6 received cadmium inserted in the soil-root zone at
 the following doses:
 
-| Plant | Variety | Cd dose (µg/L) |
+| Plant | Variety | Cd dose (mg/L) |
 |---|---|---|
 | plant_01 | Nacional | 0 (control) |
 | plant_02 | Nacional | 0.5 |
@@ -84,9 +84,9 @@ The Nacional group covers a full gradient of 5 doses; CCN51 has only 3
 points. With this real mapping the dose-GNDVI correlation within Nacional
 could be computed: **r=-0.20** (weak, expected direction, but not
 distinguishable from noise with n=5 — the highest GNDVI of the 8 plants,
-`plant_02`=0.535, corresponds to the second LOWEST dose, 0.5 µg/L, not to
+`plant_02`=0.535, corresponds to the second LOWEST dose, 0.5 mg/L, not to
 dose zero). In CCN51 the pattern is even flatter (0.467→0.474→0.473 for
-0/1.5/3 µg/L). VARIETY separates more than dose: Nacional averages
+0/1.5/3 mg/L). VARIETY separates more than dose: Nacional averages
 GNDVI=0.509, CCN51 averages 0.471 (a gap of 0.037, larger than any
 within-variety dose effect) — see "Final conclusion of this preliminary
 comparison" and `presentacion_ExperimentoArchidona_v2.html` for the full
@@ -694,7 +694,7 @@ the field data that no software adjustment can solve:
    "Additional test, control vs. treated" above). With the real dose
    mapping now documented (section "Experimental design" above), this
    could be verified more precisely: within the full Nacional cacao
-   gradient (0-3 µg/L), the dose-GNDVI correlation is r=-0.20 (n=5, not
+   gradient (0-3 mg/L), the dose-GNDVI correlation is r=-0.20 (n=5, not
    distinguishable from noise) and in CCN51 the pattern is flat
    (0.467→0.474→0.473). VARIETY (Nacional vs. CCN51, gap of 0.037)
    separates more than the dose within each group. The variation between
@@ -2111,7 +2111,7 @@ null result:
    al. (2021, *Frontiers in Plant Science*) use 0.43 vs **7.49 mg/kg** in
    soil with **4 replicates × 10 plants** and do see an effect
    (photosynthesis -40% in PA121). *S. Afr. J. Bot.* (2025) sees an effect
-   in two hybrid populations under controlled conditions. **Here: 0-3 µg/L
+   in two hybrid populations under controlled conditions. **Here: 0-3 mg/L
    and ONE plant per dose.** The literature does not contradict this
    design, it sizes it — it matches the project's own power calculation
    (~15 plants/group). In addition there are reports of a **NON-monotonic
@@ -2444,7 +2444,7 @@ identical to the variance decomposition already reported.
 3. **NDVI ranks differently, and it has to be said.** p=1: control/treated
    0.281, dose 0.146, variety 0.040. But the SIGN goes against the
    hypothesis: the treated plants have HIGHER NDVI than the controls
-   (+0.0191) and the dose slope is positive (+0.0053 per µg/L). Consistent
+   (+0.0191) and the dose slope is positive (+0.0053 per mg/L). Consistent
    with the two controls being the two plants with the lowest NDVI. It is
    not a cadmium signal.
 
@@ -2685,6 +2685,20 @@ the scripts:
 - **New `23_color_range_analysis.py`**: independent script; chromatic range (yellow -> brown axis by CIELAB hue) and K=6 dominant colours of the damaged pixels, whole leaf and per quadrant. Reuses script 20 read-only and aborts if its numbers differ. Registered in `run_all.py` (stage C, after 21), README and USAGE_GUIDE. Outputs go to `outputs/color_palette_analysis/`.
 - Not carried over (superseded by `main`): the Spanish-named folders, the older translation of 01/12/20/21 and the tests, `GUIA_DE_USO.md`, `INFORME_METRICAS.md`.
 
+### Correction of the dose unit (2026-10-22)
+
+The cadmium dose of the trial was applied in **mg/L**, not µg/L. The error
+was only in the unit labels: the dose values (0, 0.5, 1.0, 1.5, 3.0) are the
+same, so no table, correlation, interval or power calculation changes. Edited:
+`README.md`, `docs/DATA_MANIFEST.md`, `docs/DEVELOPMENT_LOG.md`,
+`docs/METRICS_REPORT.md` (incl. the argument of §5.3, which assumed a dose
+orders of magnitude below the literature) and the figure labels of
+`06_advanced_statistics.py`, `16_rgb_color_missions.py` and
+`17_mission_descriptives.py`. Figures that carry the unit were regenerated.
+Still open: application volume and frequency, and whether t0 / t_final
+chemistry exists (needed to relate mg/L of solution to the mg/kg of soil used
+in the literature).
+
 ### Note carried over from `main` (commit `cef4bd9`, 2026-10-01)
 
 **September monthly report (2026-09-29)**: a 15-page Word draft
@@ -2698,8 +2712,12 @@ Cd measured in tissue/substrate; mitigation = preliminary identification
 2023 Chemosphere: amendments lower Cd in leaf but NOT in almond).
 
 Open items marked in yellow inside the docx:
-1. **DOSE UNIT** — the pipeline and figures say µg/L, the August report
-   says mg/L. Unresolved: confirm before the paper.
+1. **DOSE UNIT** — RESOLVED 2026-10-22 (confirmed by the author): the
+   cadmium dose was applied in **mg/L**. Until then the pipeline, figures
+   and docs said µg/L by mistake, while the August report said mg/L. Every
+   label, table and document of this repository now says mg/L (see
+   "Correction of the dose unit" below). The doses themselves (0, 0.5, 1.0,
+   1.5, 3.0) and every number computed from them are unchanged.
 2. Application volume/frequency.
 3. Whether t0 and t_final chemical results exist.
 

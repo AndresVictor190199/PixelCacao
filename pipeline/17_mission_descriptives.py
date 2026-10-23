@@ -87,7 +87,7 @@ MISSION_LABEL = {1: "M1\n07-06", 2: "M2\n07-14", 3: "M3\n07-20"}
 
 def plant_label(p):
     abbrev = "Nac" if VARIETY[p] == "Nacional" else "CCN51"
-    dose = "control" if DOSE[p] == 0 else f"{DOSE[p]:g} µg/L"
+    dose = "control" if DOSE[p] == 0 else f"{DOSE[p]:g} mg/L"
     return f"{p.replace('plant_', 'P')} · {abbrev} · {dose}"
 
 

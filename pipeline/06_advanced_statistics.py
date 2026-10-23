@@ -361,7 +361,7 @@ def fig_plant_effect(df, output=None):
                    color=INK, zorder=4, linewidth=1.6)
 
     ax.set_yticks(range(len(order)))
-    ax.set_yticklabels([f"{p.replace('plant_','pl. ')}  ·  {DOSE[p]:g} µg/L"
+    ax.set_yticklabels([f"{p.replace('plant_','pl. ')}  ·  {DOSE[p]:g} mg/L"
                         for p in order], fontsize=8.5)
     ax.set_xlabel("GNDVI centered by mission  (capture − mean of its mission)")
     ax.grid(axis="y", visible=False)
@@ -419,7 +419,7 @@ def fig_dose_response(d, output=None):
                     textcoords="offset points", xytext=(7, -3),
                     fontsize=7.5, color=MUTED)
 
-    ax.set_xlabel("cadmium dose inserted in soil-root (µg/L)")
+    ax.set_xlabel("cadmium dose inserted in soil-root (mg/L)")
     ax.set_ylabel("GNDVI centered by mission")
     ax.set_xlim(-0.25, 3.35)
     ax.legend(frameon=False, fontsize=8.5, loc="upper right")

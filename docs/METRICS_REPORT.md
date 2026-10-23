@@ -303,7 +303,7 @@ size.
 
 **What it gave** (ExG, mean of the 3 missions):
 
-| plant | dose (µg/L) | variety | Cohen's d |
+| plant | dose (mg/L) | variety | Cohen's d |
 |---|---|---|---|
 | plant_06 | 0 (**control**) | CCN51 | **−0.173** |
 | plant_07 | 1.5 | CCN51 | −0.046 |
@@ -316,7 +316,7 @@ size.
 
 **All the differences between plants are "small" or "negligible"** on the
 standard scale. The one most separated from the controls is `plant_02`,
-which received the second **lowest** dose (0.5 µg/L). The two controls sit
+which received the second **lowest** dose (0.5 mg/L). The two controls sit
 one at each end of the ranking. It is the most direct way of
 communicating that there is no control-vs-treated separation.
 
@@ -390,7 +390,7 @@ less chlorophyll?
 
 **How it is computed.** Pearson's r between the dose and the mean GNDVI of
 the 3 visits, **within the Nacional group** (n = 5), the only one with a
-full dose gradient (0 / 0.5 / 1.0 / 1.5 / 3.0 µg/L). CCN51 has only 3
+full dose gradient (0 / 0.5 / 1.0 / 1.5 / 3.0 mg/L). CCN51 has only 3
 points. The confidence interval goes through Fisher's transformation:
 
 ```
@@ -557,7 +557,7 @@ development log and no longer applies.
    the order of the doses.
 2. **The 95% CI [−0.37, +0.98] includes zero.**
 3. **It depends on a single plant.** Removing `plant_05` (the highest dose,
-   3.0 µg/L) the correlation drops from +0.763 to **+0.339**. Removing any
+   3.0 mg/L) the correlation drops from +0.763 to **+0.339**. Removing any
    other one, it holds or rises. A result that rests on one point out of
    five is not a result.
 4. **Multiplicity.** About 6 metrics have already been tested against
@@ -797,26 +797,31 @@ and that here it is the worst is **exactly why section 2.8 matters**:
 losing CI_RE cost an independent axis of information, not a redundant
 one.
 
-### 5.3 Cadmium in cacao: published work uses doses and replicates of another order
+### 5.3 Cadmium in cacao: published work uses other dose units and far more replicates
 
 This is the most relevant part for interpreting the null result. The
-studies that do detect a Cd effect on chlorophyll in cacao work with doses
-and sample sizes **very different** from those of this experiment:
+studies that do detect a Cd effect on chlorophyll in cacao express the dose
+per kg of soil and use sample sizes **very different** from those of this
+experiment:
 
 | study | Cd dose | n | effect on chlorophyll |
 |---|---|---|---|
 | [Fernández-Paz et al. (2021), *Frontiers in Plant Science*](https://pmc.ncbi.nlm.nih.gov/articles/PMC8733334/) | 0.43 vs **7.49 mg/kg** in soil | 4 replicates × 10 plants | yes, genotype-dependent; photosynthesis −40% in PA121 |
 | [Unraveling cadmium stress in cacao, *S. Afr. J. Bot.* (2025)](https://www.sciencedirect.com/science/article/abs/pii/S0254629925004600) | controlled conditions, 2 hybrid populations | — | yes; G2 keeps more chlorophyll than G1 |
 | [Photosynthetic, antioxidative... responses of young cacao plants to Cd (2017)](https://pubmed.ncbi.nlm.nih.gov/28614756/) | gradient in soil | — | reduction of pigments and damage to the photosynthetic machinery |
-| **this experiment** | **0 – 3 µg/L** | **1 plant per dose** | not detectable |
+| **this experiment** | **0 – 3 mg/L** | **1 plant per dose** | not detectable |
 
-**Two differences that explain the null result without having to invoke
+**Two differences that may explain the null result without having to invoke
 "cadmium does nothing":**
 
-1. **Dose scale.** The studies that see an effect apply doses of the
-   order of mg/kg in soil. Here µg/L were applied in the soil-root zone.
-   Even without being able to convert units between both setups, the
-   order of magnitude is clearly different, and several works report a
+1. **Dose not directly comparable.** The studies that see an effect
+   apply mg/kg of soil. Here 0-3 mg/L were applied in the soil-root zone
+   (the unit was confirmed as mg/L on 2026-10-22; earlier versions of this
+   report said µg/L and argued that the dose was orders of magnitude lower
+   — that argument is withdrawn). Converting mg/L of applied solution to
+   mg/kg of soil needs the application volume, frequency and soil mass,
+   which are not recorded, so it cannot be said whether the doses are of the
+   same order. Several works also report a
    **non-monotonic effect at low doses** — in lettuce, concentrations of 1
    and 5 mg/kg *increase* relative chlorophyll and only 10 and 20 mg/kg
    reduce it ([Agronomy 14(3):427, 2024](https://www.mdpi.com/2073-4395/14/3/427)).

@@ -6,7 +6,7 @@ above potted plants). 8 plants × 4 field missions, within project LUAS-EPN
 (PIM-24-01, ATA-RG group, Escuela Politécnica Nacional, Ecuador): cadmium
 applied to the soil, chlorophyll response read through reflectance.
 
-| plant | variety | Cd dose (µg/L) | | mission | date | data |
+| plant | variety | Cd dose (mg/L) | | mission | date | data |
 |---|---|---|---|---|---|---|
 | plant_01 | Nacional | 0 (control) | | M1 | 2026-07-06 | 4 MS bands + RGB |
 | plant_02 | Nacional | 0.5 | | M2 | 2026-07-14 | 4 MS bands + RGB |

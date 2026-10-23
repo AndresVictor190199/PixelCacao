@@ -26,7 +26,7 @@ photos were sorted into `data/` by hand; for Mission 4 the mapping is
 `MISSION_4` in `16_rgb_color_missions.py` (`_0002` → plant_01 … `_0009` →
 plant_08).
 
-| plant | variety | Cd dose (µg/L) |
+| plant | variety | Cd dose (mg/L) |
 |---|---|---|
 | plant_01 | Nacional | 0 (control) |
 | plant_02 | Nacional | 0.5 |
