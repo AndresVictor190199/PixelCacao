@@ -1,4 +1,4 @@
-# Chlorophyll-Image-Analysis
+# PixelCacao
 
 Vegetation indices and leaf-severity metrics for cacao seedlings from
 **proximal multispectral photos** (DJI Mavic 3M fixed on a ladder, ~2-3 m
