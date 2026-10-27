@@ -1,17 +1,56 @@
+"""
+SAM 2 + manual severity labeler for cacao seedlings.
+
+Two classes are painted on a single editable label layer (0 background,
+1 green = good plant, 2 brown = bad plant). Every tool works on the class
+selected in the toolbar when painting; erasing removes the labels of any class.
+
+Tools:
+    S / 1  SAM       -> positive/negative points and box (Ctrl+drag)
+    B / 2  Brush     -> paint (left) / erase (right), wheel = size
+    E / 3  Eraser    -> erase (left) / paint (right), wheel = size
+    L / 4  Lasso     -> fill (left) / erase (right) a freehand contour
+    W / 5  Wand      -> region of similar colour, wheel = tolerance
+    P / 6  Polygon   -> click vertex by vertex to outline the canopy
+
+All edits go through one layer with undo/redo and are written to disk on save.
+
+Several annotators: run with `--annotator NAME` and the masks are written to
+dataset/annotators/NAME/ instead of dataset/ (image deletion is disabled).
+"""
+
 import os
 import sys
+import argparse
 import json
 import re
+import math
 import cv2
 import numpy as np
-import torch
-import rasterio
+
+# torch, SAM 2 and rasterio are optional: without them the labeler still works
+# in manual mode (JPG/PNG images and masks written with OpenCV)
+try:
+    import torch
+except ImportError:
+    torch = None
+
+try:
+    import rasterio
+except ImportError:
+    rasterio = None
 
 # PySide6 Imports
-from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
-                               QHBoxLayout, QPushButton, QFileDialog, QLabel,
-                               QMessageBox, QProgressBar, QComboBox)
-from PySide6.QtGui import QPainter, QPixmap, QImage, QPen, QColor, QMouseEvent
+from PySide6.QtWidgets import (
+    QApplication, QMainWindow, QWidget, QVBoxLayout,
+    QHBoxLayout, QPushButton, QFileDialog, QLabel,
+    QMessageBox, QProgressBar, QComboBox, QSpinBox,
+    QSlider, QCheckBox, QButtonGroup, QFrame
+)
+from PySide6.QtGui import (
+    QPainter, QPixmap, QImage, QPen, QColor, QMouseEvent,
+    QPolygonF, QShortcut, QKeySequence
+)
 from PySide6.QtCore import Qt, Signal, QRectF, QPointF
 
 # ==========================================
@@ -27,50 +66,148 @@ SUPPORTED_EXTENSIONS = ('.jpg', '.jpeg', '.png', '.tif', '.tiff', '.dng')
 
 CLASS_BACKGROUND = 0
 CLASS_GREEN = 1   # Good plant
-CLASS_BROWN  = 2   # Bad plant
+CLASS_BROWN = 2   # Bad plant
+
+CLASS_NAMES = {CLASS_GREEN: "Green", CLASS_BROWN: "Brown"}
 
 COLOR_GREEN_RGB = (0, 255, 0)
-COLOR_BROWN_RGB  = (255, 140, 0)
+COLOR_BROWN_RGB = (255, 140, 0)
+CLASS_RGB = {CLASS_GREEN: COLOR_GREEN_RGB, CLASS_BROWN: COLOR_BROWN_RGB}
+
+# RGBA colour of the temporary SAM proposal
+COLOR_SAM_RGBA = (0, 255, 255, 120)
+
+# Tools
+MODE_SAM = "sam"
+MODE_BRUSH = "brush"
+MODE_ERASER = "eraser"
+MODE_LASSO = "lasso"
+MODE_WAND = "wand"
+MODE_POLYGON = "polygon"
+
+MODE_NAMES = {
+    MODE_SAM: "SAM",
+    MODE_BRUSH: "Brush",
+    MODE_ERASER: "Eraser",
+    MODE_LASSO: "Lasso",
+    MODE_WAND: "Wand",
+    MODE_POLYGON: "Polygon",
+}
+
+MODE_HELP = {
+    MODE_SAM: (
+        "SAM | Left click: positive | Right click: negative | "
+        "Ctrl+drag left: box | A/Space: accept | Shift+A: subtract | "
+        "M: another mask | Esc: clear SAM | "
+        "Shift+left click: erase region | Shift+drag right: erase box"
+    ),
+    MODE_BRUSH: (
+        "Brush | Left click: paint | Right click: erase | "
+        "Wheel: size | Ctrl+wheel: zoom | "
+        "Shift+click: straight line from the last stroke | +/-: size"
+    ),
+    MODE_ERASER: (
+        "Eraser | Left click: erase | Right click: paint | "
+        "Wheel: size | Ctrl+wheel: zoom | "
+        "Shift+click: straight line from the last stroke | +/-: size"
+    ),
+    MODE_LASSO: (
+        "Lasso | Drag left: fill contour | "
+        "Drag right: erase contour | Wheel: zoom"
+    ),
+    MODE_WAND: (
+        "Wand | Left click: add region of similar colour | "
+        "Right click: remove region | Wheel: tolerance | Ctrl+wheel: zoom"
+    ),
+    MODE_POLYGON: (
+        "Polygon | Click vertices around the canopy (left click starts a fill, "
+        "right click starts an erase) | Click the first vertex, double click, "
+        "A/Space or C: close | Ctrl+Z/Backspace: remove last vertex | "
+        "Esc: cancel | Wheel: zoom"
+    ),
+}
+
+COMMON_HELP = (
+    "G/D: class Green/Brown | Middle button: pan | Ctrl+Z / Ctrl+Y: undo / redo | "
+    "V: show mask | H: fill holes | N: remove noise | "
+    "←/→: navigate | Enter: save | Shift+Enter: save and next | R / Ctrl+0: reset zoom"
+)
+
+BRUSH_MIN = 1
+BRUSH_MAX = 300
+BRUSH_DEFAULT = 12
+
+WAND_MIN = 1
+WAND_MAX = 100
+WAND_DEFAULT = 12
+
+CLEAN_AREA_DEFAULT = 50
+
+ZOOM_MIN = 0.25
+ZOOM_MAX = 40.0
+
+MAX_UNDO = 20
+
+# Screen distance (px) to the first vertex that closes a polygon
+POLYGON_CLOSE_PX = 10
+
+WINDOW_TITLE = "SAM 2 - Severity Labeler (Cacao)"
+
+# Which SAM candidate is shown first (SAM returns a sub-part, a part and the whole)
+GRANULARITY_PART = "part"
+GRANULARITY_BEST = "best"
+GRANULARITY_WHOLE = "whole"
+
 
 # ==========================================
 # 2. UTILITIES
 # ==========================================
+
 def natural_sort_key(s):
     return [int(text) if text.isdigit() else text.lower() for text in re.split(r'(\d+)', s)]
+
 
 def get_image_list(folder_path):
     if not os.path.isdir(folder_path):
         return []
-    files = [f for f in os.listdir(folder_path) 
+    files = [f for f in os.listdir(folder_path)
              if f.lower().endswith(SUPPORTED_EXTENSIONS) and not f.startswith('.')]
     files.sort(key=natural_sort_key)
     return files
+
 
 def get_mask_filename(image_filename):
     base, _ = os.path.splitext(image_filename)
     return f"{base}_mask.tif"
 
+
+def get_overlay_filename(image_filename):
+    return os.path.splitext(image_filename)[0] + "_overlay.jpg"
+
+
 # ==========================================
 # 3. SAM 2 MODEL
 # ==========================================
+
 class SAM2Predictor:
+
     def __init__(self):
+        if torch is None:
+            raise RuntimeError("torch is not installed.")
+
         self.device = torch.device(DEVICE if torch.cuda.is_available() else "cpu")
         self.predictor = None
         self.image_set = False
         self.load_model()
 
     def load_model(self):
-        try:
-            from sam2.build_sam import build_sam2
-            from sam2.sam2_image_predictor import SAM2ImagePredictor
-            print(f"Loading SAM 2 on {self.device}...")
-            model = build_sam2(MODEL_CONFIG, CHECKPOINT, device=self.device)
-            self.predictor = SAM2ImagePredictor(model)
-            print("SAM 2 loaded successfully.")
-        except Exception as e:
-            print(f"Error loading SAM 2: {e}")
-            raise
+        from sam2.build_sam import build_sam2
+        from sam2.sam2_image_predictor import SAM2ImagePredictor
+
+        print(f"Loading SAM 2 on {self.device}...")
+        model = build_sam2(MODEL_CONFIG, CHECKPOINT, device=self.device)
+        self.predictor = SAM2ImagePredictor(model)
+        print("SAM 2 loaded successfully.")
 
     def set_image(self, image: np.ndarray):
         if self.predictor:
@@ -78,40 +215,47 @@ class SAM2Predictor:
                 self.predictor.set_image(image)
             self.image_set = True
 
-    def predict(self, points, labels):
-        if not self.image_set or not points:
+    def predict(self, points, labels, box=None):
+        if not self.image_set or (not points and box is None):
             return None, None
-        
-        points_array = np.array(points)
-        labels_array = np.array(labels)
 
-        with torch.inference_mode(), torch.autocast(self.device.type, dtype=torch.bfloat16 if self.device.type == 'cuda' else torch.float32):
+        point_coords = np.array(points, dtype=np.float32) if points else None
+        point_labels = np.array(labels, dtype=np.int32) if points else None
+        box_array = np.array(box, dtype=np.float32) if box is not None else None
+
+        with torch.inference_mode(), torch.autocast(
+            self.device.type,
+            dtype=torch.bfloat16 if self.device.type == 'cuda' else torch.float32
+        ):
             masks, scores, _ = self.predictor.predict(
-                point_coords=points_array,
-                point_labels=labels_array,
+                point_coords=point_coords,
+                point_labels=point_labels,
+                box=box_array,
                 multimask_output=True,
             )
-        
+
         scores = np.array(scores)
         masks = np.array(masks)
 
         sorted_indices = np.argsort(scores)[::-1]
         return masks[sorted_indices], scores[sorted_indices]
 
+
 # ==========================================
 # 4. I/O AND PROGRESS
 # ==========================================
-def load_image(path: str):
+
+def read_image(path: str):
     profile = None
-    
+
     # 1. Special support for RAW digital negatives (.DNG)
     if path.lower().endswith('.dng'):
         try:
             import rawpy
             with rawpy.imread(path) as raw:
                 # Develops the RAW into accurate RGB colors
-                img_array = raw.postprocess() 
-            return img_array, None
+                img_array = raw.postprocess()
+            return np.ascontiguousarray(img_array), None
         except ImportError:
             print("Error: the rawpy library is missing. Run: pip install rawpy")
             return None, None
@@ -119,18 +263,24 @@ def load_image(path: str):
             print(f"Error opening the DNG file: {e}")
             return None, None
 
-    # 2. Support for multispectral TIFs
-    try:
-        with rasterio.open(path) as src:
-            profile = src.profile
-            if src.count >= 3:
-                r, g, b = src.read(1), src.read(2), src.read(3)
-                img_array = np.dstack((r, g, b))
-            else:
-                img_array = src.read(1)
-                img_array = np.dstack((img_array, img_array, img_array))
-    except Exception:
-        # 3. Support for common JPG/PNG
+    # 2. Support for multispectral TIFs (needs rasterio)
+    img_array = None
+    if rasterio is not None:
+        try:
+            with rasterio.open(path) as src:
+                profile = src.profile
+                if src.count >= 3:
+                    r, g, b = src.read(1), src.read(2), src.read(3)
+                    img_array = np.dstack((r, g, b))
+                else:
+                    img_array = src.read(1)
+                    img_array = np.dstack((img_array, img_array, img_array))
+        except Exception:
+            img_array = None
+            profile = None
+
+    # 3. Support for common JPG/PNG
+    if img_array is None:
         img_array = cv2.imread(path, cv2.IMREAD_COLOR)
         if img_array is None:
             return None, None
@@ -138,24 +288,59 @@ def load_image(path: str):
 
     if img_array.dtype != np.uint8:
         img_array = cv2.normalize(img_array, None, 0, 255, cv2.NORM_MINMAX, dtype=cv2.CV_8U)
-    
-    img_array = np.ascontiguousarray(img_array)
-    return img_array, profile
+
+    return np.ascontiguousarray(img_array), profile
+
+
+def read_mask(path: str):
+    """Returns the saved mask as uint8 labels (0/1/2), or None."""
+    mask = cv2.imread(path, cv2.IMREAD_UNCHANGED)
+
+    if mask is None and rasterio is not None:
+        try:
+            with rasterio.open(path) as src:
+                mask = src.read(1)
+        except Exception:
+            return None
+
+    if mask is None:
+        return None
+
+    if mask.ndim == 3:
+        mask = mask[..., 0]
+
+    mask = mask.astype(np.uint8)
+    mask[mask > CLASS_BROWN] = CLASS_BACKGROUND
+    return mask
+
 
 def save_mask(mask_array, output_path, profile=None):
     mask_array = mask_array.astype(np.uint8)
-    if profile:
+    if profile and rasterio is not None:
         profile = profile.copy()
-        profile.update(dtype=rasterio.uint8, count=1, compress='lzw')
+        profile.pop('photometric', None)
+        profile.update(driver='GTiff', dtype=rasterio.uint8, count=1, compress='lzw')
         with rasterio.open(output_path, 'w', **profile) as dst:
             dst.write(mask_array, 1)
     else:
         cv2.imwrite(output_path, mask_array)
 
+
+def save_overlay(image, mask_array, output_path):
+    colored = np.zeros_like(image)
+    for cls, rgb in CLASS_RGB.items():
+        colored[mask_array == cls] = rgb
+
+    overlay_img = cv2.addWeighted(image, 0.6, colored, 0.4, 0)
+    cv2.imwrite(output_path, cv2.cvtColor(overlay_img, cv2.COLOR_RGB2BGR))
+
+
 class ProgressManager:
-    def __init__(self, base_folder):
+
+    def __init__(self, base_folder, annotator=None):
         self.metadata_dir = os.path.join(base_folder, "metadata")
-        self.progress_file = os.path.join(self.metadata_dir, "progress_sam.json")
+        name = "progress_sam.json" if not annotator else f"progress_sam_{annotator}.json"
+        self.progress_file = os.path.join(self.metadata_dir, name)
         os.makedirs(self.metadata_dir, exist_ok=True)
 
     def load_progress(self):
@@ -168,431 +353,1717 @@ class ProgressManager:
         with open(self.progress_file, 'w') as f:
             json.dump({"current_image": current_index, "completed": completed_list}, f, indent=4)
 
+    def set_current(self, current_index):
+        prog = self.load_progress()
+        self.save_progress(current_index, prog.get("completed", []))
+
+    def mark_completed(self, filename, current_index, completed=True):
+        prog = self.load_progress()
+        done = prog.get("completed", [])
+
+        if completed and filename not in done:
+            done.append(filename)
+        elif not completed and filename in done:
+            done.remove(filename)
+
+        self.save_progress(current_index, done)
+
+
 # ==========================================
-# 5. CANVAS
+# 5. EDITABLE MASK (with undo / redo)
 # ==========================================
-class ImageCanvas(QWidget):
-    point_added = Signal(int, int, int, int)  # x, y, label(1/0/-1), class_id
+
+class MaskEditor:
+    """
+    Single label layer (uint8: 0 background, 1 green, 2 brown) shared by all
+    the tools. "Adding" paints the active class `cls` (over whatever was
+    there); "erasing" clears the labels of any class. Operations return the modified box
+    (x0, y0, x1, y1) with exclusive x1/y1, or None when nothing changed.
+    """
 
     def __init__(self):
+        self.mask = None
+        self.image = None
+        self.image_blur = None
+
+        self.undo_stack = []
+        self.redo_stack = []
+
+        self.dirty = False
+        self.cls = CLASS_GREEN
+
+    def reset(self, image, mask=None):
+        self.image = image
+        self.image_blur = None
+
+        self.undo_stack = []
+        self.redo_stack = []
+        self.dirty = False
+
+        if image is None:
+            self.mask = None
+            return
+
+        h, w = image.shape[:2]
+
+        if mask is not None and mask.shape == (h, w):
+            self.mask = mask.astype(np.uint8)
+        else:
+            self.mask = np.zeros((h, w), dtype=np.uint8)
+
+    def has_labels(self):
+        return self.mask is not None and bool(self.mask.any())
+
+    def class_fraction(self, cls):
+        if self.mask is None or self.mask.size == 0:
+            return 0.0
+        return float(np.count_nonzero(self.mask == cls)) / self.mask.size
+
+    # ------------------------------------------
+    # HISTORY
+    # ------------------------------------------
+
+    def push_undo(self):
+        self.undo_stack.append(self.mask.copy())
+
+        if len(self.undo_stack) > MAX_UNDO:
+            self.undo_stack.pop(0)
+
+        self.redo_stack = []
+        self.dirty = True
+
+    def undo(self):
+        if not self.undo_stack:
+            return False
+
+        self.redo_stack.append(self.mask)
+        self.mask = self.undo_stack.pop()
+        self.dirty = True
+        return True
+
+    def redo(self):
+        if not self.redo_stack:
+            return False
+
+        self.undo_stack.append(self.mask)
+        self.mask = self.redo_stack.pop()
+        self.dirty = True
+        return True
+
+    # ------------------------------------------
+    # OPERATIONS
+    # ------------------------------------------
+
+    def _clip_bbox(self, x0, y0, x1, y1):
+        h, w = self.mask.shape
+
+        x0 = max(0, int(np.floor(x0)))
+        y0 = max(0, int(np.floor(y0)))
+        x1 = min(w, int(np.ceil(x1)))
+        y1 = min(h, int(np.ceil(y1)))
+
+        if x1 <= x0 or y1 <= y0:
+            return None
+
+        return (x0, y0, x1, y1)
+
+    def _draw(self, bbox, draw, add):
+        """Rasterises a shape into a patch and applies it inside bbox."""
+        x0, y0, x1, y1 = bbox
+
+        patch = np.zeros((y1 - y0, x1 - x0), dtype=np.uint8)
+        draw(patch, (x0, y0))
+
+        sub = self.mask[y0:y1, x0:x1]
+        selected = patch > 0
+
+        if add:
+            sub[selected] = self.cls
+        else:
+            sub[selected] = 0
+
+    def paint_line(self, p0, p1, radius, add):
+        """Brush stroke. Does not push history (the canvas does it at stroke start)."""
+        pt0 = (int(np.floor(p0[0])), int(np.floor(p0[1])))
+        pt1 = (int(np.floor(p1[0])), int(np.floor(p1[1])))
+        radius = max(1, int(radius))
+
+        bbox = self._clip_bbox(
+            min(pt0[0], pt1[0]) - radius - 2,
+            min(pt0[1], pt1[1]) - radius - 2,
+            max(pt0[0], pt1[0]) + radius + 3,
+            max(pt0[1], pt1[1]) + radius + 3
+        )
+
+        if bbox is None:
+            return None
+
+        def draw(patch, offset):
+            a = (pt0[0] - offset[0], pt0[1] - offset[1])
+            b = (pt1[0] - offset[0], pt1[1] - offset[1])
+            cv2.line(patch, a, b, 1, thickness=radius * 2)
+            cv2.circle(patch, a, radius, 1, -1)
+            cv2.circle(patch, b, radius, 1, -1)
+
+        self._draw(bbox, draw, add)
+        self.dirty = True
+
+        return bbox
+
+    def fill_polygon(self, points, add):
+        if len(points) < 3:
+            return None
+
+        pts = np.array(
+            [[int(np.floor(x)), int(np.floor(y))] for x, y in points],
+            dtype=np.int32
+        )
+
+        x, y, w, h = cv2.boundingRect(pts.reshape(-1, 1, 2))
+        bbox = self._clip_bbox(x, y, x + w + 1, y + h + 1)
+
+        if bbox is None:
+            return None
+
+        self.push_undo()
+
+        def draw(patch, offset):
+            shifted = (pts - np.array(offset, dtype=np.int32)).reshape(-1, 1, 2)
+            cv2.fillPoly(patch, [shifted], 1)
+
+        self._draw(bbox, draw, add)
+        return bbox
+
+    def fill_rect(self, x1, y1, x2, y2, add):
+        bbox = self._clip_bbox(min(x1, x2), min(y1, y2), max(x1, x2) + 1, max(y1, y2) + 1)
+
+        if bbox is None:
+            return None
+
+        x0, y0, x1, y1 = bbox
+        region = self.mask[y0:y1, x0:x1]
+
+        if add:
+            changed = np.any(region != self.cls)
+        else:
+            changed = np.any(region > 0)
+
+        if not changed:
+            return None
+
+        self.push_undo()
+        region[:] = self.cls if add else 0
+
+        return bbox
+
+    def erase_component(self, x, y):
+        """Erases the connected region (of the class found there) under (x, y)."""
+        cls = self.mask[y, x]
+
+        if cls == 0:
+            return None
+
+        _, labels, stats, _ = cv2.connectedComponentsWithStats(
+            (self.mask == cls).astype(np.uint8), connectivity=8
+        )
+
+        component_id = labels[y, x]
+
+        self.push_undo()
+        self.mask[labels == component_id] = 0
+
+        sx, sy, sw, sh = stats[component_id, :4]
+        return (int(sx), int(sy), int(sx + sw), int(sy + sh))
+
+    def apply_mask(self, mask_bool, add):
+        """Adds (paints the active class) or subtracts (any class) a full boolean mask."""
+        if add:
+            changed = np.any(mask_bool & (self.mask != self.cls))
+        else:
+            changed = np.any(mask_bool & (self.mask > 0))
+
+        if not changed:
+            return None
+
+        self.push_undo()
+        self.mask[mask_bool] = self.cls if add else 0
+
+        x, y, w, h = cv2.boundingRect(mask_bool.astype(np.uint8))
+        return self._clip_bbox(x, y, x + w, y + h)
+
+    def magic_wand(self, x, y, tolerance, add):
+        """
+        Selects the connected region with a colour similar to pixel (x, y).
+        Returns (bbox, n_pixels) or None.
+        """
+        if self.image_blur is None:
+            self.image_blur = cv2.GaussianBlur(self.image, (5, 5), 0)
+
+        h, w = self.mask.shape
+
+        ff_mask = np.zeros((h + 2, w + 2), dtype=np.uint8)
+        diff = (tolerance, tolerance, tolerance)
+        flags = (
+            8
+            | cv2.FLOODFILL_MASK_ONLY
+            | cv2.FLOODFILL_FIXED_RANGE
+            | (255 << 8)
+        )
+
+        cv2.floodFill(self.image_blur, ff_mask, (x, y), (0, 0, 0), diff, diff, flags)
+
+        region = ff_mask[1:-1, 1:-1] > 0
+        bbox = self.apply_mask(region, add)
+
+        if bbox is None:
+            return None
+
+        return bbox, int(np.count_nonzero(region))
+
+    def fill_small_holes(self, max_area):
+        """
+        Fills background holes enclosed by labels and smaller than max_area.
+        Each hole takes the class that surrounds it most.
+        """
+        inverse = (self.mask == 0).astype(np.uint8)
+
+        num, labels, stats, _ = cv2.connectedComponentsWithStats(inverse, connectivity=4)
+
+        border = set(np.unique(np.concatenate([
+            labels[0, :], labels[-1, :], labels[:, 0], labels[:, -1]
+        ])).tolist())
+
+        h, w = self.mask.shape
+        kernel = np.ones((3, 3), dtype=np.uint8)
+        fills = []
+
+        for i in range(1, num):
+            if stats[i, cv2.CC_STAT_AREA] >= max_area or i in border:
+                continue
+
+            x, y, bw, bh = stats[i, :4]
+            x0, y0 = max(0, x - 1), max(0, y - 1)
+            x1, y1 = min(w, x + bw + 1), min(h, y + bh + 1)
+
+            hole = labels[y0:y1, x0:x1] == i
+            ring = cv2.dilate(hole.astype(np.uint8), kernel).astype(bool) & ~hole
+            neighbours = self.mask[y0:y1, x0:x1][ring]
+            neighbours = neighbours[neighbours > 0]
+
+            if neighbours.size == 0:
+                continue
+
+            fills.append((x0, y0, x1, y1, hole, int(np.bincount(neighbours).argmax())))
+
+        if not fills:
+            return 0
+
+        self.push_undo()
+
+        for x0, y0, x1, y1, hole, cls in fills:
+            self.mask[y0:y1, x0:x1][hole] = cls
+
+        return len(fills)
+
+    def remove_small_components(self, min_area):
+        """Removes specks of each class smaller than min_area."""
+        removals = []
+
+        for cls in (CLASS_GREEN, CLASS_BROWN):
+            num, labels, stats, _ = cv2.connectedComponentsWithStats(
+                (self.mask == cls).astype(np.uint8), connectivity=8
+            )
+
+            small = [
+                i for i in range(1, num)
+                if stats[i, cv2.CC_STAT_AREA] < min_area
+            ]
+
+            if small:
+                removals.append((np.isin(labels, small), len(small)))
+
+        if not removals:
+            return 0
+
+        self.push_undo()
+
+        for region, _ in removals:
+            self.mask[region] = 0
+
+        return sum(count for _, count in removals)
+
+    def clear(self):
+        if not self.has_labels():
+            return False
+
+        self.push_undo()
+        self.mask[:] = 0
+        return True
+
+
+# ==========================================
+# 6. CANVAS
+# ==========================================
+
+class ImageCanvas(QWidget):
+
+    # The SAM prompts (points / box) changed
+    sam_prompt_changed = Signal()
+
+    # The editable mask changed
+    mask_changed = Signal()
+
+    brush_size_changed = Signal(int)
+    tolerance_changed = Signal(int)
+    status_message = Signal(str)
+
+    def __init__(self, editor: MaskEditor):
         super().__init__()
+
         self.setMinimumSize(400, 300)
         self.setMouseTracking(True)
-        self.setMouseTracking(True)
+        self.setFocusPolicy(Qt.StrongFocus)
+        self.setCursor(Qt.CrossCursor)
+
+        self.editor = editor
 
         self.original_image = None
         self.display_pixmap = None
         self.target_rect = QRectF()
 
-        # Masks being edited (the ones SAM is predicting now)
-        self.class_data = {
-            CLASS_GREEN: {'points': [], 'mask': None},
-            CLASS_BROWN:  {'points': [], 'mask': None}
-        }
-        # Confirmed masks (already saved, NOT modified when adding new points)
-        self.confirmed_masks = {CLASS_GREEN: None, CLASS_BROWN: None}
-        self.current_class = CLASS_GREEN
+        # Active tool
+        self.mode = MODE_BRUSH
+        self.brush_radius = BRUSH_DEFAULT
+        self.wand_tolerance = WAND_DEFAULT
 
-        # --- Zoom and Pan ---
+        # Label layer (RGBA cache)
+        self.mask_visible = True
+        self.mask_opacity = 110
+        self.overlay_rgba = None
+        self.overlay_qimage = None
+
+        # SAM prompts
+        self.points = []
+        self.sam_box = None
+        self.sam_qimage = None
+
+        # Zoom and pan
         self.zoom_factor = 1.0
         self.pan_offset = QPointF(0, 0)
-        self.is_panning = False
-        self.pan_start_pos = QPointF()
+
+        # Current drag: pan | paint | lasso | box | erase_rect
+        self.drag_action = None
+        self.drag_start = QPointF()
+        self.drag_current = QPointF()
         self.pan_start_offset = QPointF()
 
-    def set_current_class(self, cls):
-        self.current_class = cls
-        self.update()
+        self.paint_value = 1  # 1 = add the active class, 0 = erase it
+        self.last_paint_pt = None
+        self.last_stroke_end = None
+        self.lasso_points = []
 
-    def set_image(self, image: np.ndarray):
+        # Polygon under construction (image coordinates)
+        self.polygon_points = []
+        self.polygon_add = True
+
+        self.mouse_pos = None
+
+    # ==========================================
+    # IMAGE
+    # ==========================================
+
+    def set_image(self, image):
         self.original_image = image
-        for cls in self.class_data:
-            self.class_data[cls]['points'] = []
-            self.class_data[cls]['mask'] = None
-        # Also reset the confirmed ones when changing image
-        self.confirmed_masks = {CLASS_GREEN: None, CLASS_BROWN: None}
 
-        # Reset zoom and pan when loading a new image
+        self.points = []
+        self.sam_box = None
+        self.sam_qimage = None
+
         self.zoom_factor = 1.0
         self.pan_offset = QPointF(0, 0)
+
+        self.drag_action = None
+        self.last_paint_pt = None
+        self.last_stroke_end = None
+        self.lasso_points = []
+        self.polygon_points = []
+
+        self.overlay_rgba = None
+        self.overlay_qimage = None
 
         if image is None:
             self.display_pixmap = None
         else:
             h, w, ch = image.shape
-            bytes_per_line = ch * w
-            q_img = QImage(image.data, w, h, bytes_per_line, QImage.Format_RGB888)
+            q_img = QImage(image.data, w, h, ch * w, QImage.Format_RGB888)
             self.display_pixmap = QPixmap.fromImage(q_img).copy()
+            self.refresh_overlay()
+
         self.update()
 
-    def set_class_mask(self, cls, mask):
-        self.class_data[cls]['mask'] = mask
+    def set_mode(self, mode):
+        self.mode = mode
+        self.drag_action = None
+        self.lasso_points = []
+        self.polygon_points = []
         self.update()
 
-    def set_confirmed_mask(self, cls, mask):
-        self.confirmed_masks[cls] = mask
+    def set_brush_radius(self, radius):
+        radius = max(BRUSH_MIN, min(BRUSH_MAX, int(radius)))
+
+        if radius != self.brush_radius:
+            self.brush_radius = radius
+            self.brush_size_changed.emit(radius)
+            self.update()
+
+    def set_wand_tolerance(self, tolerance):
+        tolerance = max(WAND_MIN, min(WAND_MAX, int(tolerance)))
+
+        if tolerance != self.wand_tolerance:
+            self.wand_tolerance = tolerance
+            self.tolerance_changed.emit(tolerance)
+            self.update()
+
+    def set_mask_opacity(self, opacity):
+        self.mask_opacity = int(opacity)
+        self.refresh_overlay()
+
+    def set_mask_visible(self, visible):
+        self.mask_visible = bool(visible)
         self.update()
 
-    def clear_confirmed(self):
-        """Clears all the confirmed masks."""
-        self.confirmed_masks = {CLASS_GREEN: None, CLASS_BROWN: None}
+    # ==========================================
+    # LABEL LAYER
+    # ==========================================
+
+    def refresh_overlay(self, bbox=None):
+        """Updates the RGBA cache of the mask (only the box when given)."""
+        mask = self.editor.mask
+
+        if mask is None:
+            self.overlay_rgba = None
+            self.overlay_qimage = None
+            self.update()
+            return
+
+        h, w = mask.shape
+
+        if self.overlay_rgba is None or self.overlay_rgba.shape[:2] != (h, w):
+            self.overlay_rgba = np.zeros((h, w, 4), dtype=np.uint8)
+            bbox = None
+
+        if bbox is None:
+            x0, y0, x1, y1 = 0, 0, w, h
+        else:
+            x0, y0, x1, y1 = bbox
+
+        lut = np.zeros((CLASS_BROWN + 1, 4), dtype=np.uint8)
+        for cls, rgb in CLASS_RGB.items():
+            lut[cls] = (*rgb, self.mask_opacity)
+
+        self.overlay_rgba[y0:y1, x0:x1] = lut[mask[y0:y1, x0:x1]]
+
+        self.overlay_qimage = QImage(
+            self.overlay_rgba.data, w, h, w * 4, QImage.Format_RGBA8888
+        )
+
         self.update()
 
-    def get_current_points(self):
-        pts = self.class_data[self.current_class]['points']
-        return [(p[0], p[1]) for p in pts], [p[2] for p in pts]
+    # ==========================================
+    # SAM PROPOSAL
+    # ==========================================
 
-    def clear_all(self):
-        for cls in self.class_data:
-            self.class_data[cls]['points'] = []
-            self.class_data[cls]['mask'] = None
+    def set_sam_mask(self, mask):
+        if mask is None:
+            self.sam_qimage = None
+            self.update()
+            return
+
+        mask_bool = np.squeeze(mask).astype(bool)
+
+        if mask_bool.ndim != 2:
+            self.sam_qimage = None
+            self.update()
+            return
+
+        h, w = mask_bool.shape
+        rgba = np.zeros((h, w, 4), dtype=np.uint8)
+        rgba[mask_bool] = COLOR_SAM_RGBA
+
+        self.sam_qimage = QImage(rgba.data, w, h, w * 4, QImage.Format_RGBA8888).copy()
+
         self.update()
 
-    def clear_class(self, cls):
-        self.class_data[cls]['points'] = []
-        self.class_data[cls]['mask'] = None
-        self.update()
+    def get_sam_prompts(self):
+        return (
+            [(p[0], p[1]) for p in self.points],
+            [p[2] for p in self.points],
+            self.sam_box
+        )
 
-    def remove_last_point(self):
-        pts = self.class_data[self.current_class]['points']
-        if pts:
-            pts.pop()
+    def has_sam_prompts(self):
+        return bool(self.points) or self.sam_box is not None
+
+    def remove_last_prompt(self):
+        if self.points:
+            self.points.pop()
+            self.update()
             return True
+
+        if self.sam_box is not None:
+            self.sam_box = None
+            self.update()
+            return True
+
         return False
 
-    # --- Geometry calculation with zoom and pan ---
-    def get_display_geometry(self):
-        """Computes the target_rect and the total scale considering zoom and pan."""
-        if self.display_pixmap is None or self.original_image is None:
-            return None, 1.0
+    def clear_sam(self):
+        self.points = []
+        self.sam_box = None
+        self.sam_qimage = None
+        self.update()
 
-        pm_size = self.display_pixmap.size()
-        widget_size = self.size()
-        base_scaled = pm_size.scaled(widget_size, Qt.KeepAspectRatio)
-        if pm_size.width() == 0:
-            return None, 1.0
-        base_scale = base_scaled.width() / float(pm_size.width())
+    # ==========================================
+    # POLYGON
+    # ==========================================
 
-        total_scale = base_scale * self.zoom_factor
-        orig_h, orig_w = self.original_image.shape[:2]
-        display_w = orig_w * total_scale
-        display_h = orig_h * total_scale
+    def has_polygon(self):
+        return bool(self.polygon_points)
 
-        target_rect = QRectF(self.pan_offset.x(), self.pan_offset.y(), display_w, display_h)
-        return target_rect, total_scale
+    def remove_last_polygon_vertex(self):
+        if not self.polygon_points:
+            return False
 
-    def reset_view(self):
-        """Resets zoom and pan to the initial position."""
+        self.polygon_points.pop()
+        self.update()
+        return True
+
+    def cancel_polygon(self):
+        if not self.polygon_points:
+            return False
+
+        self.polygon_points = []
+        self.update()
+        return True
+
+    def close_polygon(self):
+        """Fills (or erases) the polygon outlined so far."""
+        points = self.polygon_points
+        add = self.polygon_add
+
+        self.polygon_points = []
+        self.update()
+
+        if len(points) < 3:
+            self.status_message.emit("A polygon needs at least 3 vertices.")
+            return False
+
+        bbox = self.editor.fill_polygon(points, add)
+
+        if bbox is None:
+            self.status_message.emit("The polygon did not change any pixel.")
+            return False
+
+        self.refresh_overlay(bbox)
+        self.mask_changed.emit()
+        self.status_message.emit(
+            f"Polygon {'filled' if add else 'erased'} ({len(points)} vertices)."
+        )
+        return True
+
+    def near_first_vertex(self, pos):
+        if len(self.polygon_points) < 3:
+            return False
+
+        first = self.image_to_screen(*self.polygon_points[0])
+        return math.hypot(pos.x() - first.x(), pos.y() - first.y()) <= POLYGON_CLOSE_PX
+
+    # ==========================================
+    # IMAGE RECTANGLE
+    # ==========================================
+
+    def calculate_target_rect(self):
+        if self.display_pixmap is None:
+            return QRectF()
+
+        canvas_width = self.width()
+        canvas_height = self.height()
+
+        image_width = self.display_pixmap.width()
+        image_height = self.display_pixmap.height()
+
+        if image_width <= 0 or image_height <= 0:
+            return QRectF()
+
+        base_scale = min(
+            canvas_width / float(image_width),
+            canvas_height / float(image_height)
+        )
+
+        scale = base_scale * self.zoom_factor
+
+        new_width = image_width * scale
+        new_height = image_height * scale
+
+        x = (canvas_width - new_width) / 2.0 + self.pan_offset.x()
+        y = (canvas_height - new_height) / 2.0 + self.pan_offset.y()
+
+        return QRectF(x, y, new_width, new_height)
+
+    def image_scale(self):
+        if self.original_image is None:
+            return 1.0
+        rect = self.calculate_target_rect()
+        return rect.width() / float(self.original_image.shape[1])
+
+    # ==========================================
+    # SCREEN <-> ORIGINAL IMAGE CONVERSION
+    # ==========================================
+
+    def inside_image(self, screen_x, screen_y):
+        return self.calculate_target_rect().contains(screen_x, screen_y)
+
+    def screen_to_image(self, screen_x, screen_y, clamp=True):
+        """Continuous (float) coordinates in the original image."""
+        if self.original_image is None:
+            return None
+
+        rect = self.calculate_target_rect()
+
+        if rect.width() <= 0 or rect.height() <= 0:
+            return None
+
+        image_height, image_width = self.original_image.shape[:2]
+
+        x = (screen_x - rect.x()) / rect.width() * image_width
+        y = (screen_y - rect.y()) / rect.height() * image_height
+
+        if clamp:
+            x = max(0.0, min(image_width - 1.0, x))
+            y = max(0.0, min(image_height - 1.0, y))
+
+        return x, y
+
+    def screen_to_pixel(self, screen_x, screen_y):
+        """Integer pixel inside the image, or (None, None) when outside."""
+        if not self.inside_image(screen_x, screen_y):
+            return None, None
+
+        pt = self.screen_to_image(screen_x, screen_y)
+
+        if pt is None:
+            return None, None
+
+        return int(pt[0]), int(pt[1])
+
+    def image_to_screen(self, x, y):
+        rect = self.calculate_target_rect()
+        scale = self.image_scale()
+        return QPointF(rect.x() + x * scale, rect.y() + y * scale)
+
+    # ==========================================
+    # ZOOM
+    # ==========================================
+
+    def reset_zoom(self):
         self.zoom_factor = 1.0
         self.pan_offset = QPointF(0, 0)
         self.update()
 
-    def paintEvent(self, event):
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.Antialiasing)
-        painter.setRenderHint(QPainter.SmoothPixmapTransform, True)
+    def zoom_at(self, position, delta):
+        old_target = self.calculate_target_rect()
 
+        if old_target.isNull() or old_target.width() <= 0:
+            return
+
+        mouse_x = position.x()
+        mouse_y = position.y()
+
+        # Relative coordinate of the cursor inside the image
+        relative_x = (mouse_x - old_target.x()) / old_target.width()
+        relative_y = (mouse_y - old_target.y()) / old_target.height()
+
+        old_zoom = self.zoom_factor
+
+        if delta > 0:
+            self.zoom_factor *= 1.15
+        else:
+            self.zoom_factor /= 1.15
+
+        self.zoom_factor = max(ZOOM_MIN, min(ZOOM_MAX, self.zoom_factor))
+
+        if self.zoom_factor == old_zoom:
+            return
+
+        # Keep the same image point under the cursor
+        new_target = self.calculate_target_rect()
+
+        self.pan_offset += QPointF(
+            mouse_x - (new_target.x() + relative_x * new_target.width()),
+            mouse_y - (new_target.y() + relative_y * new_target.height())
+        )
+
+        self.update()
+
+    def wheelEvent(self, event):
         if self.display_pixmap is None:
             return
 
-        target_rect, total_scale = self.get_display_geometry()
-        if target_rect is None:
-            return
-
-        self.target_rect = target_rect
-        painter.drawPixmap(self.target_rect.toRect(), self.display_pixmap)
-
-        if self.original_image is None:
-            return
-
-        scale_factor = total_scale
-
-        # 1. Draw CONFIRMED masks (more opaque layer, below)
-        for cls, mask in self.confirmed_masks.items():
-            if mask is None:
-                continue
-            mask_bool = np.squeeze(mask).astype(bool)
-            if mask_bool.ndim != 2:
-                continue
-            h, w = mask_bool.shape
-            if cls == CLASS_GREEN:
-                rgba_color = (0, 200, 0, 140)
-            else:
-                rgba_color = (200, 100, 0, 140)
-
-            rgba = np.zeros((h, w, 4), dtype=np.uint8)
-            rgba[mask_bool] = list(rgba_color)
-            q_mask = QImage(rgba.data, w, h, w * 4, QImage.Format_RGBA8888).copy()
-            mask_pixmap = QPixmap.fromImage(q_mask)
-            painter.drawPixmap(self.target_rect.toRect(), mask_pixmap)
-
-        # 2. Draw masks BEING EDITED (more transparent layer, on top)
-        for cls, data in self.class_data.items():
-            if data['mask'] is None:
-                continue
-            mask_bool = np.squeeze(data['mask']).astype(bool)
-            if mask_bool.ndim != 2:
-                continue
-            h, w = mask_bool.shape
-            if cls == CLASS_GREEN:
-                rgba_color = (0, 255, 0, 80)
-            else:
-                rgba_color = (255, 140, 0, 80)
-
-            rgba = np.zeros((h, w, 4), dtype=np.uint8)
-            rgba[mask_bool] = list(rgba_color)
-            q_mask = QImage(rgba.data, w, h, w * 4, QImage.Format_RGBA8888).copy()
-            mask_pixmap = QPixmap.fromImage(q_mask)
-            painter.drawPixmap(self.target_rect.toRect(), mask_pixmap)
-
-        # 3. Draw points
-        for cls, data in self.class_data.items():
-            for p in data['points']:
-                x, y, label = p
-                screen_x = self.target_rect.x() + (x * scale_factor)
-                screen_y = self.target_rect.y() + (y * scale_factor)
-
-                if label == 1:
-                    color = QColor(0, 255, 0) if cls == CLASS_GREEN else QColor(255, 140, 0)
-                else:
-                    color = Qt.red
-
-                painter.setPen(QPen(color, 2))
-                painter.setBrush(QColor(color))
-                radius = 6
-                painter.drawEllipse(int(screen_x - radius), int(screen_y - radius), radius * 2, radius * 2)
-
-    # --- Mouse events: zoom, pan, clicks ---
-    def wheelEvent(self, event):
-        if self.display_pixmap is None or self.original_image is None:
-            return
-
-        target_rect, old_total_scale = self.get_display_geometry()
-        if target_rect is None:
-            return
-
         delta = event.angleDelta().y()
-        if delta > 0:
-            factor = 1.15
-        else:
-            factor = 1 / 1.15
 
-        new_zoom = self.zoom_factor * factor
-        # Limit zoom between 0.1x and 50x
-        new_zoom = max(0.1, min(new_zoom, 50.0))
-        if new_zoom == self.zoom_factor:
+        if delta == 0:
             return
 
-        cursor_pos = event.position()
+        ctrl = bool(event.modifiers() & Qt.ControlModifier)
 
-        # Map the cursor position to original image coordinates
-        if old_total_scale > 0:
-            img_x = (cursor_pos.x() - self.pan_offset.x()) / old_total_scale
-            img_y = (cursor_pos.y() - self.pan_offset.y()) / old_total_scale
-        else:
+        # Wheel = brush / eraser size
+        if self.mode in (MODE_BRUSH, MODE_ERASER) and not ctrl:
+            step = max(1, int(round(self.brush_radius * 0.15)))
+            self.set_brush_radius(self.brush_radius + (step if delta > 0 else -step))
+            event.accept()
             return
 
-        self.zoom_factor = new_zoom
+        # Wheel = wand tolerance
+        if self.mode == MODE_WAND and not ctrl:
+            self.set_wand_tolerance(self.wand_tolerance + (1 if delta > 0 else -1))
+            event.accept()
+            return
 
-        # Recompute the new total scale
-        _, new_total_scale = self.get_display_geometry()
+        # Wheel = zoom
+        self.zoom_at(event.position(), delta)
+        event.accept()
 
-        # Adjust pan_offset so that the image point under the cursor stays fixed
-        self.pan_offset.setX(cursor_pos.x() - img_x * new_total_scale)
-        self.pan_offset.setY(cursor_pos.y() - img_y * new_total_scale)
+    # ==========================================
+    # PAINTING
+    # ==========================================
 
-        self.update()
+    def class_qcolor(self, alpha=255):
+        r, g, b = CLASS_RGB[self.editor.cls]
+        return QColor(r, g, b, alpha)
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+
+        if self.display_pixmap is None:
+            painter.setPen(QColor(150, 150, 150))
+            painter.drawText(self.rect(), Qt.AlignCenter, "Open an image folder to start.")
+            return
+
+        self.target_rect = self.calculate_target_rect()
+        scale = self.image_scale()
+
+        # Image (smoothed only when zooming out; zoomed in shows the real pixels)
+        painter.setRenderHint(QPainter.SmoothPixmapTransform, scale < 1.0)
+        painter.drawPixmap(self.target_rect, self.display_pixmap, QRectF(self.display_pixmap.rect()))
+        painter.setRenderHint(QPainter.SmoothPixmapTransform, False)
+
+        # Editable mask
+        if self.mask_visible and self.overlay_qimage is not None:
+            painter.drawImage(self.target_rect, self.overlay_qimage)
+
+        # Temporary SAM proposal
+        if self.sam_qimage is not None:
+            painter.drawImage(self.target_rect, self.sam_qimage)
+
+        painter.setRenderHint(QPainter.Antialiasing)
+
+        # SAM points
+        for x, y, label in self.points:
+            center = self.image_to_screen(x + 0.5, y + 0.5)
+            color = QColor(0, 255, 0) if label == 1 else QColor(255, 0, 0)
+
+            painter.setPen(QPen(QColor(0, 0, 0), 2))
+            painter.setBrush(color)
+            painter.drawEllipse(center, 6, 6)
+
+        # SAM box
+        painter.setBrush(Qt.NoBrush)
+
+        if self.sam_box is not None:
+            x1, y1, x2, y2 = self.sam_box
+            painter.setPen(QPen(QColor(255, 220, 0), 2))
+            painter.drawRect(QRectF(
+                self.image_to_screen(x1, y1),
+                self.image_to_screen(x2 + 1, y2 + 1)
+            ))
+
+        if self.drag_action in ("box", "erase_rect"):
+            rect = QRectF(self.drag_start, self.drag_current).normalized()
+
+            if self.drag_action == "box":
+                painter.setPen(QPen(QColor(255, 220, 0), 2, Qt.DashLine))
+                painter.setBrush(QColor(255, 220, 0, 30))
+            else:
+                painter.setPen(QPen(QColor(255, 80, 80), 2, Qt.DashLine))
+                painter.setBrush(QColor(255, 0, 0, 50))
+
+            painter.drawRect(rect)
+
+        # Lasso in progress
+        if self.drag_action == "lasso" and len(self.lasso_points) > 1:
+            polygon = QPolygonF([self.image_to_screen(x, y) for x, y in self.lasso_points])
+
+            if self.paint_value:
+                painter.setPen(QPen(self.class_qcolor(), 2, Qt.DashLine))
+                painter.setBrush(self.class_qcolor(50))
+            else:
+                painter.setPen(QPen(QColor(255, 80, 80), 2, Qt.DashLine))
+                painter.setBrush(QColor(255, 0, 0, 50))
+
+            painter.drawPolygon(polygon)
+
+        # Polygon in progress
+        if self.polygon_points:
+            self.paint_polygon(painter)
+
+        # Brush cursor
+        if (
+            self.mode in (MODE_BRUSH, MODE_ERASER)
+            and self.mouse_pos is not None
+            and self.drag_action != "pan"
+        ):
+            radius = max(2.0, self.brush_radius * scale)
+
+            erasing = (
+                self.paint_value == 0
+                if self.drag_action == "paint"
+                else self.mode == MODE_ERASER
+            )
+
+            painter.setBrush(Qt.NoBrush)
+            painter.setPen(QPen(QColor(0, 0, 0, 200), 3))
+            painter.drawEllipse(self.mouse_pos, radius, radius)
+            painter.setPen(QPen(
+                QColor(255, 90, 90) if erasing else QColor(255, 255, 255), 1
+            ))
+            painter.drawEllipse(self.mouse_pos, radius, radius)
+
+        if self.mode == MODE_WAND and self.mouse_pos is not None:
+            painter.setPen(QColor(255, 255, 255))
+            painter.drawText(
+                self.mouse_pos + QPointF(12, -10),
+                f"tol {self.wand_tolerance}"
+            )
+
+    def paint_polygon(self, painter):
+        screen = [self.image_to_screen(x, y) for x, y in self.polygon_points]
+        color = self.class_qcolor() if self.polygon_add else QColor(255, 80, 80)
+        fill = self.class_qcolor(50) if self.polygon_add else QColor(255, 0, 0, 50)
+
+        # Translucent preview of what closing the polygon would fill
+        preview = list(screen)
+        if self.mouse_pos is not None and self.drag_action != "pan":
+            preview.append(self.mouse_pos)
+
+        if len(preview) >= 3:
+            painter.setPen(Qt.NoPen)
+            painter.setBrush(fill)
+            painter.drawPolygon(QPolygonF(preview))
+
+        # Edges placed so far, then a dashed rubber band to the cursor
+        painter.setBrush(Qt.NoBrush)
+        painter.setPen(QPen(QColor(0, 0, 0, 200), 4))
+        painter.drawPolyline(QPolygonF(screen))
+        painter.setPen(QPen(color, 2))
+        painter.drawPolyline(QPolygonF(screen))
+
+        if self.mouse_pos is not None and self.drag_action != "pan":
+            painter.setPen(QPen(color, 1, Qt.DashLine))
+            painter.drawLine(screen[-1], self.mouse_pos)
+
+        # Vertices (the first one grows when a click would close the polygon)
+        closing = self.mouse_pos is not None and self.near_first_vertex(self.mouse_pos)
+
+        painter.setPen(QPen(QColor(0, 0, 0), 2))
+        for i, point in enumerate(screen):
+            if i == 0:
+                painter.setBrush(QColor(255, 220, 0))
+                radius = 9 if closing else 6
+            else:
+                painter.setBrush(color)
+                radius = 4
+
+            painter.drawEllipse(point, radius, radius)
+
+    # ==========================================
+    # MOUSE
+    # ==========================================
 
     def mousePressEvent(self, event: QMouseEvent):
         if self.original_image is None or self.display_pixmap is None:
             return
 
-        # Pan with the middle button (wheel as a button)
-        if event.button() == Qt.MiddleButton:
-            self.is_panning = True
-            self.pan_start_pos = event.position()
+        self.setFocus()
+
+        pos = event.position()
+        button = event.button()
+        modifiers = event.modifiers()
+
+        # Middle button = pan
+        if button == Qt.MiddleButton:
+            self.drag_action = "pan"
+            self.drag_start = QPointF(pos)
             self.pan_start_offset = QPointF(self.pan_offset)
             self.setCursor(Qt.ClosedHandCursor)
+            event.accept()
             return
 
-        # Detect Shift + left click => delete confirmed region (label = -1)
-        if event.button() == Qt.LeftButton and (event.modifiers() & Qt.ShiftModifier):
-            label = -1
-        elif event.button() == Qt.LeftButton:
-            label = 1
-        elif event.button() == Qt.RightButton:
-            label = 0
-        else:
+        if button not in (Qt.LeftButton, Qt.RightButton):
             return
 
-        # Recompute the current geometry (in case there was zoom/pan since the last paint)
-        target_rect, total_scale = self.get_display_geometry()
-        if target_rect is None:
+        if self.mode == MODE_SAM:
+            self.press_sam(pos, button, modifiers)
+
+        elif self.mode in (MODE_BRUSH, MODE_ERASER):
+            self.press_brush(pos, button, modifiers)
+
+        elif self.mode == MODE_LASSO:
+            self.press_lasso(pos, button)
+
+        elif self.mode == MODE_WAND:
+            self.press_wand(pos, button)
+
+        elif self.mode == MODE_POLYGON:
+            self.press_polygon(pos, button)
+
+        event.accept()
+
+    # ------------------------------------------
+    # SAM
+    # ------------------------------------------
+
+    def press_sam(self, pos, button, modifiers):
+        shift = bool(modifiers & Qt.ShiftModifier)
+        ctrl = bool(modifiers & Qt.ControlModifier)
+
+        if not self.inside_image(pos.x(), pos.y()):
             return
-        self.target_rect = target_rect
 
-        screen_x = event.position().x()
-        screen_y = event.position().y()
+        # Shift + left click = erase the whole region under the cursor
+        if button == Qt.LeftButton and shift:
+            x, y = self.screen_to_pixel(pos.x(), pos.y())
+            bbox = self.editor.erase_component(x, y)
 
-        if self.target_rect.contains(screen_x, screen_y):
-            orig_x = (screen_x - self.target_rect.x()) / total_scale
-            orig_y = (screen_y - self.target_rect.y()) / total_scale
+            if bbox is None:
+                self.status_message.emit("There is no label at this point.")
+                return
 
-            if 0 <= orig_x < self.original_image.shape[1] and 0 <= orig_y < self.original_image.shape[0]:
-                if label == -1:
-                    # Shift+Click: do NOT add a point, only emit the delete signal
-                    self.point_added.emit(int(orig_x), int(orig_y), label, self.current_class)
-                else:
-                    self.class_data[self.current_class]['points'].append((int(orig_x), int(orig_y), label))
-                    self.point_added.emit(int(orig_x), int(orig_y), label, self.current_class)
-                self.update()
+            self.refresh_overlay(bbox)
+            self.mask_changed.emit()
+            self.status_message.emit(f"Region erased from ({x}, {y}).")
+            return
 
-    def mouseMoveEvent(self, event: QMouseEvent):
-        if self.is_panning:
-            delta = event.position() - self.pan_start_pos
-            self.pan_offset = self.pan_start_offset + delta
+        # Shift + right drag = erase box
+        # Ctrl + left drag = box for SAM
+        if (button == Qt.RightButton and shift) or (button == Qt.LeftButton and ctrl):
+            self.drag_action = "erase_rect" if shift else "box"
+            self.drag_start = QPointF(pos)
+            self.drag_current = QPointF(pos)
             self.update()
+            return
 
-    def mouseReleaseEvent(self, event: QMouseEvent):
-        if event.button() == Qt.MiddleButton and self.is_panning:
-            self.is_panning = False
-            self.setCursor(Qt.ArrowCursor)
+        # Left click = positive, right click = negative
+        x, y = self.screen_to_pixel(pos.x(), pos.y())
+        label = 1 if button == Qt.LeftButton else 0
+
+        self.points.append((x, y, label))
+        self.update()
+        self.sam_prompt_changed.emit()
+
+    # ------------------------------------------
+    # BRUSH / ERASER
+    # ------------------------------------------
+
+    def press_brush(self, pos, button, modifiers):
+        pt = self.screen_to_image(pos.x(), pos.y(), clamp=False)
+
+        if pt is None:
+            return
+
+        if self.mode == MODE_BRUSH:
+            self.paint_value = 1 if button == Qt.LeftButton else 0
+        else:
+            self.paint_value = 0 if button == Qt.LeftButton else 1
+
+        # Shift + click = straight line from the end of the previous stroke
+        start = pt
+
+        if modifiers & Qt.ShiftModifier and self.last_stroke_end is not None:
+            start = self.last_stroke_end
+
+        # A SAM proposal is not part of the mask until it is accepted
+        if self.sam_qimage is not None:
+            self.status_message.emit(
+                "A SAM proposal is pending: press A to accept it before editing it."
+            )
+
+        self.editor.push_undo()
+
+        bbox = self.editor.paint_line(start, pt, self.brush_radius, self.paint_value)
+
+        if bbox is not None:
+            self.refresh_overlay(bbox)
+
+        self.drag_action = "paint"
+        self.last_paint_pt = pt
+
+    # ------------------------------------------
+    # LASSO
+    # ------------------------------------------
+
+    def press_lasso(self, pos, button):
+        pt = self.screen_to_image(pos.x(), pos.y())
+
+        if pt is None:
+            return
+
+        self.paint_value = 1 if button == Qt.LeftButton else 0
+        self.lasso_points = [pt]
+        self.drag_action = "lasso"
+        self.update()
+
+    # ------------------------------------------
+    # WAND
+    # ------------------------------------------
+
+    def press_wand(self, pos, button):
+        x, y = self.screen_to_pixel(pos.x(), pos.y())
+
+        if x is None:
+            return
+
+        add = button == Qt.LeftButton
+
+        QApplication.setOverrideCursor(Qt.WaitCursor)
+        try:
+            result = self.editor.magic_wand(x, y, self.wand_tolerance, add)
+        finally:
+            QApplication.restoreOverrideCursor()
+
+        if result is None:
+            self.status_message.emit("The wand did not change any pixel.")
+            return
+
+        bbox, n_pixels = result
+
+        self.refresh_overlay(bbox)
+        self.mask_changed.emit()
+
+        action = "added" if add else "removed"
+        self.status_message.emit(
+            f"Wand: {n_pixels} px {action} (tolerance {self.wand_tolerance})."
+        )
+
+    # ------------------------------------------
+    # POLYGON
+    # ------------------------------------------
+
+    def press_polygon(self, pos, button):
+        pt = self.screen_to_image(pos.x(), pos.y())
+
+        if pt is None:
+            return
+
+        if not self.polygon_points:
+            # The button that places the first vertex decides fill / erase
+            self.polygon_add = button == Qt.LeftButton
+        elif self.near_first_vertex(pos):
+            self.close_polygon()
+            return
+
+        self.polygon_points.append(pt)
+        self.update()
+
+        self.status_message.emit(
+            f"Polygon: {len(self.polygon_points)} vertices "
+            f"({'fill' if self.polygon_add else 'erase'}). "
+            "Click the first vertex, double click or press A to close."
+        )
 
     def mouseDoubleClickEvent(self, event: QMouseEvent):
         # Middle double click resets zoom/pan
         if event.button() == Qt.MiddleButton:
-            self.reset_view()
+            self.reset_zoom()
+            return
+
+        # Double click closes the polygon (the first click already placed the last vertex)
+        if (
+            self.mode == MODE_POLYGON
+            and self.polygon_points
+            and event.button() in (Qt.LeftButton, Qt.RightButton)
+        ):
+            self.close_polygon()
+            event.accept()
+            return
+
+        # Any other tool: a fast second click is a normal click
+        self.mousePressEvent(event)
+
+    def mouseMoveEvent(self, event: QMouseEvent):
+        pos = event.position()
+        self.mouse_pos = QPointF(pos)
+
+        # Pan with the middle button
+        if self.drag_action == "pan":
+            self.pan_offset = self.pan_start_offset + (pos - self.drag_start)
+            self.update()
+            return
+
+        # Brush stroke
+        if self.drag_action == "paint":
+            pt = self.screen_to_image(pos.x(), pos.y(), clamp=False)
+
+            if pt is not None:
+                bbox = self.editor.paint_line(
+                    self.last_paint_pt, pt, self.brush_radius, self.paint_value
+                )
+                self.last_paint_pt = pt
+
+                if bbox is not None:
+                    self.refresh_overlay(bbox)
+
+            return
+
+        # Lasso
+        if self.drag_action == "lasso":
+            pt = self.screen_to_image(pos.x(), pos.y())
+
+            if pt is not None:
+                last = self.lasso_points[-1]
+
+                if abs(pt[0] - last[0]) + abs(pt[1] - last[1]) >= 1.0:
+                    self.lasso_points.append(pt)
+
+            self.update()
+            return
+
+        # Boxes
+        if self.drag_action in ("box", "erase_rect"):
+            self.drag_current = QPointF(pos)
+            self.update()
+            return
+
+        # Only repaint to move the brush / wand cursor and the polygon rubber band
+        if self.mode in (MODE_BRUSH, MODE_ERASER, MODE_WAND) or self.polygon_points:
+            self.update()
+
+    def mouseReleaseEvent(self, event: QMouseEvent):
+        action = self.drag_action
+        button = event.button()
+
+        # End pan
+        if action == "pan" and button == Qt.MiddleButton:
+            self.drag_action = None
+            self.setCursor(Qt.CrossCursor)
+            return
+
+        if action is None or button == Qt.MiddleButton:
+            return
+
+        self.drag_action = None
+
+        # End stroke
+        if action == "paint":
+            self.last_stroke_end = self.last_paint_pt
+            self.last_paint_pt = None
+            self.mask_changed.emit()
+
+        # Close lasso
+        elif action == "lasso":
+            points = self.lasso_points
+            self.lasso_points = []
+
+            bbox = self.editor.fill_polygon(points, self.paint_value)
+
+            if bbox is not None:
+                self.refresh_overlay(bbox)
+                self.mask_changed.emit()
+
+        # Boxes
+        elif action in ("box", "erase_rect"):
+            rect = QRectF(self.drag_start, self.drag_current).normalized()
+
+            p1 = self.screen_to_image(rect.left(), rect.top())
+            p2 = self.screen_to_image(rect.right(), rect.bottom())
+
+            if p1 is not None and p2 is not None:
+                x1, y1 = int(p1[0]), int(p1[1])
+                x2, y2 = int(p2[0]), int(p2[1])
+
+                if abs(x2 - x1) > 1 and abs(y2 - y1) > 1:
+
+                    if action == "box":
+                        self.sam_box = (x1, y1, x2, y2)
+                        self.sam_prompt_changed.emit()
+                    else:
+                        bbox = self.editor.fill_rect(x1, y1, x2, y2, False)
+
+                        if bbox is None:
+                            self.status_message.emit("The box did not contain labels.")
+                        else:
+                            self.refresh_overlay(bbox)
+                            self.mask_changed.emit()
+
+        self.update()
+
+    def leaveEvent(self, event):
+        self.mouse_pos = None
+        self.update()
+        super().leaveEvent(event)
+
 
 # ==========================================
-# 6. MAIN WINDOW
+# 7. MAIN WINDOW
 # ==========================================
+
 class MainWindow(QMainWindow):
-    def __init__(self):
+
+    def __init__(self, annotator=None):
         super().__init__()
-        self.setWindowTitle("SAM 2 - Severity Labeler (Cacao)")
-        self.resize(1200, 800)
+
+        self.annotator = annotator
+        self.window_title = (
+            f"{WINDOW_TITLE} - annotator: {annotator}" if annotator else WINDOW_TITLE
+        )
+
+        self.setWindowTitle(self.window_title)
+        self.resize(1300, 850)
+
+        # SAM is optional
+        self.predictor = None
+        self.sam_error = None
 
         try:
             self.predictor = SAM2Predictor()
         except Exception as e:
-            print(f"Could not start the application: {e}")
-            sys.exit(1)
+            self.sam_error = str(e)
+            print(f"SAM 2 not available, manual labeling only: {e}")
+
+        self.sam_image_ready = False
 
         self.image_folder = None
         self.base_folder = None
         self.mask_folder = None
         self.overlay_folder = None
+
         self.image_files = []
+
         self.current_index = -1
         self.current_image_path = None
+
         self.current_profile = None
         self.current_img_array = None
 
-        self.class_masks = {CLASS_GREEN: None, CLASS_BROWN: None}
-        self.class_scores = {CLASS_GREEN: None, CLASS_BROWN: None}
-        self.class_selected_idx = {CLASS_GREEN: 0, CLASS_BROWN: 0}
+        self.current_masks = None
+        self.current_scores = None
+        self.selected_mask_idx = 0
 
-        # Already saved/confirmed masks (not modified when adding new points)
-        self.confirmed_masks = {CLASS_GREEN: None, CLASS_BROWN: None}
-
-        self.current_class = CLASS_GREEN
         self.progress_manager = None
 
+        self.editor = MaskEditor()
+
         self.setup_ui()
+        self.setup_shortcuts()
+
+        self.set_mode(MODE_SAM if self.predictor else MODE_BRUSH)
+
+        if self.predictor is None:
+            self.lbl_status.setText(
+                "SAM 2 not available: manual mode. Open a folder to start."
+            )
+
+    # ==========================================
+    # UI
+    # ==========================================
+
+    def make_button(self, text, slot, tooltip=None, checkable=False):
+        button = QPushButton(text)
+        button.setFocusPolicy(Qt.NoFocus)
+        button.setCheckable(checkable)
+
+        if tooltip:
+            button.setToolTip(tooltip)
+
+        if slot is not None:
+            button.clicked.connect(slot)
+
+        return button
+
+    @staticmethod
+    def make_separator():
+        line = QFrame()
+        line.setFrameShape(QFrame.VLine)
+        line.setStyleSheet("color: #5a5e61;")
+        return line
 
     def setup_ui(self):
         central_widget = QWidget()
         self.setCentralWidget(central_widget)
+
         layout = QVBoxLayout(central_widget)
 
-        # ---- Top toolbar ----
+        # ---- Row 1: files and navigation ----
         toolbar = QHBoxLayout()
-        self.btn_open = QPushButton("Open folder")
-        self.btn_save = QPushButton("Save")
-        self.btn_save_next = QPushButton("Save and next")
-        self.btn_undo = QPushButton("Undo")
-        self.btn_clear_class = QPushButton("Clear class")
-        self.btn_clear_all = QPushButton("Clear all")
-        self.btn_next_mask = QPushButton("Next Mask")
-        self.btn_prev = QPushButton("Previous")
-        self.btn_next = QPushButton("Next")
-        self.btn_delete = QPushButton("Delete image")
+
+        self.btn_open = self.make_button("Open folder", self.select_folder)
+        self.btn_prev = self.make_button("Previous", self.prev_image, "Left arrow")
+        self.btn_next = self.make_button("Next", self.next_image, "Right arrow")
+        self.btn_next_unlabeled = self.make_button(
+            "Next unlabeled", self.next_unlabeled_image,
+            "Jumps to the next image that has no mask (U)"
+        )
+        self.btn_save = self.make_button(
+            "Save", lambda: self.save_current(go_next=False), "Enter / Ctrl+S"
+        )
+        self.btn_save_next = self.make_button(
+            "Save and next", lambda: self.save_current(go_next=True), "Shift+Enter"
+        )
+        self.btn_undo = self.make_button("Undo", self.undo, "Ctrl+Z")
+        self.btn_redo = self.make_button("Redo", self.redo, "Ctrl+Y")
+        self.btn_reset_zoom = self.make_button("Reset zoom", None, "R / Ctrl+0")
+        self.btn_delete = self.make_button("Delete image", self.delete_current_image)
+
         self.btn_delete.setStyleSheet("background-color: #ffcccc; color: #800000;")
 
-        self.lbl_class = QLabel("Class:")
-        self.combo_class = QComboBox()
-        self.combo_class.addItem("1: Good Plant (Green)", CLASS_GREEN)
-        self.combo_class.addItem("2: Bad Plant (Brown)", CLASS_BROWN)
-        self.combo_class.setStyleSheet("font-weight: bold; background-color: lightgreen;")
+        # With several annotators the images are shared: nobody deletes them
+        if self.annotator:
+            self.btn_delete.setEnabled(False)
+            self.btn_delete.setToolTip("Disabled in annotator mode: the images are shared")
 
-        toolbar.addWidget(self.btn_open)
-        toolbar.addWidget(self.btn_save)
-        toolbar.addWidget(self.btn_save_next)
-        toolbar.addWidget(self.btn_undo)
-        toolbar.addWidget(self.btn_clear_class)
-        toolbar.addWidget(self.btn_clear_all)
-        toolbar.addWidget(self.btn_next_mask)
-        toolbar.addWidget(self.btn_prev)
-        toolbar.addWidget(self.btn_next)
-        toolbar.addWidget(self.btn_delete)
+        self.chk_autosave = QCheckBox("Autosave when navigating")
+        self.chk_autosave.setFocusPolicy(Qt.NoFocus)
+
+        for widget in (
+            self.btn_open, self.btn_prev, self.btn_next, self.btn_next_unlabeled,
+            self.btn_save, self.btn_save_next, self.btn_undo, self.btn_redo,
+            self.btn_reset_zoom, self.btn_delete
+        ):
+            toolbar.addWidget(widget)
+
+        toolbar.addWidget(self.chk_autosave)
         toolbar.addStretch()
-        toolbar.addWidget(self.lbl_class)
-        toolbar.addWidget(self.combo_class)
+
         layout.addLayout(toolbar)
 
+        # ---- Row 2: class and tools ----
+        tools = QHBoxLayout()
+
+        tools.addWidget(QLabel("Class:"))
+        self.combo_class = QComboBox()
+        self.combo_class.addItem("1: Good Plant (Green) [G]", CLASS_GREEN)
+        self.combo_class.addItem("2: Bad Plant (Brown) [D]", CLASS_BROWN)
+        self.combo_class.setFocusPolicy(Qt.NoFocus)
+        self.combo_class.setStyleSheet("font-weight: bold; background-color: #2d6a4f;")
+        tools.addWidget(self.combo_class)
+
+        tools.addWidget(self.make_separator())
+        tools.addWidget(QLabel("Tool:"))
+
+        self.mode_group = QButtonGroup(self)
+        self.mode_group.setExclusive(True)
+        self.mode_buttons = {}
+
+        for mode, text in (
+            (MODE_SAM, "SAM (S)"),
+            (MODE_BRUSH, "Brush (B)"),
+            (MODE_ERASER, "Eraser (E)"),
+            (MODE_LASSO, "Lasso (L)"),
+            (MODE_WAND, "Wand (W)"),
+            (MODE_POLYGON, "Polygon (P)"),
+        ):
+            button = self.make_button(
+                text, lambda checked=False, m=mode: self.set_mode(m),
+                MODE_HELP[mode], checkable=True
+            )
+            self.mode_group.addButton(button)
+            self.mode_buttons[mode] = button
+            tools.addWidget(button)
+
+        if self.predictor is None:
+            self.mode_buttons[MODE_SAM].setEnabled(False)
+            self.mode_buttons[MODE_SAM].setToolTip(
+                f"SAM 2 not available: {self.sam_error}"
+            )
+
+        tools.addWidget(self.make_separator())
+
+        tools.addWidget(QLabel("Brush radius:"))
+        self.spin_brush = QSpinBox()
+        self.spin_brush.setRange(BRUSH_MIN, BRUSH_MAX)
+        self.spin_brush.setValue(BRUSH_DEFAULT)
+        self.spin_brush.setSuffix(" px")
+        self.spin_brush.setFocusPolicy(Qt.ClickFocus)
+        tools.addWidget(self.spin_brush)
+
+        tools.addWidget(QLabel("Tolerance:"))
+        self.spin_tolerance = QSpinBox()
+        self.spin_tolerance.setRange(WAND_MIN, WAND_MAX)
+        self.spin_tolerance.setValue(WAND_DEFAULT)
+        self.spin_tolerance.setFocusPolicy(Qt.ClickFocus)
+        tools.addWidget(self.spin_tolerance)
+
+        tools.addWidget(self.make_separator())
+
+        tools.addWidget(QLabel("Opacity:"))
+        self.slider_opacity = QSlider(Qt.Horizontal)
+        self.slider_opacity.setRange(20, 230)
+        self.slider_opacity.setValue(110)
+        self.slider_opacity.setFixedWidth(100)
+        self.slider_opacity.setFocusPolicy(Qt.NoFocus)
+        tools.addWidget(self.slider_opacity)
+
+        self.chk_show_mask = QCheckBox("Show mask (V)")
+        self.chk_show_mask.setChecked(True)
+        self.chk_show_mask.setFocusPolicy(Qt.NoFocus)
+        tools.addWidget(self.chk_show_mask)
+
+        tools.addStretch()
+
+        layout.addLayout(tools)
+
+        # ---- Row 3: SAM actions and cleanup ----
+        actions = QHBoxLayout()
+
+        self.btn_accept_sam = self.make_button(
+            "Accept SAM (A)", lambda: self.accept_action(1),
+            "Adds the SAM proposal to the current class (A / Space)"
+        )
+        self.btn_subtract_sam = self.make_button(
+            "Subtract SAM", lambda: self.accept_sam_proposal(0),
+            "Removes the SAM proposal area from the mask, any class (Shift+A)"
+        )
+        self.btn_next_mask = self.make_button("Next mask (M)", self.cycle_masks)
+        self.btn_clear_sam = self.make_button("Clear SAM (Esc)", self.cancel_pending)
+
+        for widget in (
+            self.btn_accept_sam, self.btn_subtract_sam,
+            self.btn_next_mask, self.btn_clear_sam
+        ):
+            actions.addWidget(widget)
+
+        actions.addWidget(QLabel("SAM shape:"))
+        self.combo_granularity = QComboBox()
+        self.combo_granularity.addItem("Part (smallest)", GRANULARITY_PART)
+        self.combo_granularity.addItem("Best score", GRANULARITY_BEST)
+        self.combo_granularity.addItem("Whole (largest)", GRANULARITY_WHOLE)
+        self.combo_granularity.setFocusPolicy(Qt.NoFocus)
+        self.combo_granularity.setToolTip(
+            "Which SAM candidate is shown first. 'Part' selects only the shape "
+            "under the click; M cycles through the other candidates."
+        )
+        self.combo_granularity.currentIndexChanged.connect(self.run_prediction)
+        actions.addWidget(self.combo_granularity)
+
+        # Subtract / next mask / clear need SAM; accept also closes polygons
+        for widget in (self.btn_subtract_sam, self.btn_next_mask, self.combo_granularity):
+            widget.setEnabled(self.predictor is not None)
+
+        actions.addWidget(self.make_separator())
+
+        actions.addWidget(QLabel("Cleanup below:"))
+        self.spin_clean_area = QSpinBox()
+        self.spin_clean_area.setRange(1, 1000000)
+        self.spin_clean_area.setValue(CLEAN_AREA_DEFAULT)
+        self.spin_clean_area.setSuffix(" px")
+        self.spin_clean_area.setFocusPolicy(Qt.ClickFocus)
+        actions.addWidget(self.spin_clean_area)
+
+        self.btn_fill_holes = self.make_button(
+            "Fill holes (H)", self.fill_holes,
+            "Fills background holes enclosed by labels smaller than the given area"
+        )
+        self.btn_remove_noise = self.make_button(
+            "Remove noise (N)", self.remove_noise,
+            "Removes loose specks smaller than the given area"
+        )
+        self.btn_clear_labels = self.make_button(
+            "Clear all labels", self.clear_all_labels
+        )
+
+        actions.addWidget(self.btn_fill_holes)
+        actions.addWidget(self.btn_remove_noise)
+        actions.addWidget(self.btn_clear_labels)
+        actions.addStretch()
+
+        layout.addLayout(actions)
+
         # ---- Canvas ----
-        self.canvas = ImageCanvas()
-        self.canvas.point_added.connect(self.on_point_added)
+        self.canvas = ImageCanvas(self.editor)
+
+        self.canvas.sam_prompt_changed.connect(self.run_prediction)
+        self.canvas.mask_changed.connect(self.on_mask_changed)
+        self.canvas.status_message.connect(self.update_status)
+        self.canvas.brush_size_changed.connect(self.sync_brush_spin)
+        self.canvas.tolerance_changed.connect(self.sync_tolerance_spin)
+
         layout.addWidget(self.canvas, 1)
 
         # ---- Bottom bar ----
         bottom = QHBoxLayout()
+
         self.lbl_info = QLabel("Image: - / - | Labeled: -")
         self.lbl_file = QLabel("File: None")
         self.lbl_status = QLabel("Ready. Open a folder to start.")
-        self.lbl_help = QLabel(
-            "🟢/🟠 Left click: positive | 🔴 Right click: negative | "
-            "Shift+Left click: delete label | "
-            "Wheel: zoom | Middle click+drag: pan | Middle double click: reset zoom | "
-            "M: next mask | Ctrl+Z: undo | ←/→: navigate | Esc: clear all"
-        )
-        self.lbl_help.setStyleSheet("color: gray;")
+
         self.progress_bar = QProgressBar()
         self.progress_bar.setFixedWidth(200)
+
         bottom.addWidget(self.lbl_info)
         bottom.addWidget(self.lbl_file)
         bottom.addStretch()
         bottom.addWidget(self.lbl_status)
         bottom.addWidget(self.progress_bar)
+
         layout.addLayout(bottom)
+
+        self.lbl_help = QLabel()
+        self.lbl_help.setWordWrap(True)
+        self.lbl_help.setStyleSheet("color: gray;")
         layout.addWidget(self.lbl_help)
 
-        # Connections
-        self.btn_open.clicked.connect(self.select_folder)
-        self.btn_save.clicked.connect(lambda: self.save_current(go_next=False))
-        self.btn_save_next.clicked.connect(lambda: self.save_current(go_next=True))
-        self.btn_undo.clicked.connect(self.undo_point)
-        self.btn_clear_class.clicked.connect(self.clear_current_class)
-        self.btn_clear_all.clicked.connect(self.clear_all)
-        self.btn_next_mask.clicked.connect(self.cycle_masks)
-        self.btn_prev.clicked.connect(self.prev_image)
-        self.btn_next.clicked.connect(self.next_image)
-        self.btn_delete.clicked.connect(self.delete_current_image)
+        # ---- Connections ----
+        self.btn_reset_zoom.clicked.connect(self.canvas.reset_zoom)
+        self.spin_brush.valueChanged.connect(self.canvas.set_brush_radius)
+        self.spin_tolerance.valueChanged.connect(self.canvas.set_wand_tolerance)
+        self.slider_opacity.valueChanged.connect(self.canvas.set_mask_opacity)
+        self.chk_show_mask.toggled.connect(self.canvas.set_mask_visible)
         self.combo_class.currentIndexChanged.connect(self.on_class_changed)
 
+    # ==========================================
+    # KEYBOARD SHORTCUTS
+    # ==========================================
+
+    def setup_shortcuts(self):
+        shortcuts = [
+            ("S", lambda: self.set_mode(MODE_SAM)),
+            ("1", lambda: self.set_mode(MODE_SAM)),
+            ("B", lambda: self.set_mode(MODE_BRUSH)),
+            ("2", lambda: self.set_mode(MODE_BRUSH)),
+            ("E", lambda: self.set_mode(MODE_ERASER)),
+            ("3", lambda: self.set_mode(MODE_ERASER)),
+            ("L", lambda: self.set_mode(MODE_LASSO)),
+            ("4", lambda: self.set_mode(MODE_LASSO)),
+            ("W", lambda: self.set_mode(MODE_WAND)),
+            ("5", lambda: self.set_mode(MODE_WAND)),
+            ("P", lambda: self.set_mode(MODE_POLYGON)),
+            ("6", lambda: self.set_mode(MODE_POLYGON)),
+
+            ("G", lambda: self.combo_class.setCurrentIndex(0)),
+            ("D", lambda: self.combo_class.setCurrentIndex(1)),
+
+            ("A", lambda: self.accept_action(1)),
+            ("Space", lambda: self.accept_action(1)),
+            ("Shift+A", lambda: self.accept_sam_proposal(0)),
+            ("C", self.close_polygon),
+            ("M", self.cycle_masks),
+            ("Escape", self.cancel_pending),
+            ("Backspace", self.remove_last_vertex),
+
+            ("H", self.fill_holes),
+            ("N", self.remove_noise),
+            ("V", self.chk_show_mask.toggle),
+
+            ("Ctrl+Z", self.undo),
+            ("Ctrl+Y", self.redo),
+            ("Ctrl+Shift+Z", self.redo),
+
+            ("Ctrl+S", lambda: self.save_current(go_next=False)),
+            ("Return", lambda: self.save_current(go_next=False)),
+            ("Enter", lambda: self.save_current(go_next=False)),
+            ("Shift+Return", lambda: self.save_current(go_next=True)),
+            ("Shift+Enter", lambda: self.save_current(go_next=True)),
+
+            ("Right", self.next_image),
+            ("Left", self.prev_image),
+            ("U", self.next_unlabeled_image),
+            ("R", self.canvas.reset_zoom),
+            ("Ctrl+0", self.canvas.reset_zoom),
+        ]
+
+        self.shortcuts = []
+
+        for sequence, slot in shortcuts:
+            shortcut = QShortcut(QKeySequence(sequence), self)
+            shortcut.activated.connect(slot)
+            self.shortcuts.append(shortcut)
+
+    # +/- and [ ] are read here (not with QShortcut) so they work with any
+    # keyboard layout and with the numeric keypad
+    def keyPressEvent(self, event):
+        if event.key() in (Qt.Key_Plus, Qt.Key_BracketRight):
+            self.canvas.set_brush_radius(self.canvas.brush_radius + 2)
+
+        elif event.key() in (Qt.Key_Minus, Qt.Key_BracketLeft):
+            self.canvas.set_brush_radius(self.canvas.brush_radius - 2)
+
+        else:
+            super().keyPressEvent(event)
+
+    # ==========================================
+    # TOOLS AND CLASS
+    # ==========================================
+
+    def set_mode(self, mode):
+        if mode == MODE_SAM and self.predictor is None:
+            self.update_status("SAM 2 is not available; use the manual tools.")
+            mode = MODE_BRUSH
+
+        self.canvas.set_mode(mode)
+        self.mode_buttons[mode].setChecked(True)
+
+        self.lbl_help.setText(MODE_HELP[mode] + "\n" + COMMON_HELP)
+        self.update_status()
+
+    def on_class_changed(self):
+        cls = self.combo_class.currentData()
+        self.editor.cls = cls
+
+        color = "#2d6a4f" if cls == CLASS_GREEN else "#8a4b08"
+        self.combo_class.setStyleSheet(f"font-weight: bold; background-color: {color};")
+
+        self.canvas.update()
+        self.update_status()
+
+    def sync_brush_spin(self, value):
+        self.spin_brush.blockSignals(True)
+        self.spin_brush.setValue(value)
+        self.spin_brush.blockSignals(False)
+        self.update_status()
+
+    def sync_tolerance_spin(self, value):
+        self.spin_tolerance.blockSignals(True)
+        self.spin_tolerance.setValue(value)
+        self.spin_tolerance.blockSignals(False)
+        self.update_status()
+
+    # ==========================================
+    # OPEN FOLDER
+    # ==========================================
+
     def select_folder(self):
+        if not self.confirm_unsaved():
+            return
+
         folder = QFileDialog.getExistingDirectory(self, "Select image folder")
+
         if not folder:
             return
 
         self.image_folder = folder
         self.base_folder = os.path.dirname(folder)
-        self.mask_folder = os.path.join(self.base_folder, "dataset", "masks")
-        self.overlay_folder = os.path.join(self.base_folder, "dataset", "overlays")
+
+        # One output tree per annotator, so that several people can label the
+        # same images without overwriting each other's masks
+        dataset_folder = os.path.join(self.base_folder, "dataset")
+        if self.annotator:
+            dataset_folder = os.path.join(dataset_folder, "annotators", self.annotator)
+
+        self.mask_folder = os.path.join(dataset_folder, "masks")
+        self.overlay_folder = os.path.join(dataset_folder, "overlays")
         os.makedirs(self.mask_folder, exist_ok=True)
         os.makedirs(self.overlay_folder, exist_ok=True)
 
-        self.progress_manager = ProgressManager(self.base_folder)
+        self.progress_manager = ProgressManager(self.base_folder, self.annotator)
         self.image_files = get_image_list(self.image_folder)
 
         if not self.image_files:
@@ -601,21 +2072,32 @@ class MainWindow(QMainWindow):
 
         prog = self.progress_manager.load_progress()
         self.current_index = prog.get("current_image", 0)
+
         if self.current_index >= len(self.image_files):
             self.current_index = 0
 
         self.load_image(self.current_index)
+
+    # ==========================================
+    # LOAD IMAGE
+    # ==========================================
+
+    def mask_path_for(self, filename):
+        return os.path.join(self.mask_folder, get_mask_filename(filename))
 
     def load_image(self, index):
         if not self.image_files or index < 0 or index >= len(self.image_files):
             return
 
         self.current_index = index
+
         filename = self.image_files[index]
         image_path = os.path.join(self.image_folder, filename)
+
         self.current_image_path = image_path
 
-        image, profile = load_image(image_path)
+        image, profile = read_image(image_path)
+
         if image is None:
             QMessageBox.critical(self, "Error", f"Could not load:\n{image_path}")
             return
@@ -623,302 +2105,484 @@ class MainWindow(QMainWindow):
         self.current_img_array = image
         self.current_profile = profile
 
-        # Reset editing state and confirmed ones
-        self.class_masks = {CLASS_GREEN: None, CLASS_BROWN: None}
-        self.class_scores = {CLASS_GREEN: None, CLASS_BROWN: None}
-        self.class_selected_idx = {CLASS_GREEN: 0, CLASS_BROWN: 0}
-        self.confirmed_masks = {CLASS_GREEN: None, CLASS_BROWN: None}
+        self.current_masks = None
+        self.current_scores = None
+        self.selected_mask_idx = 0
 
+        # The SAM embedding is computed only when SAM is used on this image
+        self.sam_image_ready = False
+
+        mask_path = self.mask_path_for(filename)
+        existing = read_mask(mask_path) if os.path.exists(mask_path) else None
+
+        self.editor.reset(image, existing)
         self.canvas.set_image(image)
-        self.predictor.set_image(image)
 
-        mask_path = os.path.join(self.mask_folder, get_mask_filename(filename))
-        is_labeled = False
-        if os.path.exists(mask_path):
-            is_labeled = True
-            existing = cv2.imread(mask_path, cv2.IMREAD_GRAYSCALE)
-            if existing is not None:
-                # Already saved masks are loaded as CONFIRMED (they are not edited)
-                for cls in [CLASS_GREEN, CLASS_BROWN]:
-                    bool_mask = (existing == cls)
-                    if bool_mask.any():
-                        self.confirmed_masks[cls] = bool_mask
-                        self.canvas.set_confirmed_mask(cls, bool_mask)
+        if self.progress_manager:
+            self.progress_manager.set_current(self.current_index)
 
-        self.update_ui_info(is_labeled)
-        self.lbl_status.setText("Image loaded. Left click (positive) or right click (negative).")
+        self.update_ui_info(os.path.exists(mask_path))
+
+        if existing is not None and existing.shape != image.shape[:2]:
+            self.update_status(
+                f"WARNING: the saved mask {existing.shape} does not match "
+                f"the image {image.shape[:2]}; starting with an empty mask."
+            )
+        else:
+            self.update_status("Image loaded.")
+
+    # ==========================================
+    # UI INFO
+    # ==========================================
 
     def update_ui_info(self, is_labeled):
         total = len(self.image_files)
         current = self.current_index + 1 if total else 0
-        filename = self.image_files[self.current_index] if self.image_files else "-"
+
+        filename = (
+            self.image_files[self.current_index]
+            if self.image_files and self.current_index >= 0
+            else "-"
+        )
+
         status = "Yes ✓" if is_labeled else "No ✗"
+
         self.lbl_info.setText(f"Image: {current} / {total} | Labeled: {status}")
         self.lbl_file.setText(f"File: {filename}")
 
         completed = 0
+
         if self.progress_manager:
             completed = len(self.progress_manager.load_progress().get("completed", []))
+
         percent = int((completed / total) * 100) if total > 0 else 0
+
         self.progress_bar.setValue(percent)
 
-    def on_class_changed(self):
-        new_class = self.combo_class.currentData()
-        self.current_class = new_class
-        self.canvas.set_current_class(new_class)
-        if new_class == CLASS_GREEN:
-            self.combo_class.setStyleSheet("font-weight: bold; background-color: lightgreen;")
-        else:
-            self.combo_class.setStyleSheet("font-weight: bold; background-color: lightcoral;")
-        self.update_status()
+    def has_unsaved_changes(self):
+        return self.editor.dirty or self.current_masks is not None
 
-    def on_point_added(self, x, y, label, cls):
-        if label == -1:
-            # Shift+Click: delete confirmed region of the current class
-            self.delete_confirmed_region(x, y, cls)
-        else:
-            self.run_prediction(cls)
+    def update_status(self, message=None):
+        parts = []
 
-    def delete_confirmed_region(self, x, y, cls):
-        """Deletes the connected confirmed region where the click was made, only of the current class."""
-        confirmed = self.confirmed_masks.get(cls)
-        if confirmed is None:
-            self.lbl_status.setText(f"There are no confirmed labels of the {'Green' if cls == CLASS_GREEN else 'Brown'} class.")
-            return
+        if message:
+            parts.append(message)
 
-        h, w = confirmed.shape
-        if not (0 <= x < w and 0 <= y < h):
-            return
+        mode = self.canvas.mode
+        parts.append(f"Tool: {MODE_NAMES[mode]}")
+        parts.append(f"Class: {CLASS_NAMES[self.editor.cls]}")
 
-        if not confirmed[y, x]:
-            self.lbl_status.setText(
-                f"The click did not fall on a confirmed label of the "
-                f"{'Green' if cls == CLASS_GREEN else 'Brown'} class."
+        if mode in (MODE_BRUSH, MODE_ERASER):
+            parts.append(f"Radius: {self.canvas.brush_radius} px")
+        elif mode == MODE_WAND:
+            parts.append(f"Tolerance: {self.canvas.wand_tolerance}")
+
+        if self.editor.mask is not None:
+            parts.append(
+                f"🟢 {self.editor.class_fraction(CLASS_GREEN) * 100:.2f}% "
+                f"🟠 {self.editor.class_fraction(CLASS_BROWN) * 100:.2f}%"
             )
-            return
 
-        # Identify the connected component that contains the clicked point
-        mask_uint8 = confirmed.astype(np.uint8)
-        num_labels, labels = cv2.connectedComponents(mask_uint8, connectivity=8)
+        points, labels, box = self.canvas.get_sam_prompts()
 
-        if num_labels <= 1:
-            return
+        if points or box is not None:
+            n_pos = sum(1 for label in labels if label == 1)
+            n_neg = sum(1 for label in labels if label == 0)
+            sam_text = f"SAM +{n_pos} / -{n_neg}"
 
-        target_label = labels[y, x]
-        if target_label == 0:
-            return
+            if box is not None:
+                sam_text += " + box"
 
-        # Create a new mask without that connected component
-        new_mask = confirmed.copy()
-        new_mask[labels == target_label] = False
+            parts.append(sam_text)
 
-        if not new_mask.any():
-            new_mask = None
+        if self.current_masks is not None and self.current_scores is not None:
+            score = float(self.current_scores[self.selected_mask_idx])
+            parts.append(
+                f"Score: {score:.4f} | Mask: "
+                f"{self.selected_mask_idx + 1}/{len(self.current_masks)}"
+            )
 
-        self.confirmed_masks[cls] = new_mask
-        self.canvas.set_confirmed_mask(cls, new_mask)
+        if self.has_unsaved_changes():
+            parts.append("● Unsaved")
+
+        self.lbl_status.setText(" | ".join(parts))
+
+        self.setWindowTitle(("* " if self.has_unsaved_changes() else "") + self.window_title)
+
+    def on_mask_changed(self):
         self.update_status()
-        self.lbl_status.setText(
-            f"Label deleted from the {'Green' if cls == CLASS_GREEN else 'Brown'} class. "
-            f"Remember to Save to persist the change."
-        )
 
-    def run_prediction(self, cls):
-        points, labels = self.canvas.get_current_points()
-        if not points:
-            self.class_masks[cls] = None
-            self.class_scores[cls] = None
-            self.canvas.set_class_mask(cls, None)
+    # ==========================================
+    # SAM PREDICTION
+    # ==========================================
+
+    def ensure_sam_image(self):
+        if self.sam_image_ready or self.predictor is None:
+            return
+
+        self.lbl_status.setText("Computing the SAM embedding of the image...")
+        QApplication.processEvents()
+
+        QApplication.setOverrideCursor(Qt.WaitCursor)
+        try:
+            self.predictor.set_image(self.current_img_array)
+            self.sam_image_ready = True
+        finally:
+            QApplication.restoreOverrideCursor()
+
+    def run_prediction(self):
+        if self.predictor is None or self.current_img_array is None:
+            return
+
+        points, labels, box = self.canvas.get_sam_prompts()
+
+        if not points and box is None:
+            self.current_masks = None
+            self.current_scores = None
+            self.canvas.set_sam_mask(None)
             self.update_status()
             return
 
         try:
-            masks, scores = self.predictor.predict(points, labels)
-            if masks is not None and len(masks) > 0:
-                self.class_masks[cls] = masks
-                self.class_scores[cls] = scores
-                self.class_selected_idx[cls] = 0
-                self.update_class_mask_display(cls)
-            else:
-                self.lbl_status.setText("SAM returned no masks.")
-        except Exception as e:
-            self.lbl_status.setText(f"SAM error: {str(e)}")
+            self.ensure_sam_image()
 
-    def update_class_mask_display(self, cls):
-        masks = self.class_masks[cls]
-        if masks is None or len(masks) == 0:
+            masks, scores = self.predictor.predict(points, labels, box)
+
+            if masks is not None and len(masks) > 0:
+                masks, scores = self.order_by_granularity(masks, scores)
+                self.current_masks = masks
+                self.current_scores = scores
+                self.selected_mask_idx = 0
+                self.update_mask_display()
+            else:
+                self.update_status("SAM returned no masks.")
+
+        except Exception as e:
+            self.update_status(f"SAM error: {e}")
+
+    def order_by_granularity(self, masks, scores):
+        """
+        SAM returns 3 candidates per prompt, from a sub-part up to the whole
+        object. The first one shown depends on the chosen granularity; M still
+        cycles through the others.
+        """
+        granularity = self.combo_granularity.currentData()
+
+        if granularity == GRANULARITY_BEST:
+            return masks, scores
+
+        areas = np.array([np.count_nonzero(m) for m in masks])
+        order = np.argsort(areas)
+
+        if granularity == GRANULARITY_WHOLE:
+            order = order[::-1]
+
+        return masks[order], scores[order]
+
+    def proposal_mask(self, idx):
+        """
+        Boolean mask of the SAM candidate `idx`. With the "Part" granularity
+        only the connected pieces that contain a positive click are kept, so
+        a click selects the shape under the cursor and not everything SAM
+        considers similar in the image.
+        """
+        mask_bool = np.squeeze(self.current_masks[idx]).astype(bool)
+
+        if self.combo_granularity.currentData() != GRANULARITY_PART:
+            return mask_bool
+
+        points, labels, _ = self.canvas.get_sam_prompts()
+        positives = [(x, y) for (x, y), label in zip(points, labels) if label == 1]
+
+        if not positives or not mask_bool.any():
+            return mask_bool
+
+        _, components = cv2.connectedComponents(mask_bool.astype(np.uint8), connectivity=8)
+
+        h, w = mask_bool.shape
+        keep = {
+            int(components[y, x]) for x, y in positives
+            if 0 <= x < w and 0 <= y < h and components[y, x] > 0
+        }
+
+        if not keep:
+            return mask_bool
+
+        return np.isin(components, list(keep))
+
+    def update_mask_display(self):
+        if self.current_masks is None or len(self.current_masks) == 0:
             return
-        idx = self.class_selected_idx[cls]
-        if idx >= len(masks):
-            idx = 0
-        mask = masks[idx]
-        self.canvas.set_class_mask(cls, mask)
+
+        self.canvas.set_sam_mask(self.proposal_mask(self.selected_mask_idx))
         self.update_status()
 
     def cycle_masks(self):
-        cls = self.current_class
-        masks = self.class_masks.get(cls)
-        if masks is not None and len(masks) > 1:
-            self.class_selected_idx[cls] = (self.class_selected_idx[cls] + 1) % len(masks)
-            self.update_class_mask_display(cls)
+        if self.current_masks is not None and len(self.current_masks) > 1:
+            self.selected_mask_idx = (self.selected_mask_idx + 1) % len(self.current_masks)
+            self.update_mask_display()
 
-    def update_status(self):
-        cls = self.current_class
-        masks = self.class_masks.get(cls)
-        scores = self.class_scores.get(cls)
-        idx = self.class_selected_idx.get(cls, 0)
+    def get_selected_sam_mask(self):
+        if self.current_masks is None or self.current_img_array is None:
+            return None
 
-        n_green = len(self.canvas.class_data[CLASS_GREEN]['points'])
-        n_brown = len(self.canvas.class_data[CLASS_BROWN]['points'])
-        cls_name = "Green" if cls == CLASS_GREEN else "Brown"
+        idx = self.selected_mask_idx
 
-        # Count confirmed regions
-        conf_green = "Yes" if self.confirmed_masks[CLASS_GREEN] is not None else "No"
-        conf_brown = "Yes" if self.confirmed_masks[CLASS_BROWN] is not None else "No"
+        if idx >= len(self.current_masks):
+            idx = 0
 
-        zoom = self.canvas.zoom_factor
+        mask_bool = self.proposal_mask(idx)
 
-        if masks is not None and scores is not None and len(masks) > 0:
-            score = float(scores[idx])
-            self.lbl_status.setText(
-                f"🟢 Green pts: {n_green} (conf: {conf_green}) | 🟠 Brown pts: {n_brown} (conf: {conf_brown}) | "
-                f"Class: {cls_name} | Score: {score:.4f} | Mask: {idx+1}/{len(masks)} | Zoom: {zoom:.2f}x"
-            )
+        if mask_bool.shape != self.current_img_array.shape[:2]:
+            return None
+
+        return mask_bool
+
+    def accept_sam_proposal(self, add=1):
+        mask_bool = self.get_selected_sam_mask()
+
+        if mask_bool is None:
+            self.update_status("There is no SAM proposal to apply.")
+            return False
+
+        bbox = self.editor.apply_mask(mask_bool, bool(add))
+
+        self.clear_sam(message=None)
+
+        if bbox is not None:
+            self.canvas.refresh_overlay(bbox)
+
+        self.update_status(
+            f"SAM proposal added to the {CLASS_NAMES[self.editor.cls]} class."
+            if add else
+            "SAM proposal subtracted from the mask."
+        )
+        return True
+
+    def clear_sam(self, message="SAM proposal cleared. The mask is kept."):
+        self.canvas.clear_sam()
+
+        self.current_masks = None
+        self.current_scores = None
+        self.selected_mask_idx = 0
+
+        self.update_status(message)
+
+    # ==========================================
+    # POLYGON AND PENDING ACTIONS
+    # ==========================================
+
+    def accept_action(self, add=1):
+        """A / Space: closes the polygon in progress, otherwise accepts the SAM proposal."""
+        if self.canvas.has_polygon():
+            self.close_polygon()
         else:
-            self.lbl_status.setText(
-                f"🟢 Green pts: {n_green} (conf: {conf_green}) | 🟠 Brown pts: {n_brown} (conf: {conf_brown}) | "
-                f"Class: {cls_name} | Zoom: {zoom:.2f}x"
-            )
+            self.accept_sam_proposal(add)
 
-    def undo_point(self):
-        if self.canvas.remove_last_point():
-            points, _ = self.canvas.get_current_points()
-            if points:
-                self.run_prediction(self.current_class)
-            else:
-                self.class_masks[self.current_class] = None
-                self.class_scores[self.current_class] = None
-                self.canvas.set_class_mask(self.current_class, None)
-                self.update_status()
+    def close_polygon(self):
+        if self.canvas.has_polygon():
+            self.canvas.close_polygon()
 
-    def clear_current_class(self):
-        # Only clears the EDITING of the current class, does NOT touch the confirmed ones
-        self.canvas.clear_class(self.current_class)
-        self.class_masks[self.current_class] = None
-        self.class_scores[self.current_class] = None
-        self.update_status()
-        self.lbl_status.setText(f"Class editing cleared. The confirmed labels are kept.")
+    def remove_last_vertex(self):
+        if self.canvas.remove_last_polygon_vertex():
+            self.update_status("Last polygon vertex removed.")
 
-    def clear_all(self):
-        # Clears EDITING + CONFIRMED of both classes
-        self.canvas.clear_all()
-        self.canvas.clear_confirmed()
-        self.class_masks = {CLASS_GREEN: None, CLASS_BROWN: None}
-        self.class_scores = {CLASS_GREEN: None, CLASS_BROWN: None}
-        self.confirmed_masks = {CLASS_GREEN: None, CLASS_BROWN: None}
-        self.update_status()
-        self.lbl_status.setText("All cleared: editing and confirmed labels deleted (not saved to disk yet).")
+    def cancel_pending(self):
+        """Esc: discards the polygon in progress and the SAM proposal."""
+        cancelled = self.canvas.cancel_polygon()
+
+        self.clear_sam(message="Polygon cancelled." if cancelled else
+                       "SAM proposal cleared. The mask is kept.")
+
+    # ==========================================
+    # UNDO / REDO
+    # ==========================================
+
+    def undo(self):
+        # A polygon in progress is undone vertex by vertex
+        if self.canvas.has_polygon():
+            self.canvas.remove_last_polygon_vertex()
+            self.update_status("Last polygon vertex removed.")
+            return
+
+        # In SAM mode the prompts are undone first
+        if self.canvas.mode == MODE_SAM and self.canvas.has_sam_prompts():
+            self.canvas.remove_last_prompt()
+            self.run_prediction()
+            return
+
+        if self.editor.undo():
+            self.canvas.refresh_overlay()
+            self.update_status("Undone.")
+        else:
+            self.update_status("Nothing to undo.")
+
+    def redo(self):
+        if self.editor.redo():
+            self.canvas.refresh_overlay()
+            self.update_status("Redone.")
+        else:
+            self.update_status("Nothing to redo.")
+
+    # ==========================================
+    # MASK CLEANUP
+    # ==========================================
+
+    def fill_holes(self):
+        if self.editor.mask is None:
+            return
+
+        n = self.editor.fill_small_holes(self.spin_clean_area.value())
+
+        if n:
+            self.canvas.refresh_overlay()
+
+        self.update_status(f"Holes filled: {n}.")
+
+    def remove_noise(self):
+        if self.editor.mask is None:
+            return
+
+        n = self.editor.remove_small_components(self.spin_clean_area.value())
+
+        if n:
+            self.canvas.refresh_overlay()
+
+        self.update_status(f"Specks removed: {n}.")
+
+    def clear_all_labels(self):
+        if not self.editor.has_labels():
+            return
+
+        reply = QMessageBox.question(
+            self,
+            "Clear labels",
+            "Clear all the labels of this image?\n"
+            "(It can be undone with Ctrl+Z until you change image)",
+            QMessageBox.Yes | QMessageBox.No
+        )
+
+        if reply != QMessageBox.Yes:
+            return
+
+        self.editor.clear()
+        self.canvas.refresh_overlay()
+        self.update_status("Labels cleared.")
+
+    # ==========================================
+    # NAVIGATION
+    # ==========================================
+
+    def confirm_unsaved(self):
+        """True when it is safe to continue (saved, discarded or no changes)."""
+        if self.current_img_array is None or not self.has_unsaved_changes():
+            return True
+
+        if self.chk_autosave.isChecked():
+            return self.save_current(go_next=False, ask=False)
+
+        reply = QMessageBox.question(
+            self,
+            "Unsaved changes",
+            "There are unsaved changes in this image.\nDo you want to save them?",
+            QMessageBox.Yes | QMessageBox.No | QMessageBox.Cancel,
+            QMessageBox.Yes
+        )
+
+        if reply == QMessageBox.Cancel:
+            return False
+
+        if reply == QMessageBox.Yes:
+            return self.save_current(go_next=False, ask=False)
+
+        return True
 
     def next_image(self):
-        if self.image_files and self.current_index < len(self.image_files) - 1:
-            self.load_image(self.current_index + 1)
-        else:
+        if not self.image_files:
+            return
+
+        if self.current_index >= len(self.image_files) - 1:
             QMessageBox.information(self, "End", "You have reached the last image.")
+            return
+
+        if self.confirm_unsaved():
+            self.load_image(self.current_index + 1)
 
     def prev_image(self):
-        if self.current_index > 0:
+        if self.current_index > 0 and self.confirm_unsaved():
             self.load_image(self.current_index - 1)
 
-    def save_current(self, go_next=False):
-        if not self.image_files or self.current_index < 0:
+    def next_unlabeled_image(self):
+        if not self.image_files:
             return
+
+        for index in range(self.current_index + 1, len(self.image_files)):
+            if not os.path.exists(self.mask_path_for(self.image_files[index])):
+                if self.confirm_unsaved():
+                    self.load_image(index)
+                return
+
+        QMessageBox.information(self, "End", "There are no unlabeled images after this one.")
+
+    # ==========================================
+    # SAVE
+    # ==========================================
+
+    def save_current(self, go_next=False, ask=True):
+        if not self.image_files or self.current_index < 0 or self.current_img_array is None:
+            return False
+
+        # A pending SAM proposal is included when saving
+        if self.current_masks is not None:
+            self.accept_sam_proposal(1)
 
         filename = self.image_files[self.current_index]
-        mask_file = get_mask_filename(filename)
-        mask_path = os.path.join(self.mask_folder, mask_file)
+        mask_path = self.mask_path_for(filename)
 
-        if self.current_img_array is None:
-            return
+        combined_mask = self.editor.mask.copy()
 
-        h, w = self.current_img_array.shape[:2]
-        # Start from scratch and paint first the confirmed ones + then the current editing
-        combined_mask = np.zeros((h, w), dtype=np.uint8)
-
-        for cls in [CLASS_BROWN, CLASS_GREEN]:
-            # 1. Confirmed region (already saved previously)
-            confirmed = self.confirmed_masks.get(cls)
-            # 2. Region currently being edited (the one SAM predicted and the user selected)
-            editing = None
-            mask = self.class_masks.get(cls)
-            if mask is not None:
-                if isinstance(mask, np.ndarray) and mask.ndim == 3:
-                    idx = self.class_selected_idx.get(cls, 0)
-                    if idx >= len(mask):
-                        idx = 0
-                    editing = np.squeeze(mask[idx]).astype(bool)
-                else:
-                    editing = np.squeeze(mask).astype(bool)
-
-            # Merge confirmed + editing
-            final = None
-            if confirmed is not None:
-                final = confirmed.copy()
-                if editing is not None and editing.shape == (h, w):
-                    final = final | editing
-            elif editing is not None and editing.shape == (h, w):
-                final = editing
-
-            if final is not None and final.shape == (h, w):
-                combined_mask[final] = cls
-                # Confirm the just-saved region (freeze it)
-                self.confirmed_masks[cls] = final
-                self.canvas.set_confirmed_mask(cls, final)
-
-            # Clear the editing of this class (points + mask being edited)
-            self.class_masks[cls] = None
-            self.class_scores[cls] = None
-            self.class_selected_idx[cls] = 0
-            self.canvas.clear_class(cls)
-
-        if not combined_mask.any():
+        # Empty mask
+        if ask and not combined_mask.any():
             reply = QMessageBox.question(
-                self, "Empty mask",
+                self,
+                "Empty mask",
                 "There are no labeled regions. Do you want to save an empty mask?",
                 QMessageBox.Yes | QMessageBox.No
             )
-            if reply == QMessageBox.No:
-                return
 
-        if os.path.exists(mask_path):
-            reply = QMessageBox.question(
-                self, "Overwrite",
-                "The mask already exists. Do you want to overwrite it?",
-                QMessageBox.Yes | QMessageBox.No
+            if reply == QMessageBox.No:
+                return False
+
+        # Save mask and overlay
+        try:
+            save_mask(combined_mask, mask_path, self.current_profile)
+
+            save_overlay(
+                self.current_img_array,
+                combined_mask,
+                os.path.join(self.overlay_folder, get_overlay_filename(filename))
             )
-            if reply == QMessageBox.No:
-                return
 
-        save_mask(combined_mask, mask_path, self.current_profile)
+        except Exception as e:
+            QMessageBox.critical(self, "Error", f"Could not save:\n{e}")
+            return False
 
-        overlay_file = os.path.splitext(filename)[0] + "_overlay.jpg"
-        overlay_path = os.path.join(self.overlay_folder, overlay_file)
-        colored = np.zeros_like(self.current_img_array)
-        colored[combined_mask == CLASS_GREEN] = COLOR_GREEN_RGB
-        colored[combined_mask == CLASS_BROWN]  = COLOR_BROWN_RGB
-        overlay_img = cv2.addWeighted(self.current_img_array, 0.6, colored, 0.4, 0)
-        overlay_bgr = cv2.cvtColor(overlay_img, cv2.COLOR_RGB2BGR)
-        cv2.imwrite(overlay_path, overlay_bgr)
+        self.editor.dirty = False
 
-        prog = self.progress_manager.load_progress()
-        if filename not in prog["completed"]:
-            prog["completed"].append(filename)
-        self.progress_manager.save_progress(self.current_index, prog["completed"])
+        # Progress
+        self.progress_manager.mark_completed(filename, self.current_index, True)
 
         self.update_ui_info(True)
-        self.lbl_status.setText(f"Saved and confirmed: {mask_path} | You can now label another region.")
+        self.update_status(f"Saved: {mask_path}")
 
         if go_next:
             self.next_image()
+
+        return True
+
+    # ==========================================
+    # DELETE IMAGE
+    # ==========================================
 
     def delete_current_image(self):
         if not self.image_files or self.current_index < 0:
@@ -926,9 +2590,10 @@ class MainWindow(QMainWindow):
             return
 
         filename = self.image_files[self.current_index]
+
         image_path = os.path.join(self.image_folder, filename)
-        mask_path = os.path.join(self.mask_folder, get_mask_filename(filename))
-        overlay_path = os.path.join(self.overlay_folder, os.path.splitext(filename)[0] + "_overlay.jpg")
+        mask_path = self.mask_path_for(filename)
+        overlay_path = os.path.join(self.overlay_folder, get_overlay_filename(filename))
         aux_path = mask_path + ".aux.xml"
         xml_path = os.path.join(self.image_folder, os.path.splitext(filename)[0] + ".xml")
 
@@ -941,35 +2606,38 @@ class MainWindow(QMainWindow):
             f"XML: {xml_path}\n\n"
             f"This action cannot be undone."
         )
+
         reply = QMessageBox.warning(
-            self, "Confirm deletion",
-            confirm, QMessageBox.Yes | QMessageBox.No, QMessageBox.No
+            self, "Confirm deletion", confirm,
+            QMessageBox.Yes | QMessageBox.No, QMessageBox.No
         )
+
         if reply != QMessageBox.Yes:
             return
 
         try:
-            if os.path.exists(image_path):  os.remove(image_path)
-            if os.path.exists(mask_path):   os.remove(mask_path)
-            if os.path.exists(overlay_path): os.remove(overlay_path)
-            if os.path.exists(aux_path):     os.remove(aux_path)
-            if os.path.exists(xml_path):     os.remove(xml_path)
+            for path in (image_path, mask_path, overlay_path, aux_path, xml_path):
+                if os.path.exists(path):
+                    os.remove(path)
+
         except Exception as e:
             QMessageBox.critical(self, "Error", f"An error occurred:\n{e}")
             return
 
         if self.progress_manager:
-            prog = self.progress_manager.load_progress()
-            if filename in prog["completed"]:
-                prog["completed"].remove(filename)
-                self.progress_manager.save_progress(
-                    prog.get("current_image", 0), prog["completed"]
-                )
+            self.progress_manager.mark_completed(filename, self.current_index, False)
+
+        # The changes of the deleted image no longer matter
+        self.editor.dirty = False
+        self.current_masks = None
 
         self.image_files.pop(self.current_index)
 
         if not self.image_files:
             QMessageBox.information(self, "Warning", "All the images were deleted.")
+
+            self.current_img_array = None
+            self.editor.reset(None)
             self.canvas.set_image(None)
             self.current_index = -1
             self.update_ui_info(False)
@@ -980,39 +2648,78 @@ class MainWindow(QMainWindow):
 
         self.load_image(self.current_index)
 
-    def keyPressEvent(self, event):
-        if event.key() == Qt.Key_Right:
-            self.next_image()
-        elif event.key() == Qt.Key_Left:
-            self.prev_image()
-        elif event.key() == Qt.Key_Z and event.modifiers() & Qt.ControlModifier:
-            self.undo_point()
-        elif event.key() == Qt.Key_M:
-            self.cycle_masks()
-        elif event.key() == Qt.Key_R:
-            self.canvas.reset_view()
-        elif event.key() == Qt.Key_Escape:
-            self.clear_all()
-        elif event.key() in (Qt.Key_Return, Qt.Key_Enter):
-            self.save_current(go_next=False)
+    # ==========================================
+    # CLOSE
+    # ==========================================
+
+    def closeEvent(self, event):
+        if self.confirm_unsaved():
+            event.accept()
         else:
-            super().keyPressEvent(event)
+            event.ignore()
+
 
 # ==========================================
-# 7. ENTRY POINT
+# 8. ENTRY POINT
 # ==========================================
+
 if __name__ == "__main__":
-    app = QApplication(sys.argv)
+
+    parser = argparse.ArgumentParser(description="SAM 2 + manual labeler for cacao seedlings")
+    parser.add_argument(
+        "--annotator", type=str, default=None,
+        help="annotator name: masks go to dataset/annotators/<name>/ so several "
+             "people can label the same images without overwriting each other"
+    )
+    args, qt_args = parser.parse_known_args()
+
+    if args.annotator and not re.fullmatch(r"[A-Za-z0-9_-]+", args.annotator):
+        parser.error("--annotator only accepts letters, digits, '_' and '-'")
+
+    app = QApplication([sys.argv[0]] + qt_args)
+
     app.setStyleSheet("""
-        QWidget { background-color: #2b2b2b; color: #e0e0e0; }
-        QPushButton { background-color: #3c3f41; border: 1px solid #5a5e61; padding: 5px; border-radius: 3px; }
-        QPushButton:hover { background-color: #4c5052; }
-        QStatusBar { background-color: #2b2b2b; }
-        QComboBox { background-color: #3c3f41; color: #e0e0e0; padding: 3px; }
-        QProgressBar { background-color: #3c3f41; }
-        QLabel { color: #e0e0e0; }
+        QWidget {
+            background-color: #2b2b2b;
+            color: #e0e0e0;
+        }
+
+        QPushButton {
+            background-color: #3c3f41;
+            border: 1px solid #5a5e61;
+            padding: 5px;
+            border-radius: 3px;
+        }
+
+        QPushButton:hover {
+            background-color: #4c5052;
+        }
+
+        QPushButton:checked {
+            background-color: #2d6a4f;
+            border: 1px solid #52b788;
+        }
+
+        QPushButton:disabled {
+            color: #777777;
+        }
+
+        QSpinBox, QComboBox {
+            background-color: #3c3f41;
+            border: 1px solid #5a5e61;
+            padding: 2px;
+        }
+
+        QProgressBar {
+            background-color: #3c3f41;
+        }
+
+        QLabel {
+            color: #e0e0e0;
+        }
     """)
 
-    window = MainWindow()
+    window = MainWindow(annotator=args.annotator)
     window.show()
+
     sys.exit(app.exec())
