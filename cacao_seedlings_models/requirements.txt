@@ -1,0 +1,8 @@
+# Extra packages for cacao_seedlings_models, on top of the repository's requirements.txt.
+# Install:  pip install -r requirements.txt -r cacao_seedlings_models/requirements.txt
+# Versions used for the smoke test of 2026-12-03 (Python 3.14.3, Windows 11, torch 2.11.0+cu128).
+
+scikit-learn==1.8.0
+joblib==1.5.3
+rasterio==1.5.2      # optional: keeps the GeoTIFF profile of the masks (falls back to OpenCV)
+PySide6==6.11.2      # only for chlorosis_3class_labeling/sam_cacao_labeler_3class.py
