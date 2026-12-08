@@ -1,0 +1,14 @@
+# hsv_hgb_v2_classifier - Python 3.10+ (tested with Python 3.14.3)
+# PyTorch with CUDA: install it first from https://pytorch.org (tested: torch 2.11.0+cu128)
+numpy
+opencv-python
+scipy
+matplotlib
+scikit-learn==1.8.0
+joblib==1.5.3
+rasterio==1.5.2
+torch
+# SAM 2.1 (contour refinement and the labeler's SAM tool):
+#   pip install "git+https://github.com/facebookresearch/sam2.git"
+# 3-class labeler GUI
+PySide6==6.11.2

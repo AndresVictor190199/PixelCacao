@@ -1,0 +1,176 @@
+# hsv_hgb_v2_classifier — 3-class leaf colour labelling (v3 + SAM 2.1 + HGB v2)
+
+Self-contained model that labels every plant pixel of the RGB photos as
+**green** (healthy), **brown** (necrosis / dry tissue) or **yellow**
+(chlorosis). It is independent from `pipeline/`: nothing here reads or
+writes outside this folder, and nothing in the rest of the repository
+imports it.
+
+| Class | Value | Overlay colour |
+|---|---|---|
+| background | 0 | — |
+| green | 1 | (0, 255, 0) |
+| brown | 2 | (255, 140, 0) |
+| yellow | 3 | (255, 255, 0) |
+
+## How it works
+
+1. **Plant contour.** `leaf_autolabel_v3.py` gives a coarse plant mask.
+   It uses HistGradientBoosting on colour and texture features, with
+   illumination correction, hysteresis and leave-one-plant-out
+   thresholds. `leaf_autolabel_sam.py` then refines that mask with
+   **SAM 2.1 Hiera B+**. The image encoder stays frozen; the prompt
+   encoder and mask decoder were fine-tuned on the corrected masks. On
+   the 15 corrected photos (leave-one-plant-out), the contour IoU is
+   0.954 with v3 alone and 0.975 with tuned SAM (boundary F 0.75 →
+   0.89).
+2. **Colour classifier (HGB v2).** A per-pixel HistGradientBoosting
+   classifier works on the smoothed plant crop. It uses 9 features: H, S,
+   V, L, a, b and normalised r, g, b. It is trained on Gissel's corrected
+   3-class masks, after one refinement: pixels she painted yellow but
+   whose **Lab chroma is below 40** are relabelled brown. Those are dull,
+   pale or dark dry tissue; real chlorosis has chroma ~52. The prior
+   correction is attenuated (exponent 0.7).
+3. **Small-lesion rescue.** Cleaning the prediction (sigma 2 smoothing,
+   specks under 400 px merged into their neighbour) erases small brown
+   lesions, so they are recovered from the unsmoothed prediction. A
+   non-green spot of 20–3000 px is marked brown, core and halo, if all of
+   these hold:
+   - at least 60 % of its 3 px ring is green and at most 30 % is
+     background;
+   - at least 20 % of the spot is brown;
+   - it is at least 3 px from the contour border;
+   - its a\* is at least 6 above its ring's;
+   - it is not bluish (mean b\* ≥ 0).
+
+The docstring of `autolabel_color_hsv_v2.py` explains the diagnosis
+behind each rule.
+
+## Folder layout
+
+```
+hsv_hgb_v2_classifier/
+  autolabel_color_hsv_v2.py      main script: train / label / all
+  leaf_autolabel_v3.py           contour model v3 (imported)
+  leaf_autolabel_sam.py          SAM 2.1 contour refinement (imported)
+  color_utils.py                 colour features, I/O, cleaning, metrics, figures
+  sam_cacao_labeler_3class.py    GUI to correct the 3-class masks
+  requirements.txt
+  .gitignore                     only code is versioned
+  --- local only (not versioned) ---
+  plant_dataset/<plant>/visit_<date>/<photo>.JPG                photos (32)
+  masks_3class/<plant>/dataset/annotators/Gissel/masks/*_mask.tif  corrections (15)
+  models/leaf_model_v3.joblib                 contour v3
+  models/sam2_leaves_tuned.pt                 tuned SAM 2.1 decoder + prompt encoder
+  models/sam2.1_hiera_base_plus.pt            SAM 2.1 base checkpoint (Meta)
+  models/hsv_hgb_v2_color_classifier.joblib   colour classifier v2
+  outputs/                                    everything the script writes
+```
+
+Photos, masks, models and outputs are not in Git (`.gitignore`). To set
+up a new machine:
+
+1. Copy the 32 RGB photos of `data/` into `plant_dataset/` with the same
+   `plant_XX/visit_YYYY-MM-DD/` structure.
+2. Copy the corrected masks into `masks_3class/`.
+3. Put the SAM 2.1 base checkpoint in `models/`. It can also go in the
+   repository's `models/` (see `docs/DATA_MANIFEST.md`), or you can set
+   the `SAM2_CHECKPOINT` environment variable.
+4. Run `train` to rebuild the rest. If `models/` has no contour models,
+   `train` also trains v3 + SAM (GPU required; this is the slow step).
+
+## Setup
+
+Windows 11, Python 3.14. Install PyTorch with CUDA first (tested:
+torch 2.11.0+cu128), then:
+
+```
+pip install -r requirements.txt
+pip install "git+https://github.com/facebookresearch/sam2.git"
+```
+
+Labelling uses the GPU for SAM. Without CUDA, the contour comes from v3
+only.
+
+## Usage
+
+Run from this folder:
+
+```
+python autolabel_color_hsv_v2.py all                # train + label
+python autolabel_color_hsv_v2.py train              # reuses models/ for the contour
+python autolabel_color_hsv_v2.py train --retrain    # also retrains v3 + SAM (GPU, slow)
+python autolabel_color_hsv_v2.py label              # label with the saved models
+```
+
+| Option | Meaning |
+|---|---|
+| `--annotator NAME` | whose corrections are used (default `Gissel`) |
+| `--dataset`, `--annotations`, `--models`, `--output` | override the folders above |
+| `--steps N` | SAM tuning steps with `--retrain` (default 1500) |
+| `--jobs N` | worker processes for v3 |
+| `--no-lesions` | turn off the small-lesion rescue |
+
+The run is deterministic: fixed seeds, HGB `random_state=0`, the same
+balanced sampling. Running `train` again on the same data gives the same
+classifier, and `label` gives the same masks.
+
+### Outputs (`outputs/`)
+
+| File | Content |
+|---|---|
+| `learned_hsv_indices.json` | per-class percentiles (p5–p95) and mean of H, S, V, Lab L and chroma, for refined and original labels |
+| `color_evaluation_lopo.csv` | LOPO metrics per method, target and left-out plant (`ALL` = pooled) |
+| `color_evaluation_lopo_per_image.csv` | mean IoU per photo and method |
+| `masks/<plant>/dataset/masks/*_mask.tif` | 3-class masks (corrected photos are copied unchanged) |
+| `masks/<plant>/dataset/overlays/*_overlay.jpg` | overlays in the labeler colours |
+| `panels/*.jpg` | photo next to its mask |
+| `annotator_suggestions/` | the corrections with the chroma rule applied, for the annotator to review (they replace nothing) |
+| `metrics_summary.csv` | per photo: origin, marked lesions, % green / yellow / brown, % senescent, foliage area, mean GLI, mean hue, direct HSV percentages, problem-group checks |
+| `composition_per_visit.png` | stacked bars green / yellow / brown per plant and visit |
+
+## Results (LOPO over the 15 corrected photos, plants 01–04)
+
+Target = refined labels. "Lesion recall" counts how many of the 667
+small lesions in the ground truth come out brown.
+
+| Method | Mean IoU | IoU green | IoU brown | IoU yellow | Lesion recall |
+|---|---|---|---|---|---|
+| **v2 with lesion rescue (used)** | **88.98** | 98.8 | 92.8 | 75.4 | **55.2 %** |
+| v2 without lesion rescue | 89.73 | 98.8 | 93.6 | 76.8 | 37.5 % |
+| baseline trained on original labels | 57.47 | 99.0 | 53.9 | 19.5 | 13.0 % |
+| hue rule 22/35 (reference) | 57.28 | 99.4 | 52.8 | 19.6 | 12.0 % |
+
+Lesion rescue is kept even though it costs 0.75 IoU. The ground truth has
+almost no small spots, because the earlier cleaning erased them before
+correction. In a visual review, ~85 % of the rescued spots "without GT"
+were real lesions.
+
+With v2, 95.2 % of the dull pale pixels and 93.1 % of the dull dark
+pixels come out brown. The baseline managed 5.1 % and 4.5 %. Of the vivid
+chlorosis pixels, 74.8 % stay yellow.
+
+## Correcting masks with the GUI
+
+```
+# review or extend the corrections used for training (masks_3class/)
+python sam_cacao_labeler_3class.py --annotator Gissel
+
+# correct the automatic masks written by 'label'
+python sam_cacao_labeler_3class.py --masks outputs/masks --annotator Gissel
+```
+
+In the GUI, open a visit folder such as
+`plant_dataset/plant_05/visit_2026-07-06`. Each photo opens with your
+saved correction if there is one, otherwise with the automatic mask. A
+save writes only to `<masks>/<plant>/dataset/annotators/<NAME>/`.
+
+Retraining with the new corrections can go two ways:
+
+- copy them into `masks_3class/<plant>/dataset/annotators/<NAME>/`, or
+- run `train --annotations outputs/masks --annotator <NAME>`.
+
+In both cases, run `label` afterwards.
+
+Keys: `S` SAM points and box, `B` brush, `E` eraser, `L` lasso, `W` wand,
+`P` polygon, and `G` / `D` / `Y` to pick the class green / brown / yellow.

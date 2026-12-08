@@ -1,0 +1,30 @@
+# hsv_hgb_v2_classifier: only code is versioned. Data, models and outputs stay local.
+
+# local data
+plant_dataset/
+masks_3class/
+
+# trained models and checkpoints
+models/
+*.pt
+*.pth
+*.joblib
+*.ckpt
+
+# images and masks
+*.tif
+*.tiff
+*.jpg
+*.jpeg
+*.JPG
+*.JPEG
+*.png
+*.PNG
+*.dng
+*.DNG
+
+# outputs and caches
+outputs/
+__pycache__/
+*.py[cod]
+Thumbs.db
