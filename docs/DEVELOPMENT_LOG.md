@@ -2723,3 +2723,232 @@ Open items marked in yellow inside the docx:
 
 In the monthly reports the pipeline's "plants" are called **GAVETAS**
 (G1-G8, 12 plants each, composite sample).
+
+
+---
+
+## RGB paper (Plant Methods): repository check, classifiers 24 and drift / MDC95 25 (2026-12-09)
+
+Trigger: the Dec 2-3 plan for a Plant Methods methodology paper (colour
+drift robustness of proximal RGB severity scoring) was checked against this
+repository. Findings that changed the plan (all in the rev 2 planning PDFs,
+built by `docs/paper/build_pdfs.py`):
+
+1. **Table 1 was already here**: plant_01-05 Nacional (0, 0.5, 1.0, 1.5,
+   3.0 mg/L), plant_06-08 CCN51 (0, 1.5, 3.0). The manual labels cover
+   plants 01-04 (all Nacional) and the held-out candidates are plants 05-08
+   (three CCN51 + Nacional 3.0): the held-out test is out of distribution
+   by genotype, and CCN51 photos have little damage.
+2. **15 corrected masks, not 16** (plant_03 M3 is automatic), corrected
+   starting from the hue 22/35 rule; HGB v2's target is a second rule
+   (yellow with chroma < 40 -> brown). The LOPO IoUs of the classifier
+   (89.0; 96.8 for the hue rule vs original labels) are circular: the labels
+   may train, never score.
+3. **Script 20's "brown" M1 centroids are tarp/shadow**: bluish or dark grey
+   in all 8 plants (h_ab 201-266 deg, C* 4-15; the "#495C73" of the
+   abstract figure is real colour, not a BGR swap). Cause: the `prod_sam2`
+   mask includes tarp and shadow. Script 20 and the extended-abstract
+   numbers are NOT changed (they stay bit-for-bit reproducible); the paper
+   uses the rebuilt baseline of script 24 instead.
+4. **EXIF**: auto white balance in all 32 photos; light source daylight
+   (M1, M2, M4) / cloudy (M3); exposure bias -0.7 / +0.3 EV inside M2.
+5. **M4 browning hits every Nacional plant** (30-68 % senescent with HGB v2)
+   vs 5-11 % for CCN51, controls included: not a Cd effect, cause unknown.
+6. The plan's "r = 0.83" and "Delta E 4.6-9.7" had no script.
+
+**New scripts** (stage F of `run_all.py`; they read
+`hsv_hgb_v2_classifier/` and never write there):
+
+- `24_rgb_severity_classifiers.py`: seven per-pixel classifiers on exactly
+  the same pixels (smoothed crop, sigma 1.5, inside the 3-class mask
+  contour): HSV hue rule 22/35, CIELAB centroid, YCbCr (CbCr) centroid,
+  Gaussian mixture (CIELAB), Random Forest, HGB v2 (saved model, prior^0.7,
+  no spatial post-processing) and the M1-referenced centroid rebuilt on the
+  leaf contour (refined labels; < 2000 M1 px -> pooled centroid). Trained ones
+  use HGB v2's own balanced sample (seed 0) and attenuated prior: the class
+  counts and prior weights match the saved HGB v2 bundle exactly.
+- `25_drift_sensitivity_mdc.py`: von Kries gains in linear light (8-bit
+  re-encoding kept), 501 perturbations per photo, 20 000 leaf pixels per
+  photo (seed 20261209 + CRC32), cluster bootstrap over the 8 trays (2000).
+
+**Drift reference -- decision**: the first run (tarp as reference, as in
+the plan) gave MDC95 ~19-24 pts for every method. The tarp's linear red
+channel is 0.003-0.007 (10-18 DN): one JPEG step = ~8 % of linear R, so
+tarp-derived red gains (5-95 %: 0.63-1.58) were mostly quantization noise.
+The grey box rim was tried (reflects the blue tarp; too few pixels). The
+**grey concrete floor** (largest low-saturation region outside the plant,
+2-4 M px in every photo) is the neutral reference now: it shows a clean
+session signature (M3 bluer, M4 warmer, +-0.01 inside a session). The
+tarp is kept for the motivation figure and as an upper bound.
+
+**Results (rev 2 run)**:
+- Neutral-floor drift vs M1: mean Delta E 4.6 (M2), 6.8 (M3), 7.0 (M4);
+  96 between-session pairs: median 7.3, 95th pct 10.0 (tarp: 6.8 / 14.1).
+  Floor white balance: M3 bluer (B/G up to 1.06), M4 warmer (B/G 0.83-0.89).
+- r(reference shift, healthy-leaf shift), tray-bootstrap CI: floor 0.88
+  [0.73, 0.96] for M2-M3, 0.51 [0.22, 0.75] with M4; tarp 0.75 / 0.11.
+  The plan's r = 0.83 is not quoted any more.
+- Two tiers. Hue rule, Gaussian mixture, RF, HGB v2: beta 0.16-0.20 pts per
+  Delta E, MDC95 2.7-4.2 pts (HGB v2 3.7 [2.2, 4.5]), almost all from
+  white balance (exposure-only MDC95 0.1-0.4). Centroids (CIELAB, YCbCr,
+  M1-referenced): beta 0.35-0.45, MDC95 7.4-9.6, CIELAB and M1 dominated by
+  exposure (7.4 and 8.8). CIs do not overlap between tiers; no order is
+  claimed inside the first tier. Tarp-measured drifts would give 18.7-23.7
+  for every method (reference artefact).
+- Green-magenta is the harmful direction for every classifier (magenta
+  14 Delta E -> +7-10 pts); the camera's real drift runs mostly along
+  blue-yellow.
+- HGB v2: 17 of 40 observed changes exceed MDC95; without M4, 3 of 24
+  (plant_02 M1->M2 +4.1; plant_04 M1->M2 +3.8, M2->M3 -5.2).
+- Unperturbed severities are identical between the two runs (deterministic).
+  Fig. 5 was redrawn 2x2 for print with the script's own fig_curves() from
+  drift_severity_long.csv (no numbers changed); a full re-run reproduces it.
+
+**Other findings**: Random Forest and HGB v2 agree on > 99.8 % of pixels
+(same features, sample and prior). The centroid classifiers give much
+higher severities than the trained ones on the same pixels (e.g. 20-26 %
+at M1 for the M1-referenced centroid vs 4-10 % for HGB v2): only the
+held-out reference points can say which is right.
+
+Open: the grid-point annotation mode; the accuracy script; the bench test
+(its camera gains become a sixth perturbation kind of 25); an optional check
+of the deployed (spatially post-processed) hue rule and HGB v2 at the
+measured drifts.
+
+**Correction (2026-12-09, tray size).** The monthly-report line above
+("G1-G8, 12 plants each") is incomplete: the author confirmed that a tray
+holds **12 seedlings for Nacional (plant_01-05) and 18 for CCN51
+(plant_06-08)**, 114 seedlings in total. The tray is the experimental and
+imaging unit; every severity value is a tray-level canopy value and all
+intervals are clustered by tray (n = 8). No script uses the seedling count,
+so no reported number changes. The paper plan and work summary (rev 2)
+now carry a seedlings-per-tray column in Table 1 and the Methods wording.
+
+## Grid-point labeller for the blind reference labels (2026-12-09)
+
+New tool `hsv_hgb_v2_classifier/grid_point_labeler.py`. It was built as a
+separate window, not as a mode of `sam_cacao_labeler_3class.py`: the window
+loads no mask at all, so the "no overlay, no classifier output" rule of the
+protocol holds by construction, and the mask labeller stays unchanged.
+
+Decisions:
+- Points are stratified because the held-out CCN51 photos are 0.0-0.6 %
+  yellow outside M4. Uniform points would give almost no chlorotic
+  references.
+  - A 10 px grid with a random offset is laid over the photo. Nodes are
+    drawn per stratum of the automatic HGB v2 mask: 45 green, 35 yellow,
+    35 brown, 25 background within 25 px of the leaves, 10 far background.
+  - A short stratum hands its points to the others in a fixed order. In
+    plant_06 M2 there are only 11 yellow nodes.
+  - Weight = stratum pixels / points drawn (stratified estimator). Because
+    of these weights, stratifying on HGB v2's own mask does not favour it,
+    but the accuracy script must use them.
+- The file the window reads holds only point_id, x and y; strata and weights
+  are kept in `grid_points/design/`.
+- Calibration: 60 points on each of plant_01 M4 and plant_04 M2, stratified
+  on the corrected masks. `calibrate` compares the annotator's answers with
+  those masks and refuses the held-out set.
+- Held-out list (proposal, Victor to confirm): plant_05/06/07/08 at M4,
+  plant_06 M2 and plant_08 M3. `generate` refuses to rebuild a set once
+  anyone has labelled it.
+- Seed 20261209 + CRC32(photo stem). Regenerating gave identical point files
+  (sha256 checked).
+
+Tested offscreen with simulated keys, covering autosave, change counting,
+the refused early submit, pause, lock on submit, resume after closing,
+calibrate, status, comment, and the refusal to regenerate. The test labels
+were then removed.
+
+Also on this date: Table 1 of the paper documents now has a seedlings-per-tray
+column (12 Nacional, 18 CCN51) and the Methods wording.
+
+## Script 24: Random Forest replaced by an RBF SVM; decisions of 2026-12-09
+
+**Why.** The Random Forest matched HGB v2 on 99.8 % of pixels (two tree
+ensembles fitted on the same features, sample and prior), so it added no
+information. It was replaced by a classifier of a different family, an
+RBF-kernel SVM (as in Serouart et al. 2022). The decision was taken with
+the author.
+
+**Definition (`rbf_svm`).**
+- Pipeline: StandardScaler on the 9 HGB v2 features, then a Nystroem RBF
+  approximation (gamma 1/9, i.e. "scale" on standardised features;
+  300 components; random_state 0), then LinearSVC (C = 1, one-vs-rest).
+- Sigmoid (Platt) calibration with 3 unshuffled folds (`ensemble=False`).
+- Fitted on a balanced subsample of the training sample: 20,000 px per
+  class, seed 0.
+- Decides like HGB v2: probability x prior^0.7.
+- The exact kernel SVM was ruled out on cost: script 25 scores about
+  320 M perturbed pixels per method.
+
+**Re-run (24 + 25, 2209 s).**
+- The other six methods are bit-identical in every table: severities,
+  sensitivity, MDC95, observed changes.
+- The rank column moved by one place for the methods behind the SVM.
+- RBF SVM: beta 0.172 [0.125, 0.222] points per Delta E; MDC95 3.48
+  [1.91, 4.22]; 18 of 40 observed changes exceed it. This is the first
+  tier, between the Gaussian mixture (2.67) and HGB v2 (3.72).
+- Agreement with HGB v2 on leaf pixels (200k px per photo, all 32 photos,
+  seed 20261209): RBF SVM 99.53 % (98.6-99.9), Gaussian mixture 98.49 %,
+  hue rule 94.22 %, YCbCr 88.52 %, CIELAB 81.95 %, M1 centroid 75.60 %.
+  With the same features and labels, the choice of learner barely matters;
+  the label definition does.
+- `classifier_definitions.csv` was stale before this run. Its M1-centroid
+  rows came from an earlier version of `build()` that did not refine the
+  M1 masks. Script 25 has always used the refined centroids (its
+  M1-centroid severities are identical in both runs), and the table now
+  matches them: necrotic centroids are at h_ab 86-96 deg, C* 17-20.
+  Reported numbers do not change.
+
+**Decisions recorded (author, 2026-12-09).**
+- Held-out photos confirmed: plant_05/06/07/08 at M4, plant_06 M2 and
+  plant_08 M3. The point set generated earlier stands.
+- The five class definitions in `grid_points/criteria.md` are agreed, and
+  all annotators apply them. The pale/dull-tissue rule in the same file is
+  still to be written, with its example patches, before held-out labelling.
+
+## Pale/dull-tissue rule, example-patch atlas and annotator guide (2026-12-09)
+
+**Rule** (in `grid_points/criteria.md`, agreed with the author). Annotators
+decide in a fixed order: not leaf, uncertain, necrotic, chlorotic, healthy.
+- Necrotic = dead tissue. Short form: "it has lost the green and it is NOT
+  clearly yellow". This includes cream, beige, straw, bleached white and
+  dull olive-khaki tissue.
+- Chlorotic = living tissue that is clearly yellow (lemon, golden,
+  lime-yellow), judged against the healthy green of the same leaf.
+- Shadowed green stays healthy: same hue, darker.
+- Uncertain = glare, too dark to read, or a blurred mix of two classes.
+
+Why:
+- Chlorosis is loss of chlorophyll in living tissue. When tissue dies and
+  dries, its yellow fades and browns.
+- The candidate patches support this. The pale group of the corrected masks
+  is mostly papery dry leaf. The dark group mixes dead brown leaf,
+  olive-khaki leaf and shadowed green, which differ in hue: shadowed green
+  stays at h_ab 131-143 deg, olive at about 90-100 deg.
+- A fourth "dull" class was rejected: it would break the three-class
+  comparison.
+- The rule agrees with the training-label refinement (dull yellow with
+  chroma < 40 -> brown), but it was set on biological grounds and it is
+  applied by eye. The paper must say that the reference and the training
+  labels share this class definition.
+
+**Atlas** (`grid_point_labeler.py atlas`).
+- `--candidates` samples 198 candidate patches in 11 colour groups from the
+  corrected masks of boxes 1-4, excluding the two calibration photos and,
+  by construction, every held-out photo. Seed 1, with a second generator
+  for the 3 extra groups.
+- 51 of them were chosen by eye, with the answer under the rule, in
+  `grid_points/atlas_selection.csv` (curated input). `atlas` renders the
+  8 sheets from that file.
+- One choice was revised after review: dull_dark-14 sat on olive-grey
+  tissue that could be either answer, and was replaced by dull_dark-03.
+- The F1 dialog of the window now shows the rule and the sheets. Qt's
+  Markdown drops images with empty alt text, so every sheet has an alt text.
+
+**Guide.** "Grid-point labelling guide for annotators.pdf" (9 pages),
+built by `docs/paper/build_pdfs.py` from `annotator_guide.template.html`.
+It covers what is labelled (8 photos, 1,020 points per annotator), the
+rule, the meeting agenda, setup, the step-by-step commands, the window and
+keys, the rules during held-out labelling, troubleshooting and the
+example sheets.

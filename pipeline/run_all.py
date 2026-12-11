@@ -32,6 +32,11 @@ STAGES
                     imports 20 and checks its numbers before drawing.
   D. Diagnostics    saturation / plastic-vs-leaf diagnostic of 5 captures.
   E. Deliverables   figures of the extended abstract.
+  F. RGB paper      the seven per-pixel severity classifiers (24) -> colour-drift
+                    sensitivity and MDC95 (25). They READ the photos, 3-class
+                    masks and HGB v2 model of hsv_hgb_v2_classifier/ (produced
+                    there by `python autolabel_color_hsv_v2.py all`, not by this
+                    runner) and need no cube, mask npz or GPU.
 
 Requirements: exiftool for the first step (cubes) and SAM2 (torch cu128 +
 sam2 + checkpoint in models/) for every step that uses the sam2 method and
@@ -89,6 +94,9 @@ def build_steps():
     steps.append(("D", "test_saturation.py", ["plant_01", "2026-07-20"]))
 
     steps.append(("E", str(ROOT / "deliverables" / "extended_abstract" / "make_figures.py"), []))
+
+    steps += [("F", "24_rgb_severity_classifiers.py", []),
+              ("F", "25_drift_sensitivity_mdc.py", [])]
     return steps
 
 

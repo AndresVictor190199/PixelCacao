@@ -1,0 +1,53 @@
+method,parameter,value
+hsv_hue_rule,necrotic,OpenCV H < 22
+hsv_hue_rule,chlorotic,22 <= H < 35
+hsv_hue_rule,healthy,H >= 35
+hsv_hue_rule,bleached dry leaf -> necrotic,"Lab8 L >= 150, chroma (3.0, 8.0), hue (40.0, 95.0) deg, S < 40"
+cielab_centroid,"centroid healthy (L*, a*, b*)","44.28, -25.83, 30.72"
+ycbcr_centroid,"centroid healthy (Cb, Cr)","101.78, 113.03"
+gaussian_mixture,log prior healthy (x0.7),-0.1310
+rbf_svm,prior weight healthy (^0.7),1.8928
+hgb_v2,prior weight healthy (^0.7),1.7908
+cielab_centroid,"centroid necrotic (L*, a*, b*)","45.06, 0.91, 20.09"
+ycbcr_centroid,"centroid necrotic (Cb, Cr)","109.47, 137.38"
+gaussian_mixture,log prior necrotic (x0.7),-1.3115
+rbf_svm,prior weight necrotic (^0.7),0.5813
+hgb_v2,prior weight necrotic (^0.7),0.5500
+cielab_centroid,"centroid chlorotic (L*, a*, b*)","59.27, -12.18, 46.59"
+ycbcr_centroid,"centroid chlorotic (Cb, Cr)","81.81, 135.16"
+gaussian_mixture,log prior chlorotic (x0.7),-2.8488
+rbf_svm,prior weight chlorotic (^0.7),0.1250
+hgb_v2,prior weight chlorotic (^0.7),0.1417
+gaussian_mixture,components per class,"{'n_components': 3, 'covariance_type': 'full', 'reg_covar': 0.001, 'random_state': 0}"
+rbf_svm,parameters,"StandardScaler + Nystroem RBF + LinearSVC + sigmoid calibration; {'gamma': 0.1111111111111111, 'n_components': 300, 'C': 1.0, 'calibration_cv': 3}"
+rbf_svm,training subsample,"60000 px (20000 per class, seed 0)"
+hgb_v2,model,saved bundle hsv_hgb_v2_color_classifier.joblib
+m1_centroid,"plant_01 healthy (L*, a*, b*)","49.29, -27.34, 34.42  [M1 of plant_01 (3008789 px)]"
+m1_centroid,"plant_01 necrotic (L*, a*, b*)","54.71, -0.38, 19.22  [M1 of plant_01 (212078 px)]"
+m1_centroid,"plant_01 chlorotic (L*, a*, b*)","63.86, -14.47, 43.60  [M1 of plant_01 (78033 px)]"
+m1_centroid,"plant_02 healthy (L*, a*, b*)","45.40, -27.77, 30.51  [M1 of plant_02 (1931228 px)]"
+m1_centroid,"plant_02 necrotic (L*, a*, b*)","41.92, -0.78, 18.08  [M1 of plant_02 (108638 px)]"
+m1_centroid,"plant_02 chlorotic (L*, a*, b*)","57.17, -14.49, 45.63  [M1 of plant_02 (9332 px)]"
+m1_centroid,"plant_03 healthy (L*, a*, b*)","36.71, -25.38, 29.98  [M1 of plant_03 (2203515 px)]"
+m1_centroid,"plant_03 necrotic (L*, a*, b*)","37.40, 0.05, 19.81  [M1 of plant_03 (75378 px)]"
+m1_centroid,"plant_03 chlorotic (L*, a*, b*)","49.93, -15.60, 41.37  [M1 of plant_03 (4765 px)]"
+m1_centroid,"plant_04 healthy (L*, a*, b*)","45.45, -27.65, 33.33  [M1 of plant_04 (2102987 px)]"
+m1_centroid,"plant_04 necrotic (L*, a*, b*)","45.76, 0.01, 16.88  [M1 of plant_04 (73984 px)]"
+m1_centroid,"plant_04 chlorotic (L*, a*, b*)","56.35, -17.90, 46.13  [M1 of plant_04 (10299 px)]"
+m1_centroid,"plant_05 healthy (L*, a*, b*)","35.60, -24.46, 30.79  [M1 of plant_05 (2526826 px)]"
+m1_centroid,"plant_05 necrotic (L*, a*, b*)","36.62, -0.64, 20.28  [M1 of plant_05 (95250 px)]"
+m1_centroid,"plant_05 chlorotic (L*, a*, b*)","55.05, -14.23, 50.13  [M1 of plant_05 (6624 px)]"
+m1_centroid,"plant_06 healthy (L*, a*, b*)","39.07, -26.23, 34.19  [M1 of plant_06 (1189549 px)]"
+m1_centroid,"plant_06 necrotic (L*, a*, b*)","46.25, -0.54, 19.83  [M1 of plant_06 (29461 px)]"
+m1_centroid,"plant_06 chlorotic (L*, a*, b*)","48.35, -17.58, 46.96  [M1 of plant_06 (8393 px)]"
+m1_centroid,"plant_07 healthy (L*, a*, b*)","37.83, -26.99, 31.87  [M1 of plant_07 (1491276 px)]"
+m1_centroid,"plant_07 necrotic (L*, a*, b*)","37.46, 1.35, 19.17  [M1 of plant_07 (51381 px)]"
+m1_centroid,"plant_07 chlorotic (L*, a*, b*)","59.27, -12.18, 46.59  [pooled training centroid (M1 had 463 px)]"
+m1_centroid,"plant_08 healthy (L*, a*, b*)","36.85, -24.79, 30.02  [M1 of plant_08 (1174474 px)]"
+m1_centroid,"plant_08 necrotic (L*, a*, b*)","36.97, -2.00, 18.06  [M1 of plant_08 (20829 px)]"
+m1_centroid,"plant_08 chlorotic (L*, a*, b*)","59.27, -12.18, 46.59  [pooled training centroid (M1 had 30 px)]"
+cielab_centroid,training labels,"15 corrected photos (plants 01-04), refined; class pixels (healthy, necrotic, chlorotic) = [24857514, 4603023, 512034]; balanced sample = [225000, 225000, 173660]"
+ycbcr_centroid,training labels,"15 corrected photos (plants 01-04), refined; class pixels (healthy, necrotic, chlorotic) = [24857514, 4603023, 512034]; balanced sample = [225000, 225000, 173660]"
+gaussian_mixture,training labels,"15 corrected photos (plants 01-04), refined; class pixels (healthy, necrotic, chlorotic) = [24857514, 4603023, 512034]; balanced sample = [225000, 225000, 173660]"
+rbf_svm,training labels,"15 corrected photos (plants 01-04), refined; class pixels (healthy, necrotic, chlorotic) = [24857514, 4603023, 512034]; balanced sample = [225000, 225000, 173660]"
+hgb_v2,training labels,"15 corrected photos (plants 01-04), refined; class pixels (healthy, necrotic, chlorotic) = [24857514, 4603023, 512034]; balanced sample = [225000, 225000, 173660]"

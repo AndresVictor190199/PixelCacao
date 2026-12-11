@@ -1,0 +1,8 @@
+method,label,mdc95,mdc95_ci_low,mdc95_ci_high,mdc95_chromatic_only,mdc95_chromatic_only_ci_low,mdc95_chromatic_only_ci_high,mdc95_exposure_only,mdc95_exposure_only_ci_low,mdc95_exposure_only_ci_high,mdc95_tarp_upper_bound,mdc95_tarp_upper_bound_ci_low,mdc95_tarp_upper_bound_ci_high,mdc95_1p96_rms_pairs,mdc95_plan_formula,plan_ci_low,plan_ci_high,n_photos,n_measured_pairs
+hsv_hue_rule,HSV hue rule 22/35,4.162,2.472,5.057,4.18,2.495,5.022,0.09,0.05,0.175,18.668,14.771,22.465,3.706,3.436,2.342,4.312,32,96
+cielab_centroid,CIELAB centroid,8.292,7.175,8.992,3.954,3.497,4.29,7.394,6.337,8.01,21.163,19.991,22.061,7.715,12.633,11.063,13.954,32,96
+ycbcr_centroid,YCbCr (CbCr) centroid,7.43,6.072,8.791,6.597,5.247,7.651,2.675,2.225,3.07,23.654,21.93,25.167,7.004,7.73,6.515,9.06,32,96
+gaussian_mixture,Gaussian mixture,2.67,1.625,3.41,2.675,1.758,3.305,0.365,0.22,0.47,19.807,16.249,22.93,2.436,2.311,1.559,2.891,32,96
+rbf_svm,RBF SVM,3.482,1.91,4.219,3.46,2.109,4.22,0.15,0.095,0.2,19.466,15.402,23.305,3.008,2.822,1.951,3.651,32,96
+hgb_v2,HGB v2,3.722,2.16,4.485,3.735,2.195,4.56,0.12,0.08,0.18,19.897,15.476,23.68,3.204,3.028,2.054,3.861,32,96
+m1_centroid,M1-referenced centroid,9.638,8.157,10.795,3.944,3.415,4.48,8.768,6.995,9.722,22.347,20.405,24.77,8.79,14.616,13.105,15.953,32,96

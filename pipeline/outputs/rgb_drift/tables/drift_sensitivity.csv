@@ -1,0 +1,8 @@
+method,label,beta_chromatic,beta_ci_low,beta_ci_high,beta_session_derived,beta_blue_yellow,beta_green_magenta,beta_exposure,beta_exposure_ci_low,beta_exposure_ci_high,rank_most_robust_first
+hsv_hue_rule,HSV hue rule 22/35,0.2041,0.1486,0.2698,0.1859,0.0785,0.3852,0.0039,0.0027,0.0052,4
+cielab_centroid,CIELAB centroid,0.3829,0.3535,0.412,0.4096,0.2207,0.4651,0.5733,0.4786,0.6606,6
+ycbcr_centroid,YCbCr (CbCr) centroid,0.3543,0.3087,0.4114,0.323,0.2453,0.5583,0.2178,0.1811,0.2634,5
+gaussian_mixture,Gaussian mixture,0.1613,0.1255,0.202,0.1109,0.0262,0.4488,0.0249,0.018,0.0332,1
+rbf_svm,RBF SVM,0.172,0.1251,0.2222,0.1338,0.0226,0.4373,0.01,0.0073,0.0128,2
+hgb_v2,HGB v2,0.1801,0.1301,0.2336,0.1452,0.0282,0.4376,0.0073,0.0057,0.0088,3
+m1_centroid,M1-referenced centroid,0.446,0.4186,0.4757,0.4983,0.2554,0.4797,0.7056,0.605,0.7963,7

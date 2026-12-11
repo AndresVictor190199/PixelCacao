@@ -53,6 +53,17 @@ RAW_DATA = ROOT / "raw_data"          # original copies of the SD card
 MODELS = ROOT / "models"              # SAM2 checkpoints
 DELIVERABLES = ROOT / "deliverables"  # html/pdf reports
 
+# --- 3-class RGB classifier (hsv_hgb_v2_classifier/, self-contained) ---
+# Scripts 24-25 READ its photos, masks and colour model; nothing here writes
+# inside that folder. Its photos are the same 32 RGB JPGs as data/.
+CLASSIFIER = ROOT / "hsv_hgb_v2_classifier"
+CLASSIFIER_PHOTOS = CLASSIFIER / "plant_dataset"          # plant_XX/visit_YYYY-MM-DD/*.JPG
+CLASSIFIER_CORRECTIONS = CLASSIFIER / "masks_3class"      # the annotator's corrected masks (15)
+CLASSIFIER_MASKS = CLASSIFIER / "outputs" / "masks"       # 3-class masks of all 32 photos
+CLASSIFIER_COLOR_MODEL = CLASSIFIER / "models" / "hsv_hgb_v2_color_classifier.joblib"
+CLASSIFIER_ANNOTATOR = "Gissel"
+CLASSIFIER_GRID = CLASSIFIER / "grid_points"              # blind grid-point labels (grid_point_labeler.py)
+
 # --- output ---
 OUTPUTS = BASE / "outputs"
 CUBES = OUTPUTS / "cubes"
@@ -131,6 +142,27 @@ def segmentation(sub=None, method=None):
 
 def diagnostics():
     return _create(OUTPUTS / "diagnostics")
+
+
+def rgb_drift(sub=None):
+    """
+    outputs/rgb_drift/ -- scripts 24-25 (RGB severity classifiers, colour
+    drift sensitivity and MDC95). `sub` accepts "tables" or "figures".
+    """
+    p = OUTPUTS / "rgb_drift"
+    if sub:
+        p = p / sub
+    return _create(p)
+
+
+def classifier_photo(plant, visit, photo):
+    """One RGB photo of the classifier dataset (`visit` as YYYY-MM-DD)."""
+    return CLASSIFIER_PHOTOS / plant / f"visit_{visit}" / photo
+
+
+def classifier_mask(plant, photo):
+    """The 3-class mask (0 bg, 1 green, 2 brown, 3 yellow) of one photo."""
+    return CLASSIFIER_MASKS / plant / "dataset" / "masks" / (Path(photo).stem + "_mask.tif")
 
 
 # --------------------------------------------------------------------------
