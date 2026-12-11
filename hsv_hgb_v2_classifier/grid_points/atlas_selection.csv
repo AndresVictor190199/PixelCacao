@@ -1,0 +1,52 @@
+case,candidate_id,answer,note
+healthy,lit_green-04,healthy,"sunlit green blade, pale veins are normal"
+healthy,lit_green-15,healthy,plain green blade
+healthy,dark_green-09,healthy,in shadow: darker but still green
+healthy,dark_green-00,healthy,"deep shadow, the colour is still green"
+healthy,pale_green-16,healthy,light green leaf with its vein
+healthy,lit_green-07,healthy,green blade beside the midrib
+chlorotic,vivid_chloro-12,chlorotic,"golden yellow, leaf intact"
+chlorotic,yellow_green-00,chlorotic,"lime-yellow, far yellower than the green parts"
+chlorotic,yellow_green-05,chlorotic,yellow-green area between veins
+chlorotic,yellow_green-16,chlorotic,yellow halo around a brown spot
+chlorotic,yellow_green-02,chlorotic,yellow-green patch on the blade
+chlorotic,vivid_chloro-07,chlorotic,yellow tissue next to dry tissue
+necrotic_typical,typical_brown-07,necrotic,small brown spot in a green leaf
+necrotic_typical,typical_brown-02,necrotic,tan-brown dry leaf
+necrotic_typical,typical_brown-08,necrotic,dead brown blade next to green
+necrotic_typical,typical_brown-16,necrotic,"brown dead leaf, veins visible"
+necrotic_typical,typical_brown-05,necrotic,reddish-brown mottled dead tissue
+necrotic_typical,typical_brown-12,necrotic,orange-brown dry tissue
+necrotic_pale,dull_light-01,necrotic,"cream, papery tissue"
+necrotic_pale,dull_light-04,necrotic,beige dry tissue with cracks
+necrotic_pale,dull_light-10,necrotic,"tan-straw dry leaf, smooth"
+necrotic_pale,dull_light-17,necrotic,"straw colour, veins visible"
+necrotic_pale,glare-09,necrotic,"bleached white dead leaf, vein visible"
+necrotic_pale,glare-16,necrotic,bleached white with a brown rim
+necrotic_dull_dark,dull_dark-06,necrotic,olive-khaki blade: the fresh green is gone
+necrotic_dull_dark,vivid_chloro-16,necrotic,"khaki-brown with veins: dull, not clearly yellow"
+necrotic_dull_dark,dull_dark-02,necrotic,dark brown blade
+necrotic_dull_dark,dull_dark-13,necrotic,"very dark brown, still readable"
+necrotic_dull_dark,dull_dark-16,necrotic,brown curled dead tissue
+necrotic_dull_dark,dull_dark-03,necrotic,dark reddish-brown dead leaf
+not_leaf,near_bg-00,not_leaf,blue tarp
+not_leaf,near_bg-02,not_leaf,black pot opening or soil
+not_leaf,beige_not_leaf-09,not_leaf,stem lying on the tarp
+not_leaf,beige_not_leaf-06,not_leaf,stem over the concrete
+not_leaf,beige_not_leaf-02,not_leaf,beige stem between leaves
+uncertain,glare-11,uncertain,soft bright spot: glare or bleached? cannot tell
+uncertain,glare-12,uncertain,round white blur on a leaf
+uncertain,dull_dark-05,uncertain,too dark to read the colour
+uncertain,dull_light-13,uncertain,blurred mix of green and pale
+uncertain,dull_light-00,uncertain,out-of-focus blend at an edge
+uncertain,typical_brown-10,uncertain,"blur of white, black and green"
+contrast,dark_green-09,healthy,"SHADOW: darker, same green as beside it"
+contrast,dull_dark-06,necrotic,OLIVE: browner than the green beside it
+contrast,vivid_chloro-12,chlorotic,"CLEAR YELLOW: saturated, alive"
+contrast,dull_light-10,necrotic,"TAN / STRAW: washed out, dead"
+contrast,yellow_green-05,chlorotic,clearly yellower than this leaf's green
+contrast,lit_green-15,healthy,"bright, but still green"
+contrast,beige_not_leaf-13,necrotic,"dead leaf: flat, wide, veins (mask missed it)"
+contrast,beige_not_leaf-09,not_leaf,"stem: narrow, round, even width"
+contrast,glare-16,necrotic,"bleached tissue: sharp edge, brown rim"
+contrast,glare-11,uncertain,"sheen: soft edge, no texture"

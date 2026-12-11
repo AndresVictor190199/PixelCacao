@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Plant Methods paper: work summary for co-authors (rev 2)</title>
+<link rel="stylesheet" href="{{CSS}}">
+</head><body>
+
+<h1>Plant Methods paper: work summary for co-authors</h1>
+<div class="meta"><span class="chip">Revision 2 &middot; Dec 9, 2026</span>
+<span>Based on the Dec 3 summary by Victor Andres Berrazueta Boada, corrected against the PixelCacao_hsv_hgb_v2 repository</span></div>
+
+<p class="lead">We write a methods paper on how far a drone RGB camera can be trusted to score leaf
+chlorosis and necrosis in cacao seedlings when its colour drifts between sessions. Victor, Gissel and
+Sebastian share the labelling, analysis and writing until the Jan 22 submission. The full plan, with the
+timeline and risks, is in the plan document (rev 2), which replaces the Dec 2 version.</p>
+
+<div class="box warn">
+<h3>What changed since the Dec 3 version</h3>
+<ul>
+<li><b>Table 1 is known</b>: the 8 grey boxes are trays (gavetas G1&ndash;G8), one tray per pipeline
+&ldquo;plant&rdquo;: <b>12 seedlings in each Nacional tray and 18 in each CCN51 tray</b> (114 in total). The tray is the
+experimental and imaging unit, so every severity value is a tray-level canopy value, and the manuscript must say so in Methods. plant_01&ndash;05 are Nacional (Cd 0, 0.5, 1.0, 1.5, 3.0 mg/L) and plant_06&ndash;08 CCN51 (Cd 0, 1.5, 3.0 mg/L). Boxes 1&ndash;4 are therefore <b>all Nacional</b>, and
+boxes 5&ndash;8 hold the three CCN51 plants plus the highest-dose Nacional plant.</li>
+<li><b>15 manual images, not 16</b> (plant_03 at Jul 20 is automatic). They were corrected <b>starting from</b>
+the 22/35 hue rule, so they can train classifiers but cannot score them.</li>
+<li>The automatic labeller is <b>not SAM 2 + Otsu</b>. It is a boosted-tree contour model refined by SAM 2.1
+(fine-tuned on those 15 images), followed by the HGB v2 colour classifier. Otsu was discarded.</li>
+<li>The colour drift test and MDC95 are <b>built and run</b> (scripts 24&ndash;25). First numbers are below.</li>
+</ul></div>
+
+<h2>How the paper works</h2>
+<div class="flow">
+  <div class="node"><b>32 RGB photos</b><span>8 plants &times; 4 sessions; auto white balance in all</span></div>
+  <div class="arrow">&rarr;</div>
+  <div class="node built"><b>Shared leaf mask</b><span>tuned SAM 2.1 contour; same pixels for every classifier</span></div>
+  <div class="arrow">&rarr;</div>
+  <div class="node built"><b>Seven classifiers</b><span>defined in Table 2 (script 24)</span></div>
+  <div class="arrow">&rarr;</div>
+  <div class="node result"><b>Drift test</b><span>severity vs tarp &Delta;E; MDC95 &mdash; <i>built</i></span></div>
+
+  <div class="node"><b>Training labels</b><span>15 corrected images, plants 01&ndash;04 (Nacional)</span></div>
+  <div class="arrow">&rarr;</div>
+  <div class="node"><b>Fit trained classifiers</b><span>plant-wise folds</span></div>
+  <div class="arrow"></div>
+  <div class="node"><b>Held-out grid points</b><span>plants 05&ndash;08, 3 raters, blind</span></div>
+  <div class="arrow">&rarr;</div>
+  <div class="node result"><b>Accuracy scoring</b><span>per-class F1, Bland&ndash;Altman, &kappa; &mdash; <i>to build</i></span></div>
+</div>
+<p class="caption">Two results (blue): the drift test needs no reference labels and is done; accuracy needs the
+blind held-out points. Green outline = already in the repository.</p>
+
+<h2>Data we have</h2>
+<table>
+<tr><th>Boxes / plants</th><th>Genotype, Cd</th><th class="num">Images</th><th>Labels</th><th>Used for</th></tr>
+<tr><td>1&ndash;4 (plant_01&ndash;04)</td><td>Nacional; 0, 0.5, 1.0, 1.5</td><td class="num">16</td>
+<td>15 corrected by Gissel, started from the hue 22/35 rule; 1 automatic</td>
+<td>Train and tune the classifiers; folds by plant</td></tr>
+<tr><td>5&ndash;8 (plant_05&ndash;08)</td><td>Nacional 3.0; CCN51 0, 1.5, 3.0</td><td class="num">16</td>
+<td>Automatic (tuned SAM 2.1 contour + HGB v2 colour)</td>
+<td>Drift test, descriptive trajectories; 4&ndash;6 images become the held-out set</td></tr>
+</table>
+
+<div class="box stop">
+<h3>The held-out set differs from training in genotype, and it has little damage</h3>
+<p>Every training plant is Nacional at 0&ndash;1.5 Cd. The held-out plants are three CCN51 plants and the
+3.0 Cd Nacional plant. Their images also show little damage: CCN51 photos are
+{{CCN_YEL}} % yellow, and at M4 the CCN51 plants are {{CCN_M4}} % senescent against {{NAC_M4}} % for
+the Nacional plants. Plain random grid points will give fewer than 30 chlorotic points in most held-out images.</p>
+<p><b>Proposal</b>:</p>
+<ul>
+<li>Include plant_05 at M4 ({{P05_M4}} % senescent, the only heavily damaged held-out image) and the M4 image of each CCN51 plant.</li>
+<li>Sample points stratified by class with inverse-probability weights, so the metrics stay unbiased. <b>Done in the
+new labeller</b>: 150 points per image on a 10 px grid, drawn from five strata of the automatic mask (45 green, 35 yellow,
+35 brown, 25 near and 10 far background). The strata are hidden from the annotator.</li>
+<li>Report held-out scores per genotype, and state the genotype shift as a limitation.</li>
+</ul>
+</div>
+
+<h2>First drift results (script 25, preliminary until the bench test)</h2>
+<ul>
+<li><b>Drift is now measured on the grey concrete floor</b> visible in every photo, not on the blue tarp. The tarp's red channel
+is almost black, so gains measured on it are mostly JPEG noise.</li>
+<li>The floor colour moves by {{NEU_M2}}, {{NEU_M3}} and {{NEU_M4}} &Delta;E on average at M2, M3 and M4 vs M1 (M3 bluer, M4
+warmer). Between any two sessions of the same tray, the median shift is {{PAIR_MED}} and the 95th percentile {{PAIR_P95}}.
+The plan's &ldquo;4.6&ndash;9.7&rdquo; and &ldquo;r = 0.83&rdquo; had no script behind them; these replace them.</li>
+<li>Floor shift vs healthy-leaf colour shift: r = {{R_NG_NOM4}} for M2&ndash;M3, and r = {{R_NG_ALL}} once M4, with its real
+browning, is included. The tarp gives r = {{R_TG_NOM4}} and {{R_TG_ALL}}.</li>
+<li><b>Two tiers of drift robustness</b>:
+<ul>
+<li>the hue rule, Gaussian mixture, RBF SVM and HGB v2: MDC95 {{MDC_TRAINED}} severity points, almost all from white balance;</li>
+<li>the three centroid classifiers: MDC95 {{MDC_CENTROID}} points, partly from exposure.</li>
+</ul>
+For HGB v2 the MDC95 is {{MDC_HGB}} points. Without M4, only {{HGB_EXCEED_NOM4}} of its {{HGB_PAIRS_NOM4}} observed session changes exceed it.</li>
+<li>Protocol message: <b>lock white balance</b>; exposure barely matters for the first tier.</li>
+<li>Measured on the tarp instead, every classifier would show an MDC95 of about 20 points: that is the reference artefact.</li>
+<li>The Random Forest (99.8 % pixel agreement with HGB v2) was replaced by an RBF SVM. Even this different family agrees with HGB v2 on
+99.5 % of leaf pixels: among trained learners the choice barely matters; the label definition does.</li>
+</ul>
+
+<h2>Who does what</h2>
+<p>Victor leads and the three of us annotate. The senior authors and Patrick review at fixed dates. Roles are
+suggested, to confirm.</p>
+<table>
+<tr><th>Who</th><th>Role</th><th>Main tasks</th><th>Needed by</th></tr>
+<tr><td>Victor</td><td>Lead, annotator 1</td><td>Code, analyses, figures, first draft; bench test; pick the held-out images</td><td>throughout</td></tr>
+<tr><td>Gissel</td><td>Co-author, annotator 2</td><td>Calibration session; label the held-out points independently; try the new
+grid-point labeller and report problems; sections of the draft to agree</td><td>Dec 11 (tool check); Dec 15 (sheet)</td></tr>
+<tr><td>Sebastian</td><td>Co-author, annotator 3</td><td>Same labelling as Gissel; sections of the draft to agree</td><td>Dec 15</td></tr>
+<tr><td>Jenny / Jeny Ruales, Esteban Valencia</td><td>Senior authors</td><td>Review the class criteria and example patches;
+approve the data and code release; confirm Table 1 (application volume and frequency)</td><td>Dec 11; Jan 11</td></tr>
+<tr><td>Patrick Vandewalle</td><td>Methods reviewer</td><td>Review the drift model and colour handling (scripts 24&ndash;25)</td><td>Dec 17; Jan 20</td></tr>
+</table>
+<p class="small">The spelling of the project director's name differs: &ldquo;Jeny&rdquo; in the Dec plan,
+&ldquo;Jenny&rdquo; in the repository README. Please confirm it for the author list.</p>
+
+<h2>Annotation guide</h2>
+<p>Gissel, Sebastian and Victor label the held-out points alone and in the same way. Agreement between us
+becomes the reference, and is one of the paper's results.</p>
+<ol>
+<li><b>Five options per point.</b> Healthy: green retained. Chlorotic: green lost, yellow retained. Necrotic: brown or dark,
+tissue dead. Uncertain: you cannot decide. <b>Not leaf</b> (new): the point falls on tarp, pot, soil or stem; this
+measures the leaf mask on plants it was never trained on. Never guess: uncertain points are excluded from scoring and
+their share is reported.</li>
+<li><b>Pale and dull tissue is the hard case.</b> 80 % of what was first painted yellow in the training masks was
+dull: cream or beige dry tissue, or dark olive tissue. The v2 model calls all of it necrotic, by a chroma rule. The
+written criteria must say how to label it, with example patches, <i>before</i> anyone labels. Otherwise the three of
+us will disagree mostly there.</li>
+<li>Label alone, with all overlays off and no classifier output on screen. Do not look at another annotator's sheet
+before submitting yours.</li>
+<li>Do not change image brightness or contrast, and keep the same screen settings as far as you can.</li>
+<li>The tool logs the start and end time of every image. Annotation time is part of the labelling benchmark, and no
+times were logged for the existing 15 masks.</li>
+<li>Do not edit a sheet after submitting it; add a comment line for any mistake you notice.</li>
+<li>Calibrate first on example patches from boxes 1&ndash;4, compare with the existing labels, then stop.
+Held-out images are never used for calibration.</li>
+</ol>
+<p><b>Region-and-click routine</b> (Victor, for the repeat subset and any new manual labels). SAM 2 outlines the leaf
+and proposes regions, or SLIC superpixels split diffuse chlorosis. The annotator clicks each region once and picks a
+class, and splits a mixed region with a few point clicks. The overlay never shows output from HSV, Otsu or any
+classifier under test.</p>
+
+<h2>Plan and gates</h2>
+{{GANTT}}
+<p class="caption">Red dashed line = today (Dec 9). Amber bars are on the critical path: labelling (Dec 11&ndash;15)
+starts once Gate 1 approves the criteria; the grid-point labeller is ready.</p>
+
+<h2>Open items for the three of us</h2>
+<table>
+<tr><th>Item</th><th>Status</th></tr>
+<tr><td>Table 1: genotype and Cd of each box</td><td><span class="tag done">answered</span> README; box = plant_XX = tray of 12 (Nacional) or 18 (CCN51)
+seedlings (confirmed Dec 9); dose in mg/L (confirmed Oct 22). Senior authors to confirm the application volume.</td></tr>
+<tr><td>Choose the 4&ndash;6 held-out images from boxes 5&ndash;8</td><td><span class="tag done">decided</span> the six proposed, confirmed Dec 9</td></tr>
+<tr><td>Class criteria + example-patch atlas, including pale and dull tissue</td><td><span class="tag done">written</span> rule, 51-patch atlas and annotator guide (Dec 9); confirmed at the annotators' meeting, frozen after calibration</td></tr>
+<tr><td>Grid-point labeller (stratified points, overlays off, timer, &ldquo;not leaf&rdquo;, lock on submit)</td><td><span class="tag done">built Dec 9</span> <code>hsv_hgb_v2_classifier/grid_point_labeler.py</code>; point sets generated for the proposed held-out list</td></tr>
+<tr><td>Confirm Gissel and Sebastian as annotators; sheets due Dec 15</td><td><span class="tag open">open</span></td></tr>
+<tr><td>Bench test: colour chart, the same RGB camera, WB presets and exposure steps</td><td><span class="tag open">open</span> before Dec 14</td></tr>
+<tr><td>Freeze the SAM labeller version and record its training</td><td><span class="tag done">answered</span> <code>sam2_leaves_tuned.pt</code>, 1500 steps,
+the 15 corrected photos of plants 01&ndash;04; contour IoU 0.975 (leave-one-plant-out)</td></tr>
+<tr><td>Find out why every Nacional plant browned by M4 (not only plant_01)</td><td><span class="tag open">open</span> before any trajectory is interpreted</td></tr>
+<tr><td>Scopus and Web of Science query with EPN library access</td><td><span class="tag open">open</span></td></tr>
+<tr><td>Release of images, masks and code (repository, licence, Zenodo DOI)</td><td><span class="tag open">open</span></td></tr>
+<tr><td>Author order and who writes which section</td><td><span class="tag open">open</span></td></tr>
+</table>
+</body></html>

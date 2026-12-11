@@ -1,0 +1,4 @@
+# Calibration photos (boxes 1-4 only: they have corrected masks to compare with).
+# Never put a held-out photo here.
+plant_01 2026-08-04
+plant_04 2026-07-14

@@ -1,0 +1,10 @@
+# Held-out photos for the grid-point reference (boxes 5-8, never used to tune anything).
+# CONFIRMED 2026-12-09 (the six photos of the paper plan, rev 2); point set generated.
+# One photo per line: <plant> <visit date>. Lines starting with # are ignored.
+# Editing this list after anyone has labelled is refused by 'generate'.
+plant_05 2026-08-04
+plant_06 2026-08-04
+plant_07 2026-08-04
+plant_08 2026-08-04
+plant_06 2026-07-14
+plant_08 2026-07-20

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Grid-point labelling guide for annotators</title>
+<link rel="stylesheet" href="{{CSS}}">
+<style>
+.steps { counter-reset: s; list-style: none; padding-left: 0; }
+.steps > li { counter-increment: s; position: relative; padding-left: 30px; margin: 7px 0; }
+.steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 21px; height: 21px;
+  border-radius: 50%; background: var(--blue); color: #fff; font-weight: 600; font-size: 9pt;
+  display: flex; align-items: center; justify-content: center; }
+.key { display: inline-block; min-width: 15px; padding: 0 5px; border: 1px solid #b9b9b9; border-bottom-width: 2px;
+  border-radius: 4px; font-family: Consolas, monospace; font-size: 8.6pt; text-align: center; background: #fafafa; }
+.rule td:first-child { width: 4%; font-weight: 600; color: var(--blue); }
+.rule td:nth-child(2) { width: 19%; font-weight: 600; }
+.atlas .sheet { break-inside: avoid; margin-bottom: 6px; }
+.atlas img { width: 80%; display: block; margin: 0 auto; border: 1px solid var(--rule); }
+pre { background: var(--soft); border-radius: 4px; padding: 6px 9px; font-size: 8.6pt; margin: 4px 0 8px;
+  white-space: pre-wrap; break-inside: avoid; }
+</style>
+</head><body>
+
+<h1>Grid-point labelling guide for annotators</h1>
+<div class="meta"><span class="chip">Dec 9, 2026</span>
+<span>For the meeting of Victor, Gissel and Sebastian before labelling starts &middot; Plant Methods paper</span></div>
+
+<p class="lead">Each of us answers one question per point: <i>what is the tissue under this pixel?</i> We do it alone, on
+the same points, with no mask and no classifier output on screen. Our answers become the reference for the accuracy
+test of the paper. How often we agree is itself one of the paper's results.</p>
+
+<div class="box info">
+<h3>What we label, and what we do not</h3>
+<ul>
+<li><b>Not all 32 photos.</b> We label <b>points</b>, not whole masks, on <b>8 photos</b>:
+  <ul>
+  <li><b>Calibration</b>: 2 photos of boxes 1&ndash;4 (plant_01 M4 and plant_04 M2), <b>60 points each</b>. This is practice,
+  and it is compared with Gissel's corrected masks.</li>
+  <li><b>Held-out</b>: the 6 confirmed photos (plant_05, 06, 07 and 08 at M4, plant_06 M2, plant_08 M3), <b>150 points each</b>,
+  900 in total. These are the real reference.</li>
+  </ul></li>
+<li>The existing 15 corrected masks are <b>not</b> relabelled.</li>
+<li>Later, Victor relabels the held-out set once more (at least a week later) to measure repeatability.</li>
+<li>Expected time: about 15&ndash;20 min for calibration, and 1.5&ndash;2.5 h for the held-out set, spread over two or more sittings.</li>
+</ul>
+</div>
+
+<h2>The rule: decide in this order</h2>
+<p>Label the <b>single pixel inside the small square</b>. Judge its colour against the healthy green <b>of the same leaf in
+the same photo</b>, never against other photos, because the light changes between sessions. The first answer that fits is the label.</p>
+<table class="rule">
+<tr><th></th><th>Answer (keys)</th><th>When</th></tr>
+<tr><td>1</td><td>Not leaf <span class="key">X</span> <span class="key">5</span></td><td>The pixel is not on a leaf blade: tarp, pot, soil,
+concrete, stem, petiole, or a hole in the leaf. A dead leaf lying on the tarp <i>is</i> leaf, so answer by its colour. Stems are narrow, round
+and of even width; leaves are flat and show veins.</td></tr>
+<tr><td>2</td><td>Uncertain <span class="key">U</span> <span class="key">4</span></td><td>You cannot see the tissue: glare (a smooth
+bright sheen with soft edges and no texture), a shadow so dark that no colour can be read, or a blurred pixel that mixes two classes.
+Only for points you truly cannot decide, not for points that are merely hard.</td></tr>
+<tr><td>3</td><td>Necrotic <span class="key">D</span> <span class="key">3</span></td><td>Dead tissue: brown, red-brown, tan, beige, straw,
+cream, bleached white, or dull olive-khaki. Usually dry, papery, matte, cracked, curled or torn, often with a darker rim.
+<b>Short form: it has lost the green and it is NOT clearly yellow.</b></td></tr>
+<tr><td>4</td><td>Chlorotic <span class="key">Y</span> <span class="key">2</span></td><td>Living tissue that lost its green and is
+<b>clearly yellow</b>: lemon, golden or lime-yellow, clearly yellower than the healthy green of the same leaf. It is smooth and intact.
+Yellow halos around spots and yellowing between veins count.</td></tr>
+<tr><td>5</td><td>Healthy <span class="key">G</span> <span class="key">1</span></td><td>Green, in any shade: sunlit, light, dark, or in
+shadow (a shadow keeps the same green, only darker), and the normally paler midrib and veins.</td></tr>
+</table>
+
+<div class="box warn">
+<h3>The three hard calls</h3>
+<ul>
+<li><b>Pale tissue: chlorotic or necrotic?</b> Saturated yellow (lemon, golden, lime) is <b>chlorotic</b>. Washed-out or brownish
+(cream, beige, straw, tan, whitish) is <b>necrotic</b>.</li>
+<li><b>Dark tissue: healthy or necrotic?</b>
+  <ul>
+  <li>Same green hue as the leaf beside it, and the edge follows the outline of a shadow: <b>healthy</b>.</li>
+  <li>Browner or more olive than the green beside it, and the edge follows a lesion or the leaf margin: <b>necrotic</b>.</li>
+  <li>Too dark to see any hue: <b>uncertain</b>.</li>
+  </ul></li>
+<li><b>Light green: healthy or chlorotic?</b> Chlorotic only if it is <i>clearly</i> yellower than the healthy parts of that leaf.
+Just brighter or sunlit is healthy.</li>
+</ul>
+</div>
+<p class="small"><b>Why the pale/dull rule is this one.</b> Chlorotic tissue is alive: it has lost chlorophyll and shows its yellow
+pigments. Once tissue dies and dries, the yellow fades and turns brown, so washed-out or brownish tissue is counted as dead. In
+the training masks, 80 % of what was first painted yellow was this kind of dull tissue, which is why it needs a written rule.
+A fourth &ldquo;dull&rdquo; class was considered and rejected: it would break the three-class comparison of the paper.
+The example sheets at the end show every case, including the look-alikes.</p>
+
+<h2>Meeting agenda (about 75 minutes)</h2>
+<table>
+<tr><th style="width:6%" class="num">Min</th><th style="width:28%">Item</th><th>What happens</th></tr>
+<tr><td class="num">5</td><td>Why we label points</td><td>The reference for the accuracy test; why independence matters; our agreement is a result.</td></tr>
+<tr><td class="num">15</td><td>The rule</td><td>Read the order of decisions and the three hard calls together (this page).</td></tr>
+<tr><td class="num">10</td><td>Example sheets</td><td>Go through the look-alikes sheet, then the others. If anyone would answer a patch
+differently, discuss it now and change the patch or the wording.</td></tr>
+<tr><td class="num">10</td><td>Tool demo</td><td>Open the calibration set on the projector: keys, zoom, marker, pause, F1, submit.</td></tr>
+<tr><td class="num">15</td><td>Set up each laptop</td><td>Install, open the window once, close it (see Setup).</td></tr>
+<tr><td class="num">10</td><td>Logistics</td><td>Deadlines, where to sit, what not to discuss (see Rules).</td></tr>
+<tr><td class="num">10</td><td>Decision</td><td>Everyone confirms the rule. After calibration it is <b>frozen</b>; any later change would mean relabelling.</td></tr>
+</table>
+
+<h2>Setup (once per computer)</h2>
+<ol class="steps">
+<li>Install Python 3.10 or newer from python.org (tick &ldquo;Add to PATH&rdquo;).</li>
+<li>Open PowerShell and install the three packages the tool needs:
+<pre>py -m pip install numpy opencv-python PySide6==6.11.2</pre></li>
+<li>Go to the tool's folder on the shared drive (on Victor's PC it is <code>Z:\Giss\PixelCacao_hsv_hgb_v2</code>):
+<pre>cd "Z:\Giss\PixelCacao_hsv_hgb_v2\hsv_hgb_v2_classifier"</pre></li>
+<li>Use your name <b>exactly the same way every time</b>: <code>Gissel</code>, <code>Sebastian</code> or <code>Victor</code>. The name is
+the folder your answers go to; capital letters matter.</li>
+<li>Screen: turn off Night light / f.lux / &ldquo;eye comfort&rdquo; modes, set a normal brightness and do not change it while labelling.
+Avoid sunlight on the screen. Use the same computer for all sittings.</li>
+</ol>
+
+<h2>How to label, step by step</h2>
+<h3>Step 1: calibration (right after the meeting, alone)</h3>
+<pre>py grid_point_labeler.py annotate --annotator Sebastian --set calibration</pre>
+<p>Label the 120 points, submit both photos, then see how your answers compare with Gissel's corrected masks:</p>
+<pre>py grid_point_labeler.py calibrate --annotator Sebastian</pre>
+<p>It prints a table (rows: mask, columns: your answer) and the agreement. Then the <b>three of us meet once, briefly</b>:
+we look at the calibration points where we differ from the masks, and if the rule was unclear we fix the wording in
+<code>grid_points/criteria.md</code> <i>now</i>. Calibration photos come from boxes 1&ndash;4, so discussing them is allowed.
+Disagreeing with the mask is not automatically wrong: the masks were painted before this rule existed (for example, dull khaki
+tissue was often painted yellow).</p>
+
+<h3>Step 2: the held-out set (alone, by Dec 15)</h3>
+<pre>py grid_point_labeler.py annotate --annotator Sebastian --set heldout</pre>
+<p>Six photos, 150 points each. Each of us gets the photos and the points in a different random order. You can stop at any time:
+close the window, and when you reopen it you continue where you stopped. Every answer is saved at once.</p>
+
+<h3>The window</h3>
+<table>
+<tr><th style="width:30%">Part of the window</th><th>What it does</th></tr>
+<tr><td>Large view (left)</td><td>Zoomed crop of the photo. The pixel to label is inside the small square, at the centre of the cross.</td></tr>
+<tr><td>Small view (top right)</td><td>The whole photo with the crop marked, to see which leaf you are on. No colours or masks are drawn.</td></tr>
+<tr><td>Five answer buttons</td><td>The same as the keys. The current answer of the point is highlighted.</td></tr>
+<tr><td>Comment box</td><td>A note about the photo (optional). Press <span class="key">Esc</span> to leave the box before using the keys again.</td></tr>
+<tr><td>Submit image</td><td>Locks the photo when every point has an answer, then opens the next photo.</td></tr>
+</table>
+<table>
+<tr><th style="width:30%">Keys</th><th>Action</th></tr>
+<tr><td><span class="key">G</span>/<span class="key">1</span> <span class="key">Y</span>/<span class="key">2</span> <span class="key">D</span>/<span class="key">3</span>
+<span class="key">U</span>/<span class="key">4</span> <span class="key">X</span>/<span class="key">5</span></td><td>Healthy, chlorotic, necrotic, uncertain, not leaf (then the next point opens)</td></tr>
+<tr><td><span class="key">&larr;</span> or <span class="key">Backspace</span> / <span class="key">&rarr;</span></td><td>Previous / next point (to correct an answer, go back and press the right key)</td></tr>
+<tr><td><span class="key">+</span> / <span class="key">&minus;</span></td><td>Zoom in / out (zoom out to see the leaf around the point)</td></tr>
+<tr><td><span class="key">Space</span></td><td>Hide or show the marker, to see the pixel without the square</td></tr>
+<tr><td><span class="key">P</span></td><td>Pause: hides the photo and stops the timer. The timer also stops when the window loses focus; press P to continue.</td></tr>
+<tr><td><span class="key">F1</span></td><td>The rule and all example sheets</td></tr>
+<tr><td><span class="key">Ctrl</span>+<span class="key">Enter</span></td><td>Submit the photo</td></tr>
+</table>
+
+<h3>For each point</h3>
+<ol class="steps">
+<li>Find the pixel in the square. If it sits on an edge, zoom in (<span class="key">+</span>) and decide which side it is on.</li>
+<li>If you are unsure which leaf it is, zoom out or look at the small view.</li>
+<li>Go down the five questions in order: not leaf &rarr; can I see it? &rarr; dead? &rarr; clearly yellow and alive? &rarr; green.</li>
+<li>Press the key. Do not spend more than about half a minute on one point; if you still cannot decide, it is uncertain.</li>
+</ol>
+
+<div class="box stop">
+<h3>Rules while labelling the held-out set</h3>
+<ul>
+<li><b>Alone.</b> Do not talk about specific held-out points with anyone until all three of us have submitted every photo. General
+questions about the rule go to Victor, who answers all three of us in writing.</li>
+<li><b>Nothing else on screen.</b> Do not open the masks, the <code>grid_points/design/</code> folder, the classifier outputs or another annotator's folder.</li>
+<li><b>Each point on its own.</b> The points are placed more often on rare colours (yellow, brown) on purpose, so that every class gets
+enough points. Do not let that change your answers: there is no expected number of any class.</li>
+<li>No brightness, contrast or night-light changes during a sitting. Take a break with <span class="key">P</span> about every 30 minutes.</li>
+<li><b>After submitting</b>, a photo is locked. If you notice a mistake, add a note; your answer stays as it was:
+<pre>py grid_point_labeler.py comment --annotator Sebastian --set heldout --image DJI_20260804114346_0006_D --text "p042 was a stem"</pre></li>
+</ul>
+</div>
+
+<h3>Checking progress</h3>
+<pre>py grid_point_labeler.py status</pre>
+<p>It shows, for everybody, how many points are answered, which photos are submitted and the active minutes, never the answers.</p>
+
+<h2>What happens with our answers</h2>
+<ul>
+<li>When all three of us have submitted, the accuracy script compares the answers. It reports our agreement (Fleiss' &kappa; and pairwise
+Cohen's &kappa;), takes the majority answer of each point as the reference, and scores the seven classifiers against it.
+Uncertain points are left out, and their share is reported.</li>
+<li>&ldquo;Not leaf&rdquo; answers measure how good the leaf mask is on plants it never saw.</li>
+<li>The time per point is part of the labelling-cost comparison of the paper.</li>
+</ul>
+
+<h2>Common problems</h2>
+<table>
+<tr><th style="width:34%">Problem</th><th>What to do</th></tr>
+<tr><td>The window does not open</td><td>Run the pip line of the setup again; check that you are in the <code>hsv_hgb_v2_classifier</code> folder.</td></tr>
+<tr><td>&ldquo;no point set&rdquo;</td><td>Wrong folder, or a typing error in <code>--set</code> (only <code>calibration</code> or <code>heldout</code>).</td></tr>
+<tr><td>I pressed the wrong key</td><td><span class="key">&larr;</span>, then the right key. Changes are recorded, and that is fine.</td></tr>
+<tr><td>I closed the window by mistake</td><td>Open it again with the same command: it continues where you stopped.</td></tr>
+<tr><td>The keys type into the comment box</td><td>Press <span class="key">Esc</span>.</td></tr>
+<tr><td>The photo is hidden</td><td>The window paused itself when it lost focus: press <span class="key">P</span>.</td></tr>
+<tr><td>&ldquo;N points still have no answer&rdquo;</td><td>Use <span class="key">&rarr;</span> to find them; the counter shows how many are answered.</td></tr>
+<tr><td>I typed my name differently</td><td>Close the window and tell Victor before going on: the answers went to another folder.</td></tr>
+</table>
+
+<h2>Example sheets</h2>
+<p>All patches come from boxes 1&ndash;4, never from a calibration or held-out photo. In each pair, the left image is what the window
+shows (the pixel is in the small square) and the right image is a wider view of the same place. The caption gives the answer under the rule.</p>
+<div class="atlas">
+<div class="sheet"><h3>Look-alikes: the same question, two different answers</h3>
+<img src="{{ATLAS}}/atlas_contrast.jpg"></div>
+<div class="sheet"><h3>Healthy</h3>
+<img src="{{ATLAS}}/atlas_healthy.jpg"></div>
+<div class="sheet"><h3>Chlorotic</h3>
+<img src="{{ATLAS}}/atlas_chlorotic.jpg"></div>
+<div class="sheet"><h3>Necrotic: typical brown</h3>
+<img src="{{ATLAS}}/atlas_necrotic_typical.jpg"></div>
+<div class="sheet"><h3>Necrotic: pale (cream, beige, straw, bleached)</h3>
+<img src="{{ATLAS}}/atlas_necrotic_pale.jpg"></div>
+<div class="sheet"><h3>Necrotic: dull dark (olive-khaki, dark brown)</h3>
+<img src="{{ATLAS}}/atlas_necrotic_dull_dark.jpg"></div>
+<div class="sheet"><h3>Not leaf</h3>
+<img src="{{ATLAS}}/atlas_not_leaf.jpg"></div>
+<div class="sheet"><h3>Uncertain</h3>
+<img src="{{ATLAS}}/atlas_uncertain.jpg"></div>
+</div>
+
+</body></html>

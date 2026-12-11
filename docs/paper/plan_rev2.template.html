@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Plant Methods paper: calibrated proximal RGB scoring of chlorosis and necrosis (rev 2)</title>
+<link rel="stylesheet" href="{{CSS}}">
+</head><body>
+
+<h1>Plant Methods paper: proximal RGB scoring of chlorosis and necrosis under colour drift</h1>
+<div class="meta"><span class="chip">Revision 2 &middot; Dec 9, 2026</span>
+<span>Plan by Victor Andres Berrazueta Boada (Dec 2), corrected against the PixelCacao_hsv_hgb_v2 repository. Replaces the Dec 2 version.</span></div>
+
+<div class="box warn">
+<h3>What changed in revision 2</h3>
+<p>Each point was checked in the code, data or result tables of the repository. Details are in the section named in brackets.</p>
+<ol>
+<li><span class="tag fix">fixed</span> <b>Table 1 was already known</b>, and each &ldquo;plant&rdquo; is a <b>tray (gaveta G1&ndash;G8)
+of seedlings</b>: <b>12 seedlings per Nacional tray, 18 per CCN51 tray</b> (confirmed by the author, Dec 9), so box = plant_XX = tray.
+The tray is the experimental and imaging unit, and severity is a tray-level canopy value. Boxes 1&ndash;4 (training) are all Nacional at
+0&ndash;1.5 mg/L Cd. Boxes 5&ndash;8 (held-out) are the three CCN51 plants plus Nacional at 3.0 Cd. The held-out test is therefore
+out of distribution by genotype, and its images have little damage. [Ground truth, Table 1]</li>
+<li><span class="tag fix">fixed</span> <b>15 manual images, not 16</b>, corrected <i>starting from</i> the hue 22/35 rule; the HGB v2
+target is a second, chroma-based rule. Their leave-one-plant-out scores (mIoU 89.0 for HGB v2; 96.8 for the hue rule
+against the original labels) are circular and are not accuracy evidence. [Ground truth]</li>
+<li><span class="tag fix">fixed</span> <b>Automatic labeller</b>: boosted-tree contour + SAM 2.1 (decoder fine-tuned on the 15
+images) + HGB v2 colour classifier. It is not &ldquo;SAM 2 + Otsu&rdquo;: Otsu was discarded. [Ground truth]</li>
+<li><span class="tag fix">fixed</span> <b>The #495C73 centroid is not a channel swap.</b> The &ldquo;brown&rdquo; Mission 1 centroid of
+script 20 is bluish or dark grey in all 8 plants (h<sub>ab</sub> 201&ndash;266&deg;, C* 4&ndash;15), because the <code>prod_sam2</code>
+mask contains tarp and shadow. The baseline was rebuilt on the leaf contour (script 24). [Checks]</li>
+<li><span class="tag done">done</span> <b>EXIF read</b>: auto white balance in all 32 photos; light source switches from daylight to
+cloudy in M3; exposure compensation varies inside M2. [Checks]</li>
+<li><span class="tag fix">fixed</span> <b>&ldquo;r = 0.83&rdquo; and &ldquo;&Delta;E 4.6&ndash;9.7&rdquo; were not reproducible</b> (no script).
+The drift reference also changes. The blue tarp's red channel is almost black (linear R {{TARP_R_RANGE}}), so gains measured on it are
+mostly JPEG quantization noise. Drift is now measured on the <b>neutral grey concrete floor</b> visible in every photo; the tarp is kept
+for comparison. [Analysis plan, First results]</li>
+<li><span class="tag fix">fixed</span> <b>Browning by M4 is not specific to plant_01</b>: all Nacional plants are {{NAC_M4}} % senescent at
+M4, against {{CCN_M4}} % for CCN51, and this includes the 0 Cd control. [Checks]</li>
+<li><span class="tag new">new</span> <b>Drift model and MDC95 built and run</b> (scripts 24&ndash;25, in <code>run_all.py</code>), with seven
+classifiers on identical pixels. The MDC95 now comes from 96 measured between-session drifts, so it needs no
+independence assumption. [Analysis plan, First results]</li>
+<li><span class="tag new">new</span> <b>Journal format confirmed</b> (Methodology article). [Journal requirements]</li>
+<li><span class="tag new">new</span> <b>&ldquo;Not leaf&rdquo; label and class criteria for pale or dull tissue</b> added to the annotation
+protocol. Timeline re-based on Dec 9. The grid-point labeller is built (Dec 9) and its point sets are generated. [Ground truth, Work plan]</li>
+<li><span class="tag fix">fixed</span> <b>Random Forest replaced by an RBF SVM.</b> The Random Forest matched HGB v2 on 99.8 % of pixels
+(two tree ensembles). The SVM is a different family (kernel margin, as in Serouart 2022); scripts 24&ndash;25 were re-run and the other six
+classifiers' results are bit-identical. [First results]</li>
+<li><span class="tag done">decided</span> <b>Held-out photos confirmed</b> (the six proposed) and the <b>five class definitions agreed</b>
+(Dec 9), followed the same day by the <b>pale/dull-tissue rule</b> (saturated yellow = chlorotic; washed-out or brownish = necrotic)
+and a 51-patch example atlas, collected in the annotator guide. [Ground truth]</li>
+</ol></div>
+
+<h2>Claim and contributions</h2>
+<p>The paper makes a <b>measurement-validity</b> claim, not a biological one: how far a survey-drone RGB camera can be
+trusted to score chlorosis and necrosis at about 2 m, and which classifier stays reliable when the camera's colour drifts
+between sessions.</p>
+<p><b>Working title</b>: <i>Quantifying measurement uncertainty in low-cost proximal RGB scoring of leaf chlorosis and
+necrosis: a colour-drift robustness analysis in cacao seedlings.</i></p>
+<ol>
+<li><b>Drift-robustness ranking.</b> Seven per-pixel classifiers, all fed the same leaf pixels: HSV hue rule,
+CIELAB centroid, YCbCr (CbCr) centroid, Gaussian mixture, RBF support-vector machine (SVM), HGB v2 and the M1-referenced centroid baseline.
+They are ranked by how much estimated severity moves per unit of colour shift of a neutral grey reference in the scene
+(&Delta;E*<sub>ab</sub>).</li>
+<li><b>Minimum detectable change (MDC95).</b> The severity change that exceeds what measured camera and illumination
+drift alone produces, applied to the four observed sessions.</li>
+<li><b>Validated labelling pipelines.</b> The tuned SAM 2.1 + HGB v2 labeller and the other semi-automatic and automatic
+routes, scored against a blind three-rater point reference on held-out plants, with annotation time and annotator
+repeatability.</li>
+<li><b>Acquisition protocol and open material.</b> A checklist of what to fix next time (locked white balance and
+exposure, reference card, registration), plus images, masks and code.</li>
+</ol>
+<h3>Deliberately not claimed</h3>
+<ul>
+<li><b>Genotype susceptibility</b> (Nacional vs CCN51) or a <b>cadmium effect</b>. There are 8 trays, one per dose and genotype; colour drift is
+confounded with session; and the M4 browning hits every Nacional plant, including the control. Trajectories are shown
+descriptively.</li>
+<li><b>Causal diagnosis.</b> Colour separates yellow from brown tissue; it does not identify the cause.</li>
+<li><b>Multispectral indices.</b> Red-edge saturation affected 61&ndash;98 % of leaf pixels and RGB&ndash;multispectral offsets
+were 12&ndash;28 px, so the paper is RGB-only and treats multispectral as future work.</li>
+</ul>
+
+<h2>Journal requirements (checked Dec 9 on the Plant Methods site)</h2>
+<table>
+<tr><th style="width:28%">Item</th><th>Methodology article</th></tr>
+<tr><td>Abstract</td><td>At most 350 words, in three parts: Background, Results, Conclusions. No references; few abbreviations.</td></tr>
+<tr><td>Keywords</td><td>3&ndash;10</td></tr>
+<tr><td>Main text</td><td>Background &middot; Methods &middot; Results &middot; Discussion &middot; Conclusions (abbreviation list optional)</td></tr>
+<tr><td>Length, exhibits</td><td>No word or figure limit stated. Figure titles at most 15 words, legends at most 300; table titles at most 15
+words, no colour or shading in tables.</td></tr>
+<tr><td>Format</td><td>Double line spacing; line and page numbers; no page breaks.</td></tr>
+<tr><td>Declarations</td><td>Ethics approval and consent to participate; consent for publication; availability of data and materials;
+competing interests; funding; authors' contributions; acknowledgements (&ldquo;Not applicable&rdquo; where irrelevant).</td></tr>
+<tr><td>Data and software</td><td>Data in a repository with a standard statement, in machine-readable form. For code: project name, home page,
+archived version with a DOI (e.g. Zenodo), operating system, language, other requirements, licence, and any restriction
+on non-academic use.</td></tr>
+</table>
+<p>The planned 5,000&ndash;6,500 words, 7 figures and 3 tables fit. Fallback journals if Plant Methods declines: Smart
+Agricultural Technology, then MDPI Sensors.</p>
+
+<h2>Where the repository stands</h2>
+<table>
+<tr><th style="width:30%">Plan item</th><th>In the repository</th><th style="width:12%">Status</th></tr>
+<tr><td>Table 1 (genotype &times; Cd)</td><td>README and scripts 06/07; reproduced below</td><td><span class="tag done">done</span></td></tr>
+<tr><td>R1 leaf-mask quality</td><td>Tuned SAM 2.1 contour, leave-one-plant-out on the 15 corrected photos: IoU 0.975 (v3 alone 0.954;
+untuned SAM 0.369), boundary F 0.89. Plants 01&ndash;04 only.</td><td><span class="tag done">partial</span></td></tr>
+<tr><td>Seven classifiers, Table 2</td><td><code>24_rgb_severity_classifiers.py</code> &rarr; <code>classifier_definitions.csv</code></td><td><span class="tag new">built</span></td></tr>
+<tr><td>Drift model, curves, ranking, MDC95, Figs 3, 5, 6</td><td><code>25_drift_sensitivity_mdc.py</code> &rarr; <code>outputs/rgb_drift/</code></td><td><span class="tag new">built</span></td></tr>
+<tr><td>EXIF covariates</td><td><code>capture_colour_drift.csv</code></td><td><span class="tag new">built</span></td></tr>
+<tr><td>Grid-point annotation mode, timer</td><td>The GUI has SAM points, brush, lasso and wand, but no overlay-free random points and no timer. Now a separate blind tool, <code>grid_point_labeler.py</code></td><td><span class="tag done">built Dec 9</span></td></tr>
+<tr><td>Accuracy: per-class F1, Bland&ndash;Altman, &kappa;, cluster bootstrap</td><td>None yet (needs the held-out sheets)</td><td><span class="tag open">to build</span></td></tr>
+<tr><td>Learned intervals with bootstrap CIs</td><td>Only per-class percentiles of the (rule-influenced) labels</td><td><span class="tag open">to build</span></td></tr>
+<tr><td>Drift through the deployed models (smoothing, lesion rescue)</td><td>Not in the per-pixel test; optional check</td><td><span class="tag open">to build</span></td></tr>
+<tr><td>Code release</td><td>Classifier outputs not versioned; its report is in Spanish (repository rule: English only); no licence, no DOI</td><td><span class="tag open">to do</span></td></tr>
+</table>
+
+<h2>Literature benchmark and positioning</h2>
+<p>The paper is publishable in Plant Methods only if its contribution is the <b>measured effect of camera colour drift
+on severity</b>, with a minimum detectable change checked against a human reference. Three-class colour scoring,
+chart-based colour correction and SAM-assisted annotation are each already published.</p>
+<table>
+<tr><th>Work</th><th>What it shows</th><th>Colour drift handled?</th><th>What it leaves open</th></tr>
+<tr><td>Anderegg 2023</td><td>Random Forest on HSV hue, CIELUV u and ExG separates chlorosis from necrosis in wheat (0.967 class-balanced CV accuracy)</td><td>Fixed exposure; no calibration described</td><td>Effect of drift on severity</td></tr>
+<tr><td>Serouart 2022</td><td>SVM on 14 colour features; grid-point pixel labels, unsure points excluded</td><td>Not the focus</td><td>Source of our held-out labelling route</td></tr>
+<tr><td>Pavicic 2021</td><td>Hue plus Random Forest for necrotic, chlorotic and healthy areas in detached Arabidopsis leaves</td><td>Controlled imaging</td><td>Field or drone-camera drift</td></tr>
+<tr><td>Chopin 2018</td><td>Colour-checker correction cuts day-to-day colour variation (uncorrected SD of green 63 % higher)</td><td>Yes, with a chart in every image</td><td>Effect on classification accuracy not tested</td></tr>
+<tr><td>Cai 2016 (not read in full)</td><td>Colour correction before senescence classification; uncorrected images overestimate senescence even in young plants</td><td>Yes, by correction</td><td>No sensitivity curve, no minimum detectable change</td></tr>
+<tr><td>Sunoj 2018 (not read in full)</td><td>3 &times; 3 colour-calibration matrix from ColorChecker patches makes images comparable</td><td>Yes, by calibration</td><td>No link to a severity estimate</td></tr>
+<tr><td>Narciso 2026 (not read in full; repository preprint)</td><td>Calibration raises mean IoU from 0.522 to 0.677 under simulated illumination</td><td>Yes, simulated, one scene</td><td>Segmentation only, not severity; real scenes untested</td></tr>
+<tr><td>Loranger 2024 (not read in full)</td><td>Plant Methods tool using HSV for the leaf and L*a*b* for lesions, compared with manual Fiji outlines</td><td>No illumination control described</td><td>No uncertainty</td></tr>
+<tr><td>Romero-Benavides 2026 (not read in full)</td><td>SAM-based severity of coffee rust beats colour thresholding (about 0.91 Dice on 606 reference masks)</td><td>Not described</td><td>No uncertainty or repeatability</td></tr>
+<tr><td>Zenkl 2026 (not read in full)</td><td>Plant Methods paper that puts an uncertainty on plot-level severity (about 10 images count as 2.5 independent observations)</td><td>Not described</td><td>Sampling uncertainty, not colour-drift uncertainty</td></tr>
+<tr><td>Oehme 2026</td><td>SAM-assisted annotation tool, 3.7 to 6.1 times faster than polygons</td><td>Not applicable</td><td>Class assignment not supported by the tool</td></tr>
+</table>
+<p><b>Where this paper adds.</b> No work in the table reports how much severity moves per unit of camera colour change,
+ranks classifiers by that sensitivity, or converts it into a minimum detectable change. Zenkl 2026 shows that Plant
+Methods accepts an uncertainty framing, so the argument must state clearly that ours is colour-drift uncertainty and
+theirs is sampling uncertainty.</p>
+<h3>What a reviewer will challenge</h3>
+<ul>
+<li><b>Scale</b>: 8 trays (8 imaged units), 32 images. Answer: claim measurement validity, not biology; report tray-level
+intervals, and write &ldquo;tray&rdquo; rather than &ldquo;plant&rdquo; in the paper.</li>
+<li><b>Held-out genotype shift</b> (new): every training plant is Nacional. Answer: report held-out scores per genotype;
+state it as a limitation; or, if time allows, label grid points on all 8 plants and use leave-one-plant-out.</li>
+<li><b>Training labels derived from a rule</b> (new): answer with the blind three-rater point reference; never quote the
+existing leave-one-plant-out IoUs as accuracy.</li>
+<li><b>Realism of the drift</b>: the controlled gains are synthetic, and the floor is a neutral reference but not a calibrated chart
+under the leaves. Answer: the 96 measured between-session drifts used for MDC95, plus the bench test below.</li>
+<li><b>Novelty wording</b>: avoid &ldquo;first&rdquo; until the Scopus search is run.</li>
+</ul>
+<p><b>Bench test to close the realism gap</b> (about half a day). Put a colour chart and a few real cacao leaves of each
+class under fixed light. Photograph them with the same RGB camera while cycling white-balance presets and exposure. Measure
+the chart &Delta;E and the severity change for each classifier. Script 25 then adds these camera gains as a fourth
+perturbation kind.</p>
+<p><b>Systematic search</b>, to run in Scopus and Web of Science with institutional access. SciSpace is not Scopus, so the
+novelty claim must rest on this query, with the screening log kept for the supplement:</p>
+<p><code>TITLE-ABS-KEY ( ( colour OR color ) AND ( "white balance" OR "colour correction" OR "color calibration" OR illumination )
+AND ( chlorosis OR necrosis OR senescence OR "disease severity" ) AND ( image OR RGB ) )</code></p>
+<p class="small">OpenAlex coverage check (Dec 3, 2026), a proxy for Scopus, not a substitute. The broad drift-and-symptom
+query returns 49 works. The narrow one (white balance or colour calibration, with a symptom and a plant) returns 7, and none
+of them tests how camera colour change moves a severity estimate. Measurement uncertainty or repeatability of image-based
+severity returns 88 works, whose top hits concern standard area diagrams. SAM-assisted annotation in plants returns 158 works:
+crowded, so it cannot carry a novelty claim. Only top hits were screened, by title and abstract.</p>
+
+<h2>Ground-truth protocol</h2>
+<p>A colour rule cannot validate itself. The reference labels must come from a human decision; the automatic labeller's job
+is to make that decision cheaper, not to replace it.</p>
+<table>
+<tr><th>Task</th><th>Best done by</th><th>Why</th></tr>
+<tr><td>Leaf vs background</td><td>SAM 2.1, spot-checked (&ldquo;not leaf&rdquo; points)</td><td>Objective boundary, very many pixels</td></tr>
+<tr><td>Per-pixel colour value (H, S, V, L*, a*, b*)</td><td>Computer</td><td>Exact and instant; people cannot read it off an image</td></tr>
+<tr><td>Class decision (healthy, chlorotic, necrotic)</td><td>Human reference</td><td>A biological definition; the yellow&ndash;brown boundary is a continuum, so a rule only imposes a cut</td></tr>
+</table>
+
+<div class="box stop">
+<h3>The existing labels are partly rule-made</h3>
+<ul>
+<li>The 15 corrected masks of plants 01&ndash;04 started from the hue 22/35 rule (brown below 22, yellow 22&ndash;35, at any
+brightness), and the annotator fixed the large errors. That is why the hue rule scores mIoU 96.8 against them.</li>
+<li>HGB v2 is trained on a <i>refined</i> target: annotator yellow with Lab chroma below 40 becomes brown. This moved 80 %
+of the yellow pixels (2.0 M) to brown, and HGB v2's mIoU 89.0 is measured against that rule.</li>
+<li>Both numbers are circular. The labels may <b>train</b> classifiers, but only the blind point reference may <b>score</b> them.
+No annotation times were logged for these masks.</li>
+</ul>
+</div>
+
+<h3>Protocol</h3>
+<ol>
+<li><b>Written class criteria with example patches.</b> Healthy: green retained. Chlorotic: green lost, yellow hue retained.
+Necrotic: brown or dark, tissue dead. The criteria must say explicitly how to label <b>pale cream or beige dry tissue</b> and
+<b>dark olive tissue</b>. That is where the existing labels and the chroma rule disagree, and where three raters will
+disagree. Co-authors who know the plants review the patches before any new labelling (Gate 1).</li>
+<li><b>Region-level labelling</b> (training side). SAM 2 only proposes regions, and the annotator decides the class without
+ever typing a colour value. Per image:
+<ul>
+<li>SAM 2 outlines the leaf.</li>
+<li>SAM 2 automatic masks, or SLIC superpixels for diffuse chlorosis, split it into regions.</li>
+<li>The annotator clicks each region once and picks healthy, chlorotic, necrotic or uncertain.</li>
+<li>Where a region mixes classes, a few positive and negative point clicks split it.</li>
+</ul>
+The overlay never shows HSV, Otsu or classifier output, and minutes per image are logged.</li>
+<li><b>Reference sets.</b>
+<ul>
+<li><i>Training</i>: the 15 corrected images of boxes 1&ndash;4, plus 1 automatic. Plant-wise cross-validation gives at most
+4 folds, so report the spread across folds.</li>
+<li><i>Held-out</i>: 4&ndash;6 images of boxes 5&ndash;8, never used to tune anything. Proposal:
+<ul>
+<li>plant_05 at M4 ({{P05_M4}} % senescent, the only heavily damaged held-out image);</li>
+<li>the M4 image of plant_06, plant_07 and plant_08;</li>
+<li>one or two of M2/M3, to cover the cloudy-light session.</li>
+</ul>
+Each image gets 100&ndash;150 grid points labelled with all overlays off and five options (healthy, chlorotic, necrotic,
+uncertain, not leaf). CCN51 images are only {{CCN_YEL}} % yellow, so the points are <b>stratified</b>: a 10 px grid with a random offset is
+laid over the photo and nodes are drawn from five strata of the automatic HGB v2 mask (per image: 45 green, 35 yellow,
+35 brown, 25 background within 25 px of the leaves, 10 far background; a short stratum hands its points to the others).
+Every metric is weighted back by the inverse inclusion probability (stratified estimator), so the stratification does
+not favour HGB v2. The annotator never sees the strata. Calibration uses 60 points on each of two box 1&ndash;4 images,
+stratified on the corrected masks.</li>
+<li><i>Repeat subset</i>: 4&ndash;6 images relabelled by Victor after at least 1 week, for intra-annotator Dice and Cohen's
+&kappa;.</li>
+<li><i>Three raters</i> (Victor, Gissel, Sebastian) label the held-out points independently and blind; report Fleiss'
+&kappa; and pairwise Cohen's &kappa;. The reference is the majority vote.</li>
+</ul></li>
+<li><b>Learn the class intervals from the labels.</b> Fit H, S, V (and a*, b*) limits on human-labelled pixels by maximising
+macro-F1 on the training plants, and report them with plant-level bootstrap confidence intervals.</li>
+<li><b>Treat boundary ambiguity as a result.</b> Annotator repeatability sets the ceiling: classifier error at or below it is
+as good as the reference allows.</li>
+<li>The automatic labels of boxes 5&ndash;8 feed only the drift analysis and the descriptive trajectories, which need no
+reference. They are never used for accuracy claims.</li>
+</ol>
+
+<h3>Table 1 &mdash; allocation of the 8 trays (one tray = one imaged unit = one &ldquo;box&rdquo; in the photos)</h3>
+<table>
+<tr><th>Box = tray &middot; pipeline id</th><th>Genotype</th><th class="num">Seedlings per tray</th><th class="num">Cd dose (mg/L)</th><th>Role</th><th>Labels</th></tr>
+<tr><td>1 &middot; plant_01</td><td>Nacional</td><td class="num">12</td><td class="num">0 (control)</td><td>training</td><td>4 corrected</td></tr>
+<tr><td>2 &middot; plant_02</td><td>Nacional</td><td class="num">12</td><td class="num">0.5</td><td>training</td><td>4 corrected</td></tr>
+<tr><td>3 &middot; plant_03</td><td>Nacional</td><td class="num">12</td><td class="num">1.0</td><td>training</td><td>3 corrected, 1 automatic (M3)</td></tr>
+<tr><td>4 &middot; plant_04</td><td>Nacional</td><td class="num">12</td><td class="num">1.5</td><td>training</td><td>4 corrected</td></tr>
+<tr><td>5 &middot; plant_05</td><td>Nacional</td><td class="num">12</td><td class="num">3.0</td><td>held-out candidate</td><td>automatic</td></tr>
+<tr><td>6 &middot; plant_06</td><td>CCN51</td><td class="num">18</td><td class="num">0 (control)</td><td>held-out candidate</td><td>automatic</td></tr>
+<tr><td>7 &middot; plant_07</td><td>CCN51</td><td class="num">18</td><td class="num">1.5</td><td>held-out candidate</td><td>automatic</td></tr>
+<tr><td>8 &middot; plant_08</td><td>CCN51</td><td class="num">18</td><td class="num">3.0</td><td>held-out candidate</td><td>automatic</td></tr>
+<tr><td><b>Total</b></td><td>5 Nacional + 3 CCN51 trays</td><td class="num"><b>114</b></td><td></td><td></td><td></td></tr>
+</table>
+<p class="small">The unit is mg/L of applied solution (confirmed by the author, development log 2026-10-22). Scripts 06/07 still
+name the CSV column <code>dose_ug_L</code>, a stale name to fix before release. Still open from that log: application volume and
+frequency, and whether t0 / t_final soil or tissue chemistry exists.
+<b>Wording for the manuscript (Methods, Plants and acquisition):</b> &ldquo;Seedlings were grown in eight trays, one per
+genotype &times; Cd treatment: five trays of 12 Nacional seedlings (0, 0.5, 1.0, 1.5 and 3.0 mg/L Cd) and three trays of 18 CCN51
+seedlings (0, 1.5 and 3.0 mg/L Cd), 114 seedlings in total. Each tray was photographed as a whole in every session, so the tray is
+the experimental and imaging unit, and every severity value is a tray-level canopy value, not a per-seedling score. All
+intervals are therefore clustered by tray (n = 8).&rdquo; The different tray sizes also change the canopy area per image,
+and scripts 20/21 already rarefy to a constant pixel count per variety group.</p>
+
+<h2>Manuscript structure</h2>
+<table>
+<tr><th style="width:16%">Section</th><th>Content</th><th class="num" style="width:12%">Words</th></tr>
+<tr><td>Abstract</td><td>Background, Results, Conclusions; headline numbers: drift ranking, MDC95, held-out F1</td><td class="num">&le; 350</td></tr>
+<tr><td>Background</td><td>Need for low-cost severity scoring; the white-balance drift of survey-drone cameras; the gap; three questions
+(RQ1 which classifier is drift-robust, RQ2 how large the drift-induced uncertainty is, RQ3 how accurate and cheap the labelling pipelines are)</td><td class="num">600&ndash;800</td></tr>
+<tr><td>Methods</td><td>Plants and acquisition (8 trays: 5 &times; 12 Nacional and 3 &times; 18 CCN51 seedlings; the tray is the
+experimental and imaging unit; EXIF: auto white balance); image processing and leaf mask; reference annotation;
+the seven classifiers; drift model and sensitivity; MDC95; labelling pipelines; statistics</td><td class="num">1,800&ndash;2,200</td></tr>
+<tr><td>Results</td><td>R1 leaf-mask quality (leave-one-plant-out contour + &ldquo;not leaf&rdquo; points on held-out plants); R2 classifier accuracy on
+held-out points; R3 drift-sensitivity ranking; R4 MDC95 and what it implies for the observed sessions; R5 labelling cost vs accuracy and
+annotator repeatability</td><td class="num">1,200&ndash;1,500</td></tr>
+<tr><td>Discussion</td><td>Which method to use when calibration is impossible; recommended protocol; limitations (8 plants, one campaign,
+genotype shift between training and held-out, no SPAD, RGB only, ambiguous class boundary, per-pixel drift test); future work</td><td class="num">800&ndash;1,000</td></tr>
+<tr><td>Conclusions</td><td>Three sentences, one per question</td><td class="num">~150</td></tr>
+<tr><td>Declarations</td><td>The seven required subsections (see Journal requirements); data and code in a public repository with a Zenodo DOI</td><td class="num">n/a</td></tr>
+</table>
+<h3>Exhibits</h3>
+<table>
+<tr><th style="width:12%">Exhibit</th><th>Shows</th><th style="width:22%">Source</th></tr>
+<tr><td>Fig. 1</td><td>Acquisition setup and analysis workflow</td><td>to draw</td></tr>
+<tr><td>Fig. 2</td><td>Images, leaf masks and class overlays across the four sessions</td><td>classifier <code>panels/</code></td></tr>
+<tr><td>Fig. 3</td><td>Reference colour shift (neutral floor; tarp for comparison) against healthy-leaf colour shift, per tray and session:
+the motivation, with the definition of r stated</td><td><code>fig_drift_motivation.png</code></td></tr>
+<tr><td>Fig. 4</td><td>Per-class IoU and F1 per classifier on held-out points, with plant-level CIs</td><td>accuracy script (to build)</td></tr>
+<tr><td>Fig. 5</td><td>Severity change against applied drift for each classifier: the drift-sensitivity curves</td><td><code>fig_drift_sensitivity_curves.png</code></td></tr>
+<tr><td>Fig. 6</td><td>Per-plant severity trajectories with the MDC95 band</td><td><code>fig_mdc_trajectories.png</code></td></tr>
+<tr><td>Fig. 7</td><td>Labelling pipelines: accuracy against annotation time, with the annotator-repeatability line</td><td>accuracy script (to build)</td></tr>
+<tr><td>Table 1</td><td>Allocation of the 8 trays to genotype and Cd (answers Reviewer 2)</td><td>above</td></tr>
+<tr><td>Table 2</td><td>Classifier definitions and fitted parameters, with intervals and CIs</td><td><code>classifier_definitions.csv</code></td></tr>
+<tr><td>Table 3</td><td>Summary metrics per method (sensitivity, MDC95, held-out F1)</td><td><code>drift_sensitivity.csv</code>, <code>mdc95.csv</code> + accuracy</td></tr>
+</table>
+<p>Supplement: S1 acquisition checklist; S2 annotation protocol and example-patch atlas; S3 code and data link; S4 EXIF and
+tarp colour of every photo (<code>capture_colour_drift.csv</code>); S5 search screening log.</p>
+
+<h2>Analysis plan (as implemented in scripts 24&ndash;25)</h2>
+<p><b>1. Severity and classifiers.</b> Severity is the share of leaf pixels classified as damaged:</p>
+<p class="formula">S = 100 &middot; (N<sub>chlorotic</sub> + N<sub>necrotic</sub>) / N<sub>leaf</sub></p>
+<p>All seven classifiers receive exactly the same pixels: the smoothed plant crop (&sigma; = 1.5) inside the shared leaf
+contour, as 8-bit sRGB. The comparison is the <b>per-pixel colour decision</b>. The spatial steps of the deployed models
+(the hue rule's S/V gating and propagation; HGB v2's smoothing, speck merging and lesion rescue) need whole images and come
+after the colour decision, so they are left out and named as a limitation. Trained classifiers are fitted on the refined
+labels of the 15 corrected images, exactly as HGB v2: same balanced sample (seed 0) and same attenuated prior (0.7).</p>
+<p><b>2. Drift model.</b> A diagonal (von Kries) model in <b>linear light</b>: per-channel gains g, then re-encode with 8-bit
+clipping and quantization. Each drift is sized by the shift it causes on a <b>neutral reference</b>: the grey concrete floor around
+the tarp, found in all 32 photos (largest low-saturation region outside the plant). The size is &Delta;E*<sub>ab</sub> between the
+floor's median colour before and after. White-balance gains act on the whole frame, so the floor measures them even though it is
+not under the leaves. The blue tarp, the plan's original reference, is unreliable for this: its red channel sits at 10&ndash;18 of 255,
+where a single JPEG step changes linear R by about 8 %. It is kept only for Fig. 3 and as an upper bound.</p>
+<p class="formula">&kappa;<sub>m</sub>(g) = S<sub>m</sub>(g &odot; I) &minus; S<sub>m</sub>(I)</p>
+<p>Three perturbation kinds, {{N_PERT}} in total, are applied to every photo:</p>
+<ol>
+<li><i>Controlled</i>: session-derived directions (M2, M3, M4 vs M1 on the floor), a blue&ndash;yellow and a green&ndash;magenta
+axis (luminance-neutral), and exposure, each in both directions at &Delta;E = 2&ndash;14.</li>
+<li><i>Measured pairs</i>: the 96 real between-session drifts (8 trays &times; 12 ordered session pairs) from each photo's own floor.
+Each is also split into its chromatic part and its exposure part, to show what locking exposure, or locking white balance, would leave.</li>
+<li><i>Measured sessions</i>: 32 single-session drifts from the pooled M1 floor colour; and the 96 pair drifts measured on the tarp
+(upper bound).</li>
+</ol>
+<p><b>3. Sensitivity</b> &beta;<sub>m</sub> = slope of |&kappa;| on &Delta;E through the origin, over the controlled chromatic
+perturbations, in severity points per &Delta;E. Exposure is reported apart.</p>
+<p><b>4. Minimum detectable change.</b> <i>Primary</i>: the 95th percentile of |&kappa;| over photos &times; measured pairs. Each
+pair already is a difference between two sessions, so the plan's independence assumption is no longer needed. The plan's
+formula, 1.96&middot;&radic;2&middot;&sigma;<sub>S</sub> (with &sigma;<sub>S</sub> from the single-session drifts), is reported
+alongside for comparison. Each plant's session-to-session change is then marked as above or below MDC95.</p>
+<p><b>5. Accuracy and labelling benchmark</b> (to build). Per-class IoU and F1 plus macro-F1 on the held-out points, with
+uncertain points excluded and &ldquo;not leaf&rdquo; scored for the mask. For severity, report the error in percentage points,
+the bias and Bland&ndash;Altman limits of agreement. Labelling pipelines get the same metrics plus annotation time per image.</p>
+<p><b>Statistics.</b> All intervals come from a cluster bootstrap over the 8 trays (2,000 resamples, fixed seed): the tray, not
+the pixel, is the unit (the scripts call it &ldquo;plant&rdquo;). Genotype and session trajectories stay descriptive, with no significance tests. Each photo is evaluated on
+20,000 leaf pixels drawn once (seed 20261209 + CRC32 of the photo name), so &kappa; is paired and the sampling SE of a severity
+is below 0.4 points.</p>
+
+<h2 class="pagebreak">First results (preliminary; to be re-run with the bench-test gains)</h2>
+<h3>Measured colour drift</h3>
+<ul>
+<li><b>Neutral floor</b>, &Delta;E vs the same tray's M1: on average {{NEU_M2}} (M2), {{NEU_M3}} (M3) and {{NEU_M4}} (M4), ranging
+from {{NEU_MIN}} to {{NEU_MAX}}. Over the 96 between-session pairs, the median is {{PAIR_MED}} and the 95th percentile {{PAIR_P95}}.</li>
+<li>The drift has a clear session signature in the floor's white balance (linear R/G and B/G):
+<ul>
+<li>M1: R/G {{RG_M1}}, B/G {{BG_M1}};</li>
+<li>M2: R/G {{RG_M2}}, B/G {{BG_M2}};</li>
+<li>M3, which the camera labelled &ldquo;cloudy&rdquo;: R/G {{RG_M3}}, B/G {{BG_M3}} &mdash; bluer;</li>
+<li>M4: R/G {{RG_M4}}, B/G {{BG_M4}} &mdash; warmer.</li>
+</ul></li>
+<li><b>Tarp</b>, for comparison: {{TARP_M2}}, {{TARP_M3}} and {{TARP_M4}} on average, pair median {{TPAIR_MED}}, 95th percentile
+{{TPAIR_P95}}. It is larger because noise in the near-black red channel enters it.</li>
+<li>Drift also happens <b>within</b> a session: the tarp L* spans {{M1_TARP_L_RANGE}} across the M1 photos alone, and exposure
+compensation varies inside M2. Drift belongs to the photo, not the session.</li>
+<li>Correlation of reference colour shift with <b>healthy-leaf</b> colour shift (tray-level bootstrap CI):
+<ul>
+<li>neutral floor: r = {{R_NG_NOM4}} for M2&ndash;M3, and r = {{R_NG_ALL}} with M4 included;</li>
+<li>tarp: r = {{R_TG_NOM4}} for M2&ndash;M3, and r = {{R_TG_ALL}} with M4 included.</li>
+</ul>
+With all leaf pixels (damage included): floor {{R_NL_NOM4}} / {{R_NL_ALL}}; tarp {{R_TL_NOM4}} / {{R_TL_ALL}}.</li>
+<li><b>Reading</b>: up to M3, the colour of healthy tissue moves with the camera's rendering of a neutral surface, which is the paper's
+premise. At M4 the link weakens, because real browning dominates the leaf colour and M4 was a different day. The motivation figure
+should show the floor with healthy pixels, and state the definition; the old &ldquo;r = 0.83&rdquo; should not be quoted.</li>
+</ul>
+<figure><img src="{{FIG}}/fig_drift_motivation.png"><figcaption class="caption">Fig. 3 draft: reference colour shift against
+healthy-leaf colour shift, per tray and session vs M1. Left: blue tarp (the plan's reference). Right: neutral grey floor.</figcaption></figure>
+
+<h3>Drift-robustness ranking and MDC95</h3>
+<table>
+<tr><th class="num">Rank</th><th>Classifier</th><th class="num">&beta; (pts per &Delta;E) [95 % CI]</th><th class="num">Exposure &beta;</th>
+<th class="num">MDC95 (pts) [95 % CI]</th><th class="num">WB part only</th><th class="num">Exposure part only</th>
+<th class="num">Tarp bound</th><th class="num">Plan formula</th><th class="num">Changes &gt; MDC95</th></tr>
+{{RANKING_ROWS}}
+</table>
+<p class="caption">&beta; and MDC95 come from the per-pixel decision, with the drift measured on the neutral floor. &ldquo;WB part
+only&rdquo; and &ldquo;Exposure part only&rdquo; are the MDC95 left if exposure, or white balance, had been locked. &ldquo;Tarp bound&rdquo;
+uses tarp-measured drifts. The last column counts tray &times; session-pair changes (M1&rarr;M2, M2&rarr;M3, M3&rarr;M4, M1&rarr;M3,
+M1&rarr;M4) larger than the classifier's MDC95.</p>
+<ul>
+<li><b>Two tiers, not a strict ranking.</b>
+<ul>
+<li>The hue rule and the three trained classifiers (Gaussian mixture, RBF SVM, HGB v2): &beta; {{BETA_TRAINED}} points per
+&Delta;E, MDC95 {{MDC_TRAINED}} points. Their CIs overlap, so no order inside this tier should be claimed.</li>
+<li>The three centroid classifiers: &beta; {{BETA_CENTROID}}, MDC95 {{MDC_CENTROID}} points. Their CIs do not overlap the first tier's.</li>
+</ul>
+This is the paper's RQ1 answer.</li>
+<li><b>What drives the drift error.</b>
+<ul>
+<li>First tier: almost all white balance. MDC95 with the white-balance part only is {{CHR_TRAINED}}; with the exposure part only, {{EXP_TRAINED}}.</li>
+<li>The CIELAB and M1-referenced centroids are dominated by exposure, because L* enters their distance; overall, exposure-only MDC95 in
+the centroid tier is {{EXP_CENTROID}}.</li>
+<li>Protocol consequence: <b>lock white balance</b> (or carry a grey card). Exposure matters only for brightness-dependent rules,
+which should be avoided.</li>
+</ul></li>
+<li><b>Direction matters.</b> The green&ndash;magenta axis moves every classifier. A magenta shift of 14 &Delta;E adds about 7&ndash;10
+points of severity, and a green shift removes 2&ndash;5. The blue&ndash;yellow axis and the measured session directions barely move the
+first tier. The camera's actual session drift (M3 bluer, M4 warmer) runs mostly along blue&ndash;yellow, which is why the measured MDC95 of
+the first tier stays small.</li>
+<li><b>The tarp would have hidden this.</b> With tarp-measured drifts the MDC95 is {{TARPB_MIN}}&ndash;{{TARPB_MAX}} points for every
+classifier, an artefact of its near-black red channel.</li>
+<li><b>HGB v2</b> (the deployed model): MDC95 = {{MDC_HGB}} points (CI {{MDC_HGB_CI}}). {{HGB_EXCEED}} of its {{HGB_PAIRS}} observed changes
+exceed it. Without the pairs ending in M4 it is {{HGB_EXCEED_NOM4}} of {{HGB_PAIRS_NOM4}}: {{HGB_NOM4_LIST}}. All are small (&lt; 5.5 points)
+and close to the threshold. The large M4 jumps come from the Nacional browning, which remains unexplained.</li>
+<li><b>The learner barely matters; the labels do.</b> The RBF SVM replaced the Random Forest, which matched HGB v2 on 99.8 % of pixels.
+Although a different family, the SVM still matches HGB v2 on 99.5 % of leaf pixels (98.6&ndash;99.9 % per photo), and the Gaussian mixture on
+98.5 %. With the same features and the same training labels, the choice among trained learners changes almost nothing; what decides the
+result is the label definition (above all the pale/dull-tissue rule) and whether the method uses a learned or a fixed colour boundary.</li>
+<li>The centroid classifiers also give much higher severities than the trained ones on the same pixels (e.g. 20&ndash;26 % at M1 for the
+M1-referenced centroid against 4&ndash;10 % for HGB v2). Their accuracy, not only their robustness, decides whether they stay in the
+comparison; the held-out points will tell.</li>
+</ul>
+<figure><img src="{{FIG}}/fig_drift_ranking_mdc.png"><figcaption class="caption">Ranking with plant-level bootstrap 95 % CIs
+(left: sensitivity; right: MDC95 from measured drift).</figcaption></figure>
+<figure><img src="{{FIG}}/fig_drift_sensitivity_curves.png"><figcaption class="caption">Fig. 5 draft: median severity change
+over the 32 photos against signed neutral-reference &Delta;E, per drift direction. The RBF SVM curve lies almost on top of HGB v2's.</figcaption></figure>
+<figure><img src="{{FIG}}/fig_mdc_trajectories.png"><figcaption class="caption">Fig. 6 draft (HGB v2): severity per plant and
+session; the band is M1 &plusmn; MDC95, and circled points exceed it.</figcaption></figure>
+
+<h2 class="pagebreak">Checks before running anything &mdash; outcome</h2>
+<table>
+<tr><th style="width:22%">Check</th><th>Finding</th><th style="width:12%">Status</th></tr>
+<tr><td>Channel order (#495C73)</td><td>No swap: images are read as RGB, and #495C73 is truly bluish (L* 38, a* &minus;1, b* &minus;15). All 8
+&ldquo;brown&rdquo; M1 centroids of script 20 are blue or dark grey (h<sub>ab</sub> 201&ndash;266&deg;, C* 4&ndash;15) and all 8 &ldquo;yellow&rdquo; ones olive
+(h<sub>ab</sub> &asymp; 105&deg;): the <code>prod_sam2</code> mask lets tarp and shadow in. The rebuilt M1 centroids (script 24, leaf
+contour) are brown (a* &minus;2 to +5, b* 12&ndash;20). Script 20 and the abstract figure built on it stay reproducible, but they should not
+be reused in the paper.</td><td><span class="tag done">resolved</span></td></tr>
+<tr><td>Drift reference</td><td>The blue tarp's linear red channel is {{TARP_R_RANGE}} (10&ndash;18 of 255), so tarp-derived
+red gains reflect quantization rather than white balance (5&ndash;95 % range of red gain 0.63&ndash;1.58 in the first run). The
+neutral concrete floor (2&ndash;4 M pixels per photo) replaces it for all measured drifts. The grey box rim was tried first, but it
+reflects the blue tarp and too few pixels qualify.</td><td><span class="tag fix">changed</span></td></tr>
+<tr><td>Metadata</td><td>White balance auto in all 32 photos. Light source daylight in M1, M2 and M4, cloudy in M3. ISO 100&ndash;110,
+1/100 s. Exposure compensation &minus;0.7 EV (plants 03&ndash;06) and +0.3 EV (07&ndash;08) in M2. Written per photo as covariates.</td><td><span class="tag done">done</span></td></tr>
+<tr><td>Subsampling (71.5 %)</td><td>Concerned script 20's rarefaction. The paper uses scripts 24&ndash;25 (fixed 20k-pixel sample per photo,
+sampling SE &lt; 0.4 pts) and the full-resolution HGB v2 masks.</td><td><span class="tag done">superseded</span></td></tr>
+<tr><td>Plant_01 browning at M4</td><td>Not specific to plant_01: Nacional plants are {{NAC_M4}} % senescent at M4 vs {{CCN_M4}} % for CCN51,
+including both 0 Cd controls. M4 is also the RGB-only session on another day. Find out what happened between Jul 20 and Aug 4
+(watering, transport, pests, handling) before any trajectory is interpreted.</td><td><span class="tag open">open</span></td></tr>
+</table>
+
+<h2>Work plan</h2>
+<p>Results freeze after Gate 2 on Dec 18, the holiday buffer runs Dec 24 to Jan 1, and the target submission is Jan 22. If Gate 2
+fails, use the fallback framing in the risks section.</p>
+{{GANTT}}
+<p class="caption">Red dashed line = today (Dec 9). Green = done. Amber = critical path: labelling (Dec 11&ndash;15) can start once
+Gate 1 approves the criteria; the grid-point labeller is ready.</p>
+<table>
+<tr><th>Who (suggested, to confirm)</th><th>Task</th><th>Needed by</th></tr>
+<tr><td>Victor</td><td>Lead: code, analyses, figures, first draft; bench test; held-out choice</td><td>throughout</td></tr>
+<tr><td>Gissel and Sebastian (co-authors; second and third annotators)</td><td>Label the held-out points independently; Gissel: try the grid-point
+labeller and report problems</td><td>Dec 11 (tool check); Dec 15 (sheets)</td></tr>
+<tr><td>Senior authors (Jenny/Jeny Ruales, Esteban Valencia)</td><td>Review class criteria and example patches; confirm Table 1 (application volume
+and frequency); approve data and code release</td><td>Dec 11; Jan 11</td></tr>
+<tr><td>Patrick Vandewalle</td><td>Methods review of the drift model and colour handling. Moved to Dec 17 because the model is already built
+and the review should come before the freeze.</td><td>Dec 17; Jan 20</td></tr>
+</table>
+
+<h2>Risks and open decisions</h2>
+<p>The main risk is that the classifiers turn out not to differ in drift robustness. The fallback is a protocol paper whose message
+is that calibration is mandatory.</p>
+<table>
+<tr><th style="width:22%">Risk</th><th>Why it matters</th><th>Mitigation or fallback</th></tr>
+<tr><td>Held-out set differs in genotype (new)</td><td>Training is all Nacional; held-out is mostly CCN51</td><td>Report per genotype; state as a limitation;
+optionally label points on all 8 plants and use leave-one-plant-out</td></tr>
+<tr><td>Few damaged pixels in held-out images (new)</td><td>Wide or undefined CIs for chlorotic F1</td><td>Include plant_05 M4 and the CCN51 M4 images;
+class-stratified points with inverse-probability weights</td></tr>
+<tr><td>Held-out set of only 4&ndash;6 images</td><td>Wide CIs on per-class accuracy</td><td>Plant-level bootstrap; report intervals honestly; if methods
+overlap, claim only the drift ranking</td></tr>
+<tr><td>No clear separation in the drift ranking</td><td>Partly realised: two tiers separate clearly, but the order inside the first tier
+cannot be claimed</td><td>Claim tiers, not ranks; if the bench test erases the tier gap, reframe: calibration is required; consider Smart
+Agricultural Technology or Sensors</td></tr>
+<tr><td>The floor is not a calibrated reference (new)</td><td>The low MDC95 of the first tier rests on it</td><td>Bench test with a chart; report the
+tarp bound and state the reference choice openly</td></tr>
+<tr><td>Rule-derived training labels (new)</td><td>Accuracy could look inflated</td><td>Score only on the blind three-rater points; never quote the existing LOPO IoUs</td></tr>
+<tr><td>Novelty challenge</td><td>Chart correction and SAM-assisted annotation are published</td><td>Claim only the quantified drift robustness and MDC95;
+run the Scopus / Web of Science query before writing &ldquo;first&rdquo;</td></tr>
+<tr><td>Subjective class boundary</td><td>Reference labels could be questioned</td><td>Written criteria for pale and dull tissue; &ldquo;uncertain&rdquo;
+class; repeat annotation; three independent raters</td></tr>
+<tr><td>Synthetic drift differs from real white-balance behaviour</td><td>Sensitivity numbers could be biased</td><td>Bench test; the 96 measured drifts;
+EXIF covariates; state the limit</td></tr>
+<tr><td>Per-pixel test leaves out the deployed spatial steps (new)</td><td>A reviewer may ask about the real pipeline</td><td>Optional check: run the
+deployed hue rule and HGB v2 at the measured drifts (about 1 h of compute)</td></tr>
+<tr><td>Unexplained M4 browning (new)</td><td>Trajectories could be misread as a treatment effect</td><td>Find the cause; show trajectories descriptively;
+mark M4 as RGB-only, another day</td></tr>
+<tr><td>Data release and authorship</td><td>Images come from the cadmium experiment</td><td>Agree release, licence and author order with the senior authors;
+disclose the ECPA poster in the cover letter</td></tr>
+</table>
+
+<h3>Open decisions for co-authors</h3>
+<ul>
+<li><span class="tag done">answered</span> Genotype and Cd of each box (Table 1): box = plant_XX = tray of 12 (Nacional) or
+18 (CCN51) seedlings; dose in mg/L. Still to confirm: the application volume and frequency, and the spelling of the project director's name (Jeny
+or Jenny).</li>
+<li><span class="tag done">answered</span> SAM labeller version: <code>sam2_leaves_tuned.pt</code>, prompt encoder and mask decoder fine-tuned for 1,500
+steps on the 15 corrected photos of plants 01&ndash;04, with the image encoder frozen.</li>
+<li><span class="tag done">decided</span> Held-out images: the six proposed (plant_05&ndash;08 at M4, plant_06 M2, plant_08 M3), confirmed Dec 9.</li>
+<li><span class="tag done">written</span> Class criteria with the pale/dull-tissue rule, the example-patch atlas (51 patches, boxes 1&ndash;4) and the
+annotator guide (Dec 9). To confirm by the three annotators at their meeting; frozen after calibration.</li>
+<li><span class="tag done">built</span> Grid-point labeller: stratified grid points, overlays off, five options, timer, lock on submit.</li>
+<li><span class="tag open">open</span> Run the bench test (colour chart, the same RGB camera, white-balance presets and exposure steps) before Dec 14.</li>
+<li><span class="tag open">open</span> Find the cause of the M4 browning of the Nacional plants.</li>
+<li><span class="tag open">open</span> Run the Scopus and Web of Science query with EPN library access and keep the screening log.</li>
+<li><span class="tag open">open</span> Confirm release of images, masks and code (repository, licence, Zenodo DOI); translate or leave out the Spanish
+classifier report.</li>
+<li><span class="tag open">open</span> Agree author order and who writes which section.</li>
+</ul>
+</body></html>

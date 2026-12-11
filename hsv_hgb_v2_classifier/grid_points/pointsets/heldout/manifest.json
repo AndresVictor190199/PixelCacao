@@ -1,0 +1,236 @@
+{
+  "set": "heldout",
+  "tool_version": "1.0",
+  "created_utc": "2026-12-09T18:35:17+00:00",
+  "seed": 20261209,
+  "seed_rule": "SEED + CRC32(photo stem)",
+  "grid_step_px": 10,
+  "near_band_px": 25,
+  "reference": "automatic",
+  "allocation": {
+    "green": 45,
+    "yellow": 35,
+    "brown": 35,
+    "near_bg": 25,
+    "far_bg": 10
+  },
+  "strata": [
+    "green",
+    "yellow",
+    "brown",
+    "near_bg",
+    "far_bg"
+  ],
+  "images": [
+    {
+      "stem": "DJI_20260804114346_0006_D",
+      "plant": "plant_05",
+      "visit": "2026-08-04",
+      "photo": "plant_dataset/plant_05/visit_2026-08-04/DJI_20260804114346_0006_D.JPG",
+      "photo_sha256": "a7b88a37382e29c6238054824f836a8684c8d622924864fc94319cd07c5f2cf7",
+      "reference_mask": "outputs/masks/plant_05/dataset/masks/DJI_20260804114346_0006_D_mask.tif",
+      "pointset_sha256": "ee193be279c262266adec0e8b58d274417cd8626d81b4ea45e7cd4f68fabfb3b",
+      "n_points": 150,
+      "grid_offset": [
+        1,
+        2
+      ],
+      "capacity": {
+        "green": 8012,
+        "yellow": 867,
+        "brown": 8710,
+        "near_bg": 5230,
+        "far_bg": 186269
+      },
+      "allocated": {
+        "green": 45,
+        "yellow": 35,
+        "brown": 35,
+        "near_bg": 25,
+        "far_bg": 10
+      },
+      "pixels": {
+        "green": 800056,
+        "yellow": 86863,
+        "brown": 871401,
+        "near_bg": 522767,
+        "far_bg": 18606593
+      }
+    },
+    {
+      "stem": "DJI_20260804114433_0007_D",
+      "plant": "plant_06",
+      "visit": "2026-08-04",
+      "photo": "plant_dataset/plant_06/visit_2026-08-04/DJI_20260804114433_0007_D.JPG",
+      "photo_sha256": "0ffd227dfd4b19deb02d14a82aa42ccdfcf0190b16f365e0c8f80738a17a430b",
+      "reference_mask": "outputs/masks/plant_06/dataset/masks/DJI_20260804114433_0007_D_mask.tif",
+      "pointset_sha256": "9df82c483c710cd4ea1c32515525c29febd5dae47dea99be884cef8081110ee9",
+      "n_points": 150,
+      "grid_offset": [
+        2,
+        4
+      ],
+      "capacity": {
+        "green": 11116,
+        "yellow": 385,
+        "brown": 969,
+        "near_bg": 5132,
+        "far_bg": 191486
+      },
+      "allocated": {
+        "green": 45,
+        "yellow": 35,
+        "brown": 35,
+        "near_bg": 25,
+        "far_bg": 10
+      },
+      "pixels": {
+        "green": 1111810,
+        "yellow": 39132,
+        "brown": 96253,
+        "near_bg": 510780,
+        "far_bg": 19129705
+      }
+    },
+    {
+      "stem": "DJI_20260804114610_0008_D",
+      "plant": "plant_07",
+      "visit": "2026-08-04",
+      "photo": "plant_dataset/plant_07/visit_2026-08-04/DJI_20260804114610_0008_D.JPG",
+      "photo_sha256": "042424e5ebe144aa0eb0ffbae412cc14640aceec98ae9cb31a3fd583b3ba4775",
+      "reference_mask": "outputs/masks/plant_07/dataset/masks/DJI_20260804114610_0008_D_mask.tif",
+      "pointset_sha256": "157733541109fce7443cfe365ca5c7f79c12546fe1729e959fc2204dc509be6c",
+      "n_points": 150,
+      "grid_offset": [
+        8,
+        9
+      ],
+      "capacity": {
+        "green": 16357,
+        "yellow": 587,
+        "brown": 457,
+        "near_bg": 5709,
+        "far_bg": 185450
+      },
+      "allocated": {
+        "green": 45,
+        "yellow": 35,
+        "brown": 35,
+        "near_bg": 25,
+        "far_bg": 10
+      },
+      "pixels": {
+        "green": 1635239,
+        "yellow": 58969,
+        "brown": 45192,
+        "near_bg": 571824,
+        "far_bg": 18576456
+      }
+    },
+    {
+      "stem": "DJI_20260804114739_0009_D",
+      "plant": "plant_08",
+      "visit": "2026-08-04",
+      "photo": "plant_dataset/plant_08/visit_2026-08-04/DJI_20260804114739_0009_D.JPG",
+      "photo_sha256": "3b5e646f08fa058033b1d304442a237506e0df73e44d0842cb31f0edc2b0c410",
+      "reference_mask": "outputs/masks/plant_08/dataset/masks/DJI_20260804114739_0009_D_mask.tif",
+      "pointset_sha256": "57681ea3f47b413b03c2d37ff99fa171a68446faa611b00f93437129a0ff5f7a",
+      "n_points": 150,
+      "grid_offset": [
+        4,
+        8
+      ],
+      "capacity": {
+        "green": 13372,
+        "yellow": 306,
+        "brown": 454,
+        "near_bg": 4570,
+        "far_bg": 189858
+      },
+      "allocated": {
+        "green": 45,
+        "yellow": 35,
+        "brown": 35,
+        "near_bg": 25,
+        "far_bg": 10
+      },
+      "pixels": {
+        "green": 1337485,
+        "yellow": 30476,
+        "brown": 44779,
+        "near_bg": 458171,
+        "far_bg": 19016769
+      }
+    },
+    {
+      "stem": "DJI_20260714113735_0008_D",
+      "plant": "plant_06",
+      "visit": "2026-07-14",
+      "photo": "plant_dataset/plant_06/visit_2026-07-14/DJI_20260714113735_0008_D.JPG",
+      "photo_sha256": "0f0b24f3037f047bd5b1531d1acc66cc92a1db847eb8e9f1c601f8b81c8648b3",
+      "reference_mask": "outputs/masks/plant_06/dataset/masks/DJI_20260714113735_0008_D_mask.tif",
+      "pointset_sha256": "556c876f8de03e8777e3088d0dc2ca899e128dc2a0e75028d51319f1b784845d",
+      "n_points": 150,
+      "grid_offset": [
+        1,
+        7
+      ],
+      "capacity": {
+        "green": 12621,
+        "yellow": 11,
+        "brown": 449,
+        "near_bg": 3745,
+        "far_bg": 191734
+      },
+      "allocated": {
+        "green": 51,
+        "yellow": 11,
+        "brown": 41,
+        "near_bg": 31,
+        "far_bg": 16
+      },
+      "pixels": {
+        "green": 1260641,
+        "yellow": 1083,
+        "brown": 44174,
+        "near_bg": 377261,
+        "far_bg": 19204521
+      }
+    },
+    {
+      "stem": "DJI_20260720111634_0010_D",
+      "plant": "plant_08",
+      "visit": "2026-07-20",
+      "photo": "plant_dataset/plant_08/visit_2026-07-20/DJI_20260720111634_0010_D.JPG",
+      "photo_sha256": "fba1100db1fd08dc42c1855941314cf3b7c91695585391de3ce92655c3ed90b7",
+      "reference_mask": "outputs/masks/plant_08/dataset/masks/DJI_20260720111634_0010_D_mask.tif",
+      "pointset_sha256": "783667c1da728c5f2c1e369f2363323156a148c1ec8af3257fcf9d224dbe54e7",
+      "n_points": 150,
+      "grid_offset": [
+        5,
+        9
+      ],
+      "capacity": {
+        "green": 12737,
+        "yellow": 60,
+        "brown": 366,
+        "near_bg": 4977,
+        "far_bg": 190420
+      },
+      "allocated": {
+        "green": 45,
+        "yellow": 35,
+        "brown": 35,
+        "near_bg": 25,
+        "far_bg": 10
+      },
+      "pixels": {
+        "green": 1273938,
+        "yellow": 6138,
+        "brown": 36796,
+        "near_bg": 498441,
+        "far_bg": 19072367
+      }
+    }
+  ]
+}

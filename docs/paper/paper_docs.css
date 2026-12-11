@@ -1,0 +1,70 @@
+/* Shared style of the Plant Methods planning documents (printed to PDF by build_pdfs.py). */
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root {
+  --ink: #191919; --ink2: #5c5c5c; --rule: #dedede; --soft: #f5f5f3;
+  --blue: #257de0; --blue-soft: #eaf2fc; --amber: #b86e00; --amber-soft: #fff4e0;
+  --green: #0b7a1e; --green-soft: #e8f5ea; --red: #b3261e; --red-soft: #fdecea;
+}
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: var(--ink);
+       font-size: 10.2pt; line-height: 1.45; margin: 0; }
+h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; color: var(--ink); }
+h1 { font-size: 23pt; line-height: 1.15; margin: 0 0 6px; }
+h2 { font-size: 15.5pt; margin: 22px 0 6px; padding-top: 2px; break-after: avoid; }
+h3 { font-size: 12pt; margin: 14px 0 4px; break-after: avoid; }
+p { margin: 5px 0 7px; }
+ul, ol { margin: 4px 0 8px; padding-left: 20px; }
+li { margin: 2px 0; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 8.8pt; background: var(--soft);
+       padding: 0 3px; border-radius: 3px; }
+.meta { display: flex; gap: 8px; align-items: center; font-size: 8.8pt; color: var(--ink2); margin-bottom: 10px; }
+.chip { background: var(--soft); border-radius: 4px; padding: 1px 7px; }
+.lead { font-size: 10.8pt; }
+.box { border-radius: 6px; padding: 8px 12px; margin: 10px 0; break-inside: avoid; }
+.box h3 { margin-top: 2px; }
+.box.info { background: var(--blue-soft); border-left: 4px solid var(--blue); }
+.box.warn { background: var(--amber-soft); border-left: 4px solid var(--amber); }
+.box.ok { background: var(--green-soft); border-left: 4px solid var(--green); }
+.box.stop { background: var(--red-soft); border-left: 4px solid var(--red); }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; font-size: 8.9pt; break-inside: auto; }
+th { text-align: left; font-weight: 600; color: var(--ink2); background: var(--soft); }
+th, td { border-bottom: 1px solid var(--rule); padding: 4px 6px; vertical-align: top; }
+tr { break-inside: avoid; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tag { display: inline-block; font-size: 7.6pt; font-weight: 600; border-radius: 3px; padding: 0 5px;
+       letter-spacing: .02em; white-space: nowrap; }
+.tag.done { background: var(--green-soft); color: var(--green); }
+.tag.new { background: var(--blue-soft); color: var(--blue); }
+.tag.fix { background: var(--amber-soft); color: var(--amber); }
+.tag.open { background: var(--red-soft); color: var(--red); }
+.caption { font-size: 8.4pt; color: var(--ink2); margin: 2px 0 10px; }
+figure { margin: 8px 0 12px; break-inside: avoid; }
+figure img { width: 100%; border: 1px solid var(--rule); border-radius: 4px; }
+.small { font-size: 8.6pt; color: var(--ink2); }
+.pagebreak { break-before: page; }
+.formula { font-family: Georgia, serif; font-style: italic; text-align: center; margin: 6px 0 8px; font-size: 10.5pt; }
+
+/* workflow diagram (boxes and arrows, no images) */
+.flow { display: grid; grid-template-columns: 1fr 22px 1fr 22px 1fr 22px 1.15fr; align-items: center;
+        row-gap: 10px; margin: 10px 0 4px; font-size: 8.3pt; }
+.node { border: 1px solid #c9c9c9; border-radius: 6px; padding: 6px 7px; text-align: center; background: white; }
+.node b { display: block; font-size: 8.8pt; color: var(--ink); }
+.node span { color: var(--ink2); }
+.node.result { border: 2px solid var(--blue); background: var(--blue-soft); }
+.node.built { border-color: var(--green); }
+.arrow { text-align: center; color: #9a9a9a; font-size: 13pt; }
+
+/* timeline */
+.gantt { width: 100%; border-collapse: collapse; font-size: 8.2pt; margin: 8px 0; break-inside: avoid; }
+.gantt td { border: none; padding: 2px 0; vertical-align: middle; }
+.gantt td.lbl { width: 34%; padding-right: 8px; white-space: nowrap; }
+.gantt td.lane { position: relative; height: 15px; }
+.gantt .bar { position: absolute; top: 3px; height: 9px; border-radius: 5px; background: #d9d9d9; }
+.gantt .bar.done { background: #8fcf9b; }
+.gantt .bar.crit { background: #f2b866; }
+.gantt .dia { position: absolute; top: 2px; width: 10px; height: 10px; transform: rotate(45deg); background: #8a8a8a; }
+.gantt .dia.final { background: var(--blue); }
+.gantt .txt { position: absolute; top: 0; font-size: 7.4pt; color: var(--ink2); white-space: nowrap; }
+.gantt .today { position: absolute; top: -2px; bottom: -2px; width: 0; border-left: 1.5px dashed var(--red); }
+.gantt tr.axis td { color: var(--ink2); font-size: 7.4pt; }

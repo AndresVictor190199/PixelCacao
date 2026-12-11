@@ -1,0 +1,96 @@
+{
+  "set": "calibration",
+  "tool_version": "1.0",
+  "created_utc": "2026-12-09T18:35:20+00:00",
+  "seed": 20261209,
+  "seed_rule": "SEED + CRC32(photo stem)",
+  "grid_step_px": 10,
+  "near_band_px": 25,
+  "reference": "corrected",
+  "allocation": {
+    "green": 20,
+    "yellow": 14,
+    "brown": 14,
+    "near_bg": 8,
+    "far_bg": 4
+  },
+  "strata": [
+    "green",
+    "yellow",
+    "brown",
+    "near_bg",
+    "far_bg"
+  ],
+  "images": [
+    {
+      "stem": "DJI_20260804113231_0002_D",
+      "plant": "plant_01",
+      "visit": "2026-08-04",
+      "photo": "plant_dataset/plant_01/visit_2026-08-04/DJI_20260804113231_0002_D.JPG",
+      "photo_sha256": "6829136b7f1de9e559e6f2ec9c65d473c736fd5e7fc8cbf1f6ad0141ec7fb3f4",
+      "reference_mask": "masks_3class/plant_01/dataset/annotators/Gissel/masks/DJI_20260804113231_0002_D_mask.tif",
+      "pointset_sha256": "44455f2f6aa7db00abddb2c7dbc3555055a26a0dece58c14a66720e27d10701e",
+      "n_points": 60,
+      "grid_offset": [
+        5,
+        2
+      ],
+      "capacity": {
+        "green": 4014,
+        "yellow": 3847,
+        "brown": 4643,
+        "near_bg": 4673,
+        "far_bg": 191911
+      },
+      "allocated": {
+        "green": 20,
+        "yellow": 14,
+        "brown": 14,
+        "near_bg": 8,
+        "far_bg": 4
+      },
+      "pixels": {
+        "green": 401896,
+        "yellow": 383905,
+        "brown": 463582,
+        "near_bg": 466964,
+        "far_bg": 19171333
+      }
+    },
+    {
+      "stem": "DJI_20260714113418_0006_D",
+      "plant": "plant_04",
+      "visit": "2026-07-14",
+      "photo": "plant_dataset/plant_04/visit_2026-07-14/DJI_20260714113418_0006_D.JPG",
+      "photo_sha256": "e0ca6065cdf3e63ba7f69734eaec39cf8497c85dd979d4e6886112a1537903af",
+      "reference_mask": "masks_3class/plant_04/dataset/annotators/Gissel/masks/DJI_20260714113418_0006_D_mask.tif",
+      "pointset_sha256": "cf94c6f7884c4e8a099878d72ed169e3c30cda093d8a44784a11d48620ac9821",
+      "n_points": 60,
+      "grid_offset": [
+        3,
+        8
+      ],
+      "capacity": {
+        "green": 17723,
+        "yellow": 275,
+        "brown": 1261,
+        "near_bg": 5180,
+        "far_bg": 184121
+      },
+      "allocated": {
+        "green": 20,
+        "yellow": 14,
+        "brown": 14,
+        "near_bg": 8,
+        "far_bg": 4
+      },
+      "pixels": {
+        "green": 1772729,
+        "yellow": 26881,
+        "brown": 126764,
+        "near_bg": 518333,
+        "far_bg": 18442973
+      }
+    }
+  ]
+}

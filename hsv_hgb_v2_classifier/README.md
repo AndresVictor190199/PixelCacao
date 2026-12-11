@@ -3,8 +3,9 @@
 Self-contained model that labels every plant pixel of the RGB photos as
 **green** (healthy), **brown** (necrosis / dry tissue) or **yellow**
 (chlorosis). It is independent from `pipeline/`: nothing here reads or
-writes outside this folder, and nothing in the rest of the repository
-imports it.
+writes outside this folder. Scripts `pipeline/24_*` and `pipeline/25_*`
+import it READ ONLY (photos, masks, colour model and helper functions)
+for the drift analysis of the Plant Methods paper; they never write here.
 
 | Class | Value | Overlay colour |
 |---|---|---|
@@ -174,3 +175,48 @@ In both cases, run `label` afterwards.
 
 Keys: `S` SAM points and box, `B` brush, `E` eraser, `L` lasso, `W` wand,
 `P` polygon, and `G` / `D` / `Y` to pick the class green / brown / yellow.
+
+## Blind reference points (grid-point labeller)
+
+`grid_point_labeler.py` collects the reference labels for the accuracy test
+of the RGB severity paper. Three annotators answer one question per point
+(healthy, chlorotic, necrotic, uncertain, not leaf) on the same photos,
+independently. No mask or classifier output is ever loaded in its window.
+
+```
+py grid_point_labeler.py generate --set calibration        # once (done)
+py grid_point_labeler.py generate --set heldout            # once (done; list to confirm)
+py grid_point_labeler.py annotate --annotator NAME --set calibration
+py grid_point_labeler.py calibrate --annotator NAME        # feedback vs the corrected masks
+py grid_point_labeler.py annotate --annotator NAME --set heldout
+py grid_point_labeler.py status
+py grid_point_labeler.py comment --annotator NAME --set heldout --image <stem> --text "..."
+py grid_point_labeler.py atlas --candidates     # candidate patches by colour group (boxes 1-4)
+py grid_point_labeler.py atlas                  # example sheets from grid_points/atlas_selection.csv
+```
+
+The agreed class rule is `grid_points/criteria.md` (F1 in the window shows it with
+the example sheets). The annotator guide for the team is
+`docs/paper/annotator_guide.template.html`, printed by `docs/paper/build_pdfs.py`.
+
+- **Which photos**: `grid_points/heldout_images.txt` (boxes 5-8; a proposal
+  until Victor confirms it) and `grid_points/calibration_images.txt` (boxes
+  1-4). `generate` can rebuild a set only until somebody labels it.
+- **Points**: a 10 px grid with a random offset. Nodes are drawn from five
+  strata of the reference mask (green, yellow, brown, background within
+  25 px of the leaves, far background): 150 per held-out photo, 60 per
+  calibration photo. Seed 20261209 + CRC32 of the photo stem. Strata and
+  design weights are in `grid_points/design/`, which annotators should not
+  open; metrics must use those weights.
+- **Window**: zoomed crop with a marker around the target pixel and a small
+  context view. Keys: `G`/`1` healthy, `Y`/`2` chlorotic, `D`/`3` necrotic,
+  `U`/`4` uncertain, `X`/`5` not leaf. `Left`/`Right` move back and forth,
+  `+`/`-` zoom, `Space` hides the marker, `P` pauses, `F1` shows
+  `grid_points/criteria.md`, and `Ctrl+Enter` submits the image.
+  Answers are saved at once, and the timer stops when the window loses
+  focus. Images and points come in a different random order for each
+  annotator.
+- **Output**: `grid_points/annotations/<set>/<session>/<NAME>/<stem>.csv`
+  holds one row per point with its dwell time. The `.json` next to it holds
+  the sittings, active time, screen and comment. A submitted image is made
+  read-only. Victor's intra-rater repeat uses `--session repeat`.
