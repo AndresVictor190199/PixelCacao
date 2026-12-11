@@ -59,7 +59,7 @@
 
 Severity, the share of plant tissue that shows symptoms, is a basic variable in plant pathology and stress physiology~\cite{bock2020}. It is usually estimated by eye. Visual estimates can scatter widely around the true value and vary over short periods, and these errors can change the conclusion of an experiment~\cite{parker1995}. Image analysis offers a repeatable alternative, and an ordinary RGB camera is its cheapest sensor.
 
-Two symptoms are well suited to RGB images: chlorosis, the yellowing of living tissue that loses chlorophyll, and necrosis, the browning of dead tissue. Both appear under many stresses. In cacao, cadmium (Cd) is one stress of current interest: in a survey of Ecuador, 45\,\% of the bean samples exceeded 0.60~mg\,kg$^{-1}$~\cite{arguello2019}. Excess Cd in the soil reduces the pigment content of the chloroplasts in young CCN51 cacao~\cite{araujo2017} and causes marked leaf chlorosis in oilseed rape~\cite{baryla2001}. Experiments of this kind follow the same plants for weeks, so severity has to be comparable between sessions and not only within one image.
+Two symptoms are well suited to RGB images: chlorosis, the yellowing of living tissue that loses chlorophyll, and necrosis, the browning of dead tissue. Both appear under many stresses. In cacao, cadmium (Cd) is one stress of current interest: in a survey of Ecuador, 45\,\% of the bean samples exceeded 0.60~mg\,kg$^{-1}$~\cite{arguello2019}. Excess Cd in the soil reduces the pigment content of the chloroplasts in young CCN~51 cacao~\cite{araujo2017} and causes marked leaf chlorosis in oilseed rape~\cite{baryla2001}. Experiments of this kind follow the same plants for weeks, so severity has to be comparable between sessions and not only within one image.
 
 Many methods turn leaf colour into classes. Hue values with a random forest separate necrotic, chlorotic and healthy tissue in excised \textit{Arabidopsis} leaves~\cite{pavicic2021}. Colour properties combined with deep segmentation follow chlorosis and necrosis separately in wheat canopies~\cite{anderegg2023}. A support vector machine on several colour spaces separates green from senescent vegetation~\cite{serouart2022}. A web tool outlines the leaf with hue and saturation and the lesions with $a^*$ and $b^*$~\cite{loranger2024}. Foundation models now segment leaves and lesions in field images, with fewer false positives than colour thresholds~\cite{romero2026}. In most of these methods the class of a pixel depends, in the end, on its recorded colour. Several of these studies therefore controlled the light, with fixed lamps and camera settings~\cite{pavicic2021,loranger2024} or by taking photographs only under stable conditions~\cite{anderegg2023}.
 
@@ -75,7 +75,7 @@ Figure~\ref{fig:problem} shows the problem in our own data. Between two sessions
 \caption{The measurement problem, with tray~2 as example. The observed change in severity adds the change in the plant, the effect of colour drift and other errors. Photographs are unedited. The floor colours are the measured medians, and the drift term is the change obtained when the measured floor shift is applied to the leaf pixels of session M2.}\label{fig:problem}
 \end{figure}
 
-Here we measure that error. We use 32 photographs of eight trays of cacao seedlings, taken in four sessions with automatic white balance and no colour chart. The aim is methodological: we test the measurement, not the effect of Cd or genotype. We ask three questions:
+Here we measure that error. We use 32 photographs of eight trays of cacao seedlings, taken in four sessions with automatic white balance and no colour chart. The aim is methodological: we test the measurement, not the effect of Cd or variety. We ask three questions:
 \begin{enumerate}
 \item Which per-pixel colour classifiers are least sensitive to colour drift?
 \item How large is the change in severity that measured drift alone can produce, and which observed changes exceed it?
@@ -98,24 +98,26 @@ The study has two parallel lines (Fig.~\ref{fig:workflow}). In the first, every 
 
 \subsection*{Plant material and experimental units}
 
-Cacao (\textit{Theobroma cacao} L.) seedlings of two genotypes, Nacional and CCN51, were grown in eight trays, one per combination of genotype and cadmium (Cd) treatment (Table~\ref{tab:trays}). Five trays held 12 Nacional seedlings each and three trays held 18 CCN51 seedlings each, 114 seedlings in total. Cd was applied to the root zone as a solution of 0 to 3.0~mg\,L$^{-1}$. \pending{application volume and frequency; seedling age; substrate; site and shelter}
+All plants were seedlings of cacao, \textit{Theobroma cacao} L. Two varieties of this species were used: Nacional, the native fine-flavour cacao of Ecuador~\cite{loor2012}, and the cultivar `CCN~51', one of the most planted in the country, whose ancestry is mainly Iquitos, Criollo and Amelonado~\cite{boza2014}. Variety is used here in the agronomic sense, not as a botanical rank.
 
-Each tray was photographed as a whole in every session. The tray is therefore the experimental and imaging unit, and every severity reported here is a canopy value of one tray, not a score per seedling. Because each treatment has a single tray, the study is not designed to test effects of Cd or genotype, and none is claimed. The trays serve as eight independent scenes in which to study the measurement.
+The seedlings came from a partner nursery in Archidona, Ecuador \pending{name of the nursery; age of the seedlings; whether CCN~51 was grown from seed or grafted}. They were raised there in soil of the nursery, each in its own plastic bag, and watered. We received them at the stage at which they would otherwise have been planted in the ground. They were not transplanted: the bags were placed side by side in trays, in an approximate grid (Fig.~\ref{fig:setup}). There were eight trays, one per combination of variety and cadmium (Cd) treatment (Table~\ref{tab:trays}). Five trays held 12 Nacional seedlings each and three trays held 18 CCN~51 seedlings each, 114 seedlings in total. Cd was applied to the root zone as a solution of 0 to 3.0~mg\,L$^{-1}$. \pending{application volume and frequency; place where the trays were kept during the experiment}
+
+Each tray was photographed as a whole in every session. The tray is therefore the experimental and imaging unit, and every severity reported here is a canopy value of one tray, not a score per seedling. Because each treatment has a single tray, the study is not designed to test effects of Cd or variety, and none is claimed. The trays serve as eight independent scenes in which to study the measurement.
 
 \begin{table}[!htbp]
 \caption{Allocation of the eight trays and role of their photographs}\label{tab:trays}
 \begin{tabular*}{\textwidth}{@{\extracolsep\fill}llccl}
 \toprule
-Tray & Genotype & Seedlings & Cd (mg\,L$^{-1}$) & Role of the photographs\\
+Tray & Variety & Seedlings & Cd (mg\,L$^{-1}$) & Role of the photographs\\
 \midrule
 1 & Nacional & 12 & 0   & Training\\
 2 & Nacional & 12 & 0.5 & Training\\
 3 & Nacional & 12 & 1.0 & Training\footnotemark[1]\\
 4 & Nacional & 12 & 1.5 & Training\\
 5 & Nacional & 12 & 3.0 & Held out\\
-6 & CCN51    & 18 & 0   & Held out\\
-7 & CCN51    & 18 & 1.5 & Held out\\
-8 & CCN51    & 18 & 3.0 & Held out\\
+6 & CCN~51    & 18 & 0   & Held out\\
+7 & CCN~51    & 18 & 1.5 & Held out\\
+8 & CCN~51    & 18 & 3.0 & Held out\\
 \botrule
 \end{tabular*}
 \footnotetext{Every tray was photographed in four sessions (32 photographs). Photographs of all trays enter the drift analysis.}
@@ -153,7 +155,7 @@ M4 & 4 August & Daylight & 100 or 110 & f/4.5--f/5.0 & 0\\
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_sessions.jpg}
-\caption{Photographs of two control trays in the four sessions. Both trays received no cadmium: tray 1 is Nacional and tray 6 is CCN51. Photographs are shown as written by the camera, with the concrete floor region used as neutral reference outlined in white.}\label{fig:sessions}
+\caption{Photographs of two control trays in the four sessions. Both trays received no cadmium: tray 1 is Nacional and tray 6 is CCN~51. Photographs are shown as written by the camera, with the concrete floor region used as neutral reference outlined in white.}\label{fig:sessions}
 \end{figure}
 
 \subsection*{Leaf mask}
@@ -182,7 +184,7 @@ These labels are thus mostly made by rules. We use them to fit classifiers and n
 
 \subsection*{Independent reference points}
 
-Six photographs of the held-out trays (trays 5--8 in M4, tray 6 in M2 and tray 8 in M3) were set aside for a blind point reference. On each one, 150 points were drawn at random from the nodes of a 10-pixel grid with a random offset. Sampling was stratified by the automatic mask: healthy, chlorotic, necrotic, background within 25 pixels of a leaf, and other background. Stratification was needed because chlorotic tissue is rare in the CCN51 trays. Each point carries a weight equal to the number of pixels of its stratum divided by the number of points drawn from it, so that weighted estimates refer to the whole photograph~\cite{horvitz1952}.
+Six photographs of the held-out trays (trays 5--8 in M4, tray 6 in M2 and tray 8 in M3) were set aside for a blind point reference. On each one, 150 points were drawn at random from the nodes of a 10-pixel grid with a random offset. Sampling was stratified by the automatic mask: healthy, chlorotic, necrotic, background within 25 pixels of a leaf, and other background. Stratification was needed because chlorotic tissue is rare in the CCN~51 trays. Each point carries a weight equal to the number of pixels of its stratum divided by the number of points drawn from it, so that weighted estimates refer to the whole photograph~\cite{horvitz1952}.
 
 Three annotators label the points independently as healthy, chlorotic, necrotic, uncertain or not leaf, following a written rule with example patches from trays 1--4 (Fig.~\ref{fig:points}). The labelling tool shows neither the strata nor any mask or classifier output. Agreement is measured with Fleiss' $\kappa$~\cite{fleiss1971} and pairwise Cohen's $\kappa$~\cite{cohen1960}, and the majority label is the reference. \pending{labelling in progress: describe the scoring metrics, the labelling pipelines compared and how annotation time was recorded}
 
@@ -432,9 +434,9 @@ The choice of reference surface mattered as much as the choice of classifier. Dr
 
 The classifiers of the first group gave similar severities on the original photographs. The hue rule and HGB differed by at most 1.5 points in any photograph, and the SVM and HGB by at most 0.4. The centroid classifiers gave much higher values: in M1, 13--26\,\% with the M1-referenced centroid against 2--10\,\% with HGB. Drift robustness does not show which of them is right; that requires the held-out reference points.
 
-With HGB, 17 of the 40 observed changes exceeded $\MDC$ (Fig.~\ref{fig:trajectories}). Most involved M4. Among the 24 changes between M1, M2 and M3, only three exceeded it (tray 2, M1--M2, +4.1; tray 4, M1--M2, +3.8; tray 4, M2--M3, $-$5.2), by at most 1.5 points. From M1 to M4, severity rose by 25.8--58.1 points in the five Nacional trays and by 3.1--7.8 points in the three CCN51 trays. The rise in the Nacional trays is far beyond what drift can produce, and it includes the tray without Cd. Its cause is not known, and with one tray per treatment we do not interpret it.
+With HGB, 17 of the 40 observed changes exceeded $\MDC$ (Fig.~\ref{fig:trajectories}). Most involved M4. Among the 24 changes between M1, M2 and M3, only three exceeded it (tray 2, M1--M2, +4.1; tray 4, M1--M2, +3.8; tray 4, M2--M3, $-$5.2), by at most 1.5 points. From M1 to M4, severity rose by 25.8--58.1 points in the five Nacional trays and by 3.1--7.8 points in the three CCN~51 trays. The rise in the Nacional trays is far beyond what drift can produce, and it includes the tray without Cd. Its cause is not known, and with one tray per treatment we do not interpret it.
 
-The groups also differ in how far a large change stands above the drift error (Table~\ref{tab:change}). The median rise of the Nacional trays from M1 to M4 was similar with all classifiers. It was 12--20 times the $\MDC$ with the first group and 5--7 times with the centroids. The change in the CCN51 trays was only 0.9--1.5 times the $\MDC$.
+The groups also differ in how far a large change stands above the drift error (Table~\ref{tab:change}). The median rise of the Nacional trays from M1 to M4 was similar with all classifiers. It was 12--20 times the $\MDC$ with the first group and 5--7 times with the centroids. The change in the CCN~51 trays was only 0.9--1.5 times the $\MDC$.
 
 \begin{table}[!htbp]
 \caption{Observed changes in severity against the minimum detectable change}\label{tab:change}
@@ -443,7 +445,7 @@ The groups also differ in how far a large change stands above the drift error (T
 \toprule
 & & & \multicolumn{4}{c}{Median change M1 to M4} & \multicolumn{2}{c}{Above $\MDC$}\\
 \cmidrule{4-7}\cmidrule{8-9}
-& & & \multicolumn{2}{c}{Nacional} & \multicolumn{2}{c}{CCN51} & no M4 & M4\\
+& & & \multicolumn{2}{c}{Nacional} & \multicolumn{2}{c}{CCN~51} & no M4 & M4\\
 Classifier & $\MDC$ & $S$ in M1 & points & ratio & points & ratio & (of 24) & (of 16)\\
 \midrule
 Gaussian mixture & 2.7 & 4.7 & 53.0 & 19.8 & 3.3 & 1.2 & 6 & 15\\
@@ -512,7 +514,7 @@ Locking the camera may not be enough. What we call the white-balance part contai
 
 The study has eight trays, one camera and one campaign, and its intervals rest on eight clusters. The drift model has one gain per channel and works on 8-bit JPEG values, so it does not represent local shadows, reflections or the tone curve of the camera. The concrete floor is neutral but not calibrated. We assume that its colour stayed constant, and it lies beside the leaves, not under them. \pending{bench test with the colour chart (purchase planned): photographs of the chart and of real leaves with the same camera under changing white balance and exposure; add the result here and in Methods}
 
-The classifiers were tested pixel by pixel. Smoothing and removal of small specks, common in complete pipelines, could reduce or increase the sensitivity. The $\MDC$ does not include errors of the leaf mask, leaf movement or camera position, so the total uncertainty is larger. All training labels come from Nacional trays and started from a colour rule, whereas three of the four held-out trays are CCN51. Finally, colour shows that tissue is yellow or brown, not why. We made no chlorophyll or tissue measurements, and with one tray per treatment the study supports no conclusion about Cd or genotype.
+The classifiers were tested pixel by pixel. Smoothing and removal of small specks, common in complete pipelines, could reduce or increase the sensitivity. The $\MDC$ does not include errors of the leaf mask, leaf movement or camera position, so the total uncertainty is larger. All training labels come from Nacional trays and started from a colour rule, whereas three of the four held-out trays are CCN~51. Finally, colour shows that tissue is yellow or brown, not why. We made no chlorophyll or tissue measurements, and with one tray per treatment the study supports no conclusion about Cd or variety.
 
 \section*{Conclusions}\label{sec:conclusions}
 
@@ -523,7 +525,7 @@ Among seven per-pixel colour classifiers, a hue rule, a Gaussian mixture, an SVM
 
 \section*{Declarations}
 
-\noindent\textbf{Ethics approval and consent to participate.} Not applicable.
+\noindent\textbf{Ethics approval and consent to participate.} Not applicable. \pending{plant material: state that its use complied with institutional and national guidelines, and any permission or agreement with the nursery}
 
 \noindent\textbf{Consent for publication.} Not applicable.
 
@@ -533,9 +535,9 @@ Among seven per-pixel colour classifiers, a hue rule, a Gaussian mixture, an SVM
 
 \noindent\textbf{Funding.} This work was funded by the Escuela Polit\'ecnica Nacional (Quito, Ecuador) through the internal research project PIM-24-01 on cacao. \pending{official project title; role of the funder, if any}
 
-\noindent\textbf{Authors' contributions.} VB designed the study, developed the analysis code, analysed the data, prepared the figures and led the writing. GD corrected the training masks and contributed to the segmentation and severity tools. VB, GD and SV labelled the reference points \pending{valid only once the three have finished}. JR and EV supervised the project. \pending{contributions of CR and PV; who grew the plants and took the photographs; confirm every role with its author} \pending{include once every author has returned comments: All authors revised the manuscript and approved the final version}
+\noindent\textbf{Authors' contributions.} VB designed the study, developed the analysis code, analysed the data, prepared the figures and led the writing. GD corrected the training masks and contributed to the segmentation and severity tools. VB, GD and SV labelled the reference points \pending{valid only once the three have finished}. JR and EV supervised the project. \pending{contributions of CR and PV; who kept the plants and took the photographs; confirm every role with its author} \pending{include once every author has returned comments: All authors revised the manuscript and approved the final version}
 
-\noindent\textbf{Acknowledgements.} \pending{people or institutions to thank, or ``Not applicable''}
+\noindent\textbf{Acknowledgements.} \pending{people or institutions to thank, such as the nursery in Archidona that supplied the seedlings}
 
 \bibliography{references}
 

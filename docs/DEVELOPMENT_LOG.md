@@ -3023,3 +3023,18 @@ and damaged (CIELAB centroid).
 USAGE_GUIDE now say that `data/`, `raw_data/` and `deliverables/` are only in
 the git history and how to restore them. `run_all.py` has `--stage` and
 checks the input folders before starting. No result file or number changed.
+
+## Plant material corrected in the manuscript (2026-12-11)
+
+The seedlings were NOT grown in the trays (author). A partner nursery in
+Archidona raised them in its own soil, one per plastic bag, and handed them
+over before they were planted in the ground. The bags were then placed in the
+trays in an approximate grid: 12 per Nacional tray, 18 per CCN 51 tray (no
+change in the counts). The photographs show the bags. Methods, set-up
+diagram and plan rev 2 corrected.
+
+**Names.** Nacional and CCN 51 are the same species, *Theobroma cacao* L.,
+so the species name cannot replace them. The manuscript gives the species
+once and then uses the names of the literature: Nacional (Loor Solorzano
+2012) and 'CCN 51' (Boza 2014). "Genotype" became "variety": seedlings of
+Nacional are not one genotype. Data files keep the key `CCN51`.

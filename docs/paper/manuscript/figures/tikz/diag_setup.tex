@@ -25,10 +25,14 @@
     \foreach \x in {-0.75,0.75} { \draw[black!70, line width=0.8pt] (\x,4.92) -- (\x,5.04); \draw[black!70, line width=1pt] (\x-0.33,5.04) -- (\x+0.33,5.04); }
     \fill[black!85] (-0.1,4.33) rectangle (0.1,4.5); \fill[cblue!60] (0,4.33) circle (1.6pt);
     % tray and seedlings
-    \fill[black!28] (-0.72,0.07) -- (-0.62,0.07) -- (0.62,0.07) -- (0.72,0.62) -- (-0.72,0.62) -- cycle;
+    \fill[black!12] (-0.72,0.07) -- (-0.62,0.07) -- (0.62,0.07) -- (0.72,0.62) -- (-0.72,0.62) -- cycle;
     \draw[black!55, line width=0.6pt] (-0.78,0.62) -- (0.78,0.62);
-    \foreach \x/\h/\a in {-0.5/1.15/18,-0.22/1.35/6,0.06/1.25/-4,0.32/1.4/-10,0.55/1.1/-20} {
-      \draw[cgreen!60!black, line width=0.7pt] (\x,0.62) -- (\x,\h);
+    \foreach \x in {-0.5,-0.25,0,0.25,0.5} {                              % one soil-filled bag per seedling
+      \fill[black!82, rounded corners=0.8pt] (\x-0.105,0.1) rectangle (\x+0.105,0.5);
+      \fill[brown!55!black] (\x-0.085,0.47) rectangle (\x+0.085,0.52);
+    }
+    \foreach \x/\h/\a in {-0.5/1.15/18,-0.25/1.35/6,0/1.25/-4,0.25/1.4/-10,0.5/1.1/-20} {
+      \draw[cgreen!60!black, line width=0.7pt] (\x,0.52) -- (\x,\h);
       \foreach \q/\r in {0/35,0.16/150,-0.16/20,0.02/165}
         \fill[cgreen, rotate around={\r+\a:(\x,\h-\q)}] ($(\x,\h-\q)+(0.17,0)$) ellipse (0.19 and 0.07);
     }
@@ -38,7 +42,7 @@
     \node[anchor=east, align=right] (l1) at (-1.15,4.85) {aircraft, not flying,\\camera straight down};
     \draw[mute] (l1.east) -- (-0.42,4.78);
     \node[anchor=east] (l2) at (-1.95,3.35) {ladder}; \draw[mute] (l2.east) -- (-0.98,3.1);
-    \node[anchor=east, align=right] (l3) at (-1.95,1.55) {tray with\\seedlings}; \draw[mute] (l3.east) -- (-0.72,0.95);
+    \node[anchor=east, align=right] (l3) at (-1.95,1.55) {tray with\\bagged seedlings}; \draw[mute] (l3.east) -- (-0.72,0.95);
     \node[anchor=north] at (0,-0.42) {blue tarpaulin on a grey concrete floor};
     \node[small, anchor=north] at (0,-0.78) {(not to scale)};
   \end{scope}

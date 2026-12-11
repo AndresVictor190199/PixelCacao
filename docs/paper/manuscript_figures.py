@@ -637,7 +637,7 @@ def fig_trajectories(plt, t):
         ax.plot(x, s, color=col, lw=1.5, marker=mk, ms=4.2, markeredgecolor="white", markeredgewidth=0.5)
         out = np.abs(s - s[0]) > mdc
         ax.plot(x[out], s[out], "o", ms=8.5, mfc="none", mec=S25.INK, mew=0.9)
-        ax.set_title(f"{tray(p).capitalize()}, {info.variety[p]}\nCd {info.cd_dose_mg_L[p]:g} mg/L", fontsize=8.5, loc="left")
+        ax.set_title(f"{tray(p).capitalize()}, {info.variety[p].replace('CCN51', 'CCN 51')}\nCd {info.cd_dose_mg_L[p]:g} mg/L", fontsize=8.5, loc="left")
         ax.set_xticks(x, SESSIONS)
         ax.set_xlim(-0.25, 3.25)
         ax.set_ylim(-3, 75)
