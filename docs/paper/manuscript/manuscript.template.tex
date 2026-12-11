@@ -4,7 +4,8 @@
 %% docs/paper/build_manuscript.py replaces every @@NAME@@ with a number read
 %% from pipeline/outputs/rgb_drift/tables/, draws the figures and compiles.
 %% Springer Nature class sn-jnl v3.1 (December 2024), Vancouver numbered style.
-%% \pending{...} marks what is still missing: none may remain at submission.
+%% \pending{...} prints in red what the authors still have to supply or confirm:
+%% none may remain at submission.
 %% Names: "tray k" = plant_0k in the code; "HGB" = HGB v2.
 %% ======================================================================
 \documentclass[referee,lineno,pdflatex,sn-vancouver-num]{sn-jnl}
@@ -16,7 +17,7 @@
 \usepackage{booktabs}
 \usepackage{tabularx}
 
-\newcommand{\pending}[1]{\textbf{[PENDING: #1]}}
+\newcommand{\pending}[1]{\textcolor{red}{\textbf{[TO COMPLETE: #1]}}}
 \newcommand{\dE}{\Delta E^{*}_{ab}}
 \newcommand{\MDC}{\mathrm{MDC}_{95}}
 
@@ -26,10 +27,11 @@
 
 \title[Colour drift in RGB scoring of chlorosis and necrosis]{Quantifying measurement uncertainty in low-cost proximal RGB scoring of leaf chlorosis and necrosis: a colour-drift robustness analysis in cacao seedlings}
 
-%% Authors and affiliations as in the ECPA 2027 abstract (October 9, 2026).
+%% Authors and affiliations as in the ECPA 2027 abstract (October 9, 2026), plus S. Vazquez.
 \author*[1]{\fnm{Victor} \sur{Berrazueta}}\email{victor.berrazueta@epn.edu.ec}
 \author[1]{\fnm{Gissel} \sur{D\'avila}}
 \author[1]{\fnm{Carolina} \sur{Ramos}}
+\author[1]{\fnm{Sebasti\'an} \sur{Vazquez}}
 \author[1]{\fnm{Jeny} \sur{Ruales}}
 \author[2]{\fnm{Patrick} \sur{Vandewalle}}
 \author[1]{\fnm{Esteban} \sur{Valencia}}
@@ -37,11 +39,11 @@
 \affil*[1]{\orgdiv{ATA Research Group}, \orgname{Escuela Polit\'ecnica Nacional}, \orgaddress{\city{Quito}, \country{Ecuador}}}
 \affil[2]{\orgdiv{EAVISE Research Group}, \orgname{KU Leuven}, \orgaddress{\country{Belgium}}}
 
-\abstract{\textbf{Background:} \pending{write last; at most 350 words in total}
+\abstract{\textbf{Background:} Digital photographs are a low-cost way to score leaf chlorosis and necrosis, because yellow and brown tissue can be separated from green by colour. Cameras with automatic white balance and exposure, however, can render the same leaf differently from one session to the next. How much of a measured change in severity comes from the camera and the light, and not from the plant, is rarely reported. We photographed eight trays of cacao seedlings in four sessions with the RGB camera of a survey drone fixed on a ladder. We measured the colour drift between sessions on the concrete floor visible in every photograph, applied it to the leaf pixels, and followed the response of seven per-pixel colour classifiers.
 
-\textbf{Results:} \pending{drift ranking, minimum detectable change and held-out accuracy}
+\textbf{Results:} The floor changed colour by a median of @@PAIR_MED@@ CIELAB units between two sessions of the same tray. The classifiers formed two groups. A hue rule, a Gaussian mixture, a support vector machine and boosted trees changed by @@BETA_LOW@@ percentage points of severity per unit of colour shift. Three nearest-centroid classifiers changed by @@BETA_HIGH@@ points, about twice as much. The minimum detectable change, which drift alone stays below in 95\,\% of cases, was @@MDC_LOW@@ points in the first group and @@MDC_HIGH@@ points in the second. In the first group it came almost entirely from white balance; in two of the three centroid classifiers it came mainly from exposure. With the boosted trees, only @@EX_NOM4@@ of the 24 changes observed between the first three sessions exceeded the limit. \pending{one sentence on held-out accuracy and one on labelling cost}
 
-\textbf{Conclusions:} \pending{one sentence per research question}}
+\textbf{Conclusions:} Colour drift between sessions can change a severity score by several points without any change in the plants. Where colour cannot be calibrated, the choice of classifier can halve this error, and changes below the minimum detectable change should not be interpreted. A neutral reference in every photograph lets the limit be measured. \pending{adjust once the accuracy results are in}}
 
 \keywords{Cacao seedlings, Chlorosis, Necrosis, RGB imaging, White balance, Colour drift, Severity, Minimum detectable change}
 
@@ -50,7 +52,22 @@
 %% ======================================================================
 \section*{Background}\label{sec:background}
 
-\pending{600--800 words, after the Scopus and Web of Science search. Three questions: which classifier is robust to colour drift; how large is the drift-induced uncertainty; how accurate and how costly are the labelling pipelines}
+Severity, the share of plant tissue that shows symptoms, is a basic variable in plant pathology and stress physiology~\cite{bock2020}. It is usually estimated by eye. Visual estimates can scatter widely around the true value and vary over short periods, and these errors can change the conclusion of an experiment~\cite{parker1995}. Image analysis offers a repeatable alternative, and an ordinary RGB camera is its cheapest sensor.
+
+Two symptoms are well suited to RGB images: chlorosis, the yellowing of living tissue that loses chlorophyll, and necrosis, the browning of dead tissue. Both appear under many stresses. In cacao, cadmium (Cd) is one stress of current interest, because it reaches the beans in producing areas of Ecuador~\cite{arguello2019}. Excess Cd disturbs photosynthesis in young cacao plants~\cite{araujo2017} and causes leaf chlorosis in other species~\cite{baryla2001}. Experiments of this kind follow the same plants for weeks, so severity has to be comparable between sessions and not only within one image.
+
+Many methods turn leaf colour into classes. Hue values with a random forest separate necrotic, chlorotic and healthy tissue in excised \textit{Arabidopsis} leaves~\cite{pavicic2021}. Colour properties combined with deep segmentation follow chlorosis and necrosis separately in wheat canopies~\cite{anderegg2023}. A support vector machine on several colour spaces separates green from senescent vegetation~\cite{serouart2022}, and the hue, saturation, $a^*$ and $b^*$ channels delimit lesions in a web tool~\cite{loranger2024}. Foundation models now help with the outline of leaves and lesions~\cite{romero2026}. In most of these methods the class of a pixel depends, in the end, on its recorded colour.
+
+Recorded colour is not a property of the leaf alone. It also depends on the light and on the processing inside the camera. Consumer and survey-drone cameras adjust white balance and exposure automatically unless the operator locks them. In field phenotyping, a plant that looks darker in a later image may have changed, or the weather may have~\cite{chopin2018}. The usual answer is calibration. A colour chart in every image reduces the variation of canopy colour between days~\cite{chopin2018}, calibration with colour patches has been proposed for agricultural images in general~\cite{sunoj2018}, and correction of colour distortion before analysis improves the estimate of senescence~\cite{cai2016}.
+
+Calibration is not always possible. Many image series already exist without a chart, and some are the only record of an experiment that cannot be repeated. For them the practical question is different: how large must a change in severity be before it can be attributed to the plant? Uncertainty of image-based severity has been studied for spatial sampling, where neighbouring images of a plot carry much less information than their number suggests~\cite{zenkl2026}. The uncertainty that comes from colour drift is a separate problem. The studies cited above correct colour or classify it, but they do not express drift as an error of severity. \pending{confirm this gap with the Scopus and Web of Science search before submission}
+
+Here we measure that error. We use 32 photographs of eight trays of cacao seedlings, taken in four sessions with automatic white balance and no colour chart. The aim is methodological: we test the measurement, not the effect of Cd or genotype. We ask three questions:
+\begin{enumerate}
+\item Which per-pixel colour classifiers are least sensitive to colour drift?
+\item How large is the change in severity that measured drift alone can produce, and which observed changes exceed it?
+\item How accurate are the classifiers against an independent human reference, and how much annotation time does each labelling pipeline need?
+\end{enumerate}
 
 %% ======================================================================
 \section*{Methods}\label{sec:methods}
@@ -107,7 +124,7 @@ These labels are thus partly made by rules. We use them to fit classifiers and n
 
 Six photographs of the held-out trays (trays 5--8 in M4, tray 6 in M2 and tray 8 in M3) were set aside for a blind point reference. On each one, 150 points were drawn at random from the nodes of a 10-pixel grid with a random offset. Sampling was stratified by the automatic mask: healthy, chlorotic, necrotic, background within 25 pixels of a leaf, and other background. Stratification was needed because chlorotic tissue is rare in the CCN51 trays. Each point carries a weight equal to the number of pixels of its stratum divided by the number of points drawn from it, so that weighted estimates refer to the whole photograph~\cite{horvitz1952}.
 
-Three annotators label the points independently as healthy, chlorotic, necrotic, uncertain or not leaf, following a written rule with example patches from trays 1--4. The labelling tool shows neither the strata nor any mask or classifier output. Agreement is measured with Fleiss' $\kappa$~\cite{fleiss1971} and pairwise Cohen's $\kappa$~\cite{cohen1960}, and the majority label is the reference. \pending{labelling in progress; scoring metrics to be described with the accuracy results}
+Three annotators label the points independently as healthy, chlorotic, necrotic, uncertain or not leaf, following a written rule with example patches from trays 1--4. The labelling tool shows neither the strata nor any mask or classifier output. Agreement is measured with Fleiss' $\kappa$~\cite{fleiss1971} and pairwise Cohen's $\kappa$~\cite{cohen1960}, and the majority label is the reference. \pending{labelling in progress: describe the scoring metrics, the labelling pipelines compared and how annotation time was recorded}
 
 \subsection*{Severity and the seven classifiers}
 
@@ -172,11 +189,17 @@ The drift sensitivity $\beta_m$ is the slope, through the origin, of $|\kappa_{m
 
 The minimum detectable change is the change that measurement error alone would rarely exceed~\cite{weir2005}. Here the error of interest is colour drift, and $\MDC$ is the 95th percentile of $|\kappa_{m,i}|$ over all photographs and the 96 measured drifts. Each measured drift is already a difference between two sessions, so no assumption of independent errors is needed. For comparison we also computed the usual parametric form, $1.96\sqrt{2}$ times the root mean square of $\kappa$ over the 32 single-photograph drifts.
 
-We computed $\MDC$ again with only the white-balance part and only the exposure part of the measured drifts. This shows what would remain if the other were locked at acquisition. Finally, the observed severity change of each tray was compared with $\MDC$ for five session pairs: the three consecutive ones, M1--M3 and M1--M4. $\MDC$ covers colour rendering only. It does not include errors of the leaf mask, changes in camera position or leaf movement, so it is a lower bound of the total measurement uncertainty.
+We computed $\MDC$ again with only the white-balance part and only the exposure part of the measured drifts. This shows how much of the uncertainty each part carries. Finally, the observed severity change of each tray was compared with $\MDC$ for five session pairs: the three consecutive ones, M1--M3 and M1--M4. $\MDC$ covers colour rendering only. It does not include errors of the leaf mask, changes in camera position or leaf movement, so it is a lower bound of the total measurement uncertainty.
 
 \subsection*{Statistical analysis}
 
-The tray is the unit of resampling. All 95\,\% confidence intervals (CIs) are percentile intervals from a cluster bootstrap~\cite{field2007} with 2000 resamples of the eight trays. The set of measured drifts was held fixed while trays were resampled, so the intervals describe variation between canopies, not between possible sets of sessions. With eight clusters they should be read as approximate. Trajectories over sessions are descriptive, and no significance tests were made. Random seeds were fixed. \pending{state the use of AI tools in analysis and writing, as the journal requires}
+The tray is the unit of resampling. All 95\,\% confidence intervals (CIs) are percentile intervals from a cluster bootstrap~\cite{field2007} with 2000 resamples of the eight trays. The set of measured drifts was held fixed while trays were resampled, so the intervals describe variation between canopies, not between possible sets of sessions. With eight clusters they should be read as approximate. Trajectories over sessions are descriptive, and no significance tests were made. Random seeds were fixed.
+
+\subsection*{Use of artificial intelligence tools}
+
+Generative artificial intelligence (AI) was used in this work through Claude Code (Anthropic; model Claude Opus~5.5 \pending{add any other model or AI tool used, with dates}). It was used for four purposes. First, to write and revise code for the analysis and the figures \pending{confirm which scripts}. Second, to re-run the drift analysis and compare the result with the stored tables. Third, to search for literature and check bibliographic records. Fourth, to draft the text of this manuscript, including the Discussion, from the study plan written by the authors, the analysis code and the result tables. The numbers of the drift results are inserted in the text by a script that reads the result tables. All graphs are drawn by code from measured data, and no image was created or altered with generative AI. \pending{confirm whether AI took part in any other step, for example the annotation rule or the choice of example patches}
+
+The machine-learning models evaluated here (histogram gradient boosting, support vector machine, Gaussian mixture and SAM~2.1) are part of the methods and are described above. No AI tool is an author. \pending{include only when true: The authors reviewed and edited all AI-assisted text and code, checked the cited references against the original publications, and take full responsibility for the content}
 
 %% ======================================================================
 \section*{Results}\label{sec:results}
@@ -255,11 +278,45 @@ With HGB, @@EX_ALL@@ of the 40 observed changes exceeded $\MDC$ (Fig.~\ref{fig:t
 %% ======================================================================
 \section*{Discussion}\label{sec:discussion}
 
-\pending{800--1000 words, after the accuracy results and the bench test with a colour chart}
+\subsection*{Drift is large enough to matter}
+
+Between two sessions of the same tray, a surface that cannot change biologically shifted by a median of @@PAIR_MED@@~$\dE$. Applied to the leaves, this drift moved severity by up to @@MDC_LOW@@ points in the most robust classifiers and by up to @@MDC_HIGH@@ points in the least robust ones, at the 95th percentile. Early damage is of the same size: in M1, severity with HGB was between @@HGB_MIN@@ and @@HGB_MAX@@\,\%. Drift is therefore a minor error when severity rises by tens of points, and a decisive one when the question is whether damage has started.
+
+\subsection*{Why the classifiers differ}
+
+The two groups differ in where they place the boundary between healthy and damaged tissue. A nearest-centroid rule puts it halfway between class means, whatever the spread of each class. If many healthy pixels lie close to that boundary, a small colour shift moves many of them across it. The high severities of the M1-referenced centroid in M1 (@@M1C_RANGE@@\,\%, against @@HGB_RANGE@@\,\% with HGB) are consistent with this explanation, which we did not test directly. Lightness adds a second weakness. The CIELAB and M1-referenced centroids include $L^*$ in the distance, so a change in exposure is read as a change in tissue. Referring each tray to its own first session, an intuitive way to remove differences between trays, did not protect against drift: this baseline was the most sensitive of the seven.
+
+The similarity inside the first group needs care. The training labels were corrected from the output of the hue rule, and the Gaussian mixture, SVM and HGB were all fitted to those labels. Their agreement is thus partly inherited. The learning algorithm mattered little here, with the SVM and HGB never more than @@DIFF_SVM@@ points apart, but a different definition of damaged tissue could give a different severity with any of them. Robustness is also not accuracy: a classifier that ignored colour would be perfectly stable and useless. \pending{compare with the held-out accuracy of each classifier}
+
+\subsection*{Using the minimum detectable change}
+
+The $\MDC$ turns drift into a limit that can be applied to a result. With HGB, it left @@EX_NOM4@@ of the 24 changes between M1, M2 and M3 above the limit, all of them by a small margin. Without it, every rise or fall in those sessions could have been read as a response of the plants. The changes up to M4 in the Nacional trays are of another order and cannot be attributed to colour drift. \pending{what happened to the Nacional trays between 20 July and 4 August: watering, transport, pests, handling?}
+
+Our values should not be transferred to other studies. They belong to one camera, one site and the drift among four sessions. The direction of the drift matters as much as its size, since a shift towards magenta raised severity in all classifiers by @@MAG_MIN@@--@@MAG_MAX@@ points at 14~$\dE$, more than the directions between our sessions did in the first group. The procedure can be transferred: measure the drift on a neutral surface in the scene, apply it to the leaf pixels of the same images, and take the 95th percentile of the change. It needs no reference labels, so it can also be applied to image series that already exist.
+
+This uncertainty is complementary to the one that comes from spatial sampling~\cite{zenkl2026}, and to correction with a colour chart~\cite{chopin2018,sunoj2018}. A chart reduces the drift; the $\MDC$ states what the remaining drift means for severity.
+
+\subsection*{Recommendations for acquisition}
+
+For new work we recommend the following:
+\begin{itemize}
+\item Place a grey card or colour chart in every photograph. If neither is available, keep a neutral, matt and unsaturated surface in view.
+\item Lock white balance and exposure for the whole experiment. For the first group of classifiers white balance is the priority, since exposure alone gave an $\MDC$ of only @@EXP_LOW@@ points.
+\item Do not use a strongly coloured surface as reference. The blue tarpaulin, almost black in the red channel, would have given an $\MDC$ of @@TARP_MDC@@ points for every classifier.
+\item Where colour cannot be calibrated, avoid classifiers that depend on lightness or on the distance to a class mean.
+\item Report the $\MDC$ next to any change in severity.
+\end{itemize}
+Locking the camera may not be enough. What we call the white-balance part contains both the automatic adjustment of the camera and real changes in the colour of the light, and our data cannot separate them. A fixed setting removes only the first, which is why the reference surface comes first in the list.
+
+\subsection*{Limitations}
+
+The study has eight trays, one camera and one campaign, and its intervals rest on eight clusters. The drift model has one gain per channel and works on 8-bit JPEG values, so it does not represent local shadows, reflections or the tone curve of the camera. The concrete floor is neutral but not calibrated. We assume that its colour stayed constant, and it lies beside the leaves, not under them. \pending{bench test with a colour chart and real leaves under changing white balance and exposure}
+
+The classifiers were tested pixel by pixel. Smoothing and removal of small specks, common in complete pipelines, could reduce or increase the sensitivity. The $\MDC$ does not include errors of the leaf mask, leaf movement or camera position, so the total uncertainty is larger. All training labels come from Nacional trays and started from a colour rule, whereas three of the four held-out trays are CCN51. Finally, colour shows that tissue is yellow or brown, not why. We made no chlorophyll or tissue measurements, and with one tray per treatment the study supports no conclusion about Cd or genotype.
 
 \section*{Conclusions}\label{sec:conclusions}
 
-\pending{one sentence per research question}
+Among seven per-pixel colour classifiers, a hue rule, a Gaussian mixture, an SVM and boosted trees were about half as sensitive to colour drift as three nearest-centroid classifiers. Under the drift measured between our sessions, changes in severity below @@MDC_LOW@@ points with the first group, or @@MDC_HIGH@@ points with the second, could not be told apart from changes in colour rendering. A neutral reference surface in every photograph is enough to estimate this limit, without reference labels. \pending{one sentence on held-out accuracy and labelling cost}
 
 \backmatter
 
@@ -269,15 +326,15 @@ With HGB, @@EX_ALL@@ of the 40 observed changes exceeded $\MDC$ (Fig.~\ref{fig:t
 
 \noindent\textbf{Consent for publication.} Not applicable.
 
-\noindent\textbf{Availability of data and materials.} \pending{repository, licence and archived version with DOI}
+\noindent\textbf{Availability of data and materials.} The photographs, leaf and class masks, reference point labels and result tables of this study will be published in a public repository \pending{repository name and DOI}. The scripts will be available in a public GitHub repository \pending{make the repository public and archive a version with a DOI}. Project name: PixelCacao. Project home page: \url{https://github.com/AndresVictor190199/PixelCacao}. Operating system: developed and tested on Windows~11. Programming language: Python~3.14. Other requirements: listed in the repository. Licence: \pending{choose a licence for the code and one for the data}. Restrictions on use by non-academics: \pending{none, or state them}.
 
-\noindent\textbf{Competing interests.} \pending{statement to be confirmed by all authors}
+\noindent\textbf{Competing interests.} \pending{each author to confirm: The authors declare that they have no competing interests}
 
-\noindent\textbf{Funding.} \pending{confirm wording: project PIM-24-01, Escuela Polit\'ecnica Nacional}
+\noindent\textbf{Funding.} This work was funded by the Escuela Polit\'ecnica Nacional (Quito, Ecuador) through the internal research project PIM-24-01 on cacao. \pending{official project title; role of the funder, if any}
 
-\noindent\textbf{Authors' contributions.} \pending{to be agreed}
+\noindent\textbf{Authors' contributions.} VB designed the study, developed the analysis code, analysed the data, prepared the figures and led the writing. GD corrected the training masks and contributed to the segmentation and severity tools. VB, GD and SV labelled the reference points \pending{valid only once the three have finished}. JR and EV supervised the project. \pending{include once the reviews are done: JR and EV reviewed the class criteria; PV reviewed the drift model and the colour handling} \pending{contribution of CR; who grew the plants and took the photographs; confirm every role with its author} \pending{include only when true: All authors read and approved the final manuscript}
 
-\noindent\textbf{Acknowledgements.} \pending{to be agreed}
+\noindent\textbf{Acknowledgements.} \pending{people or institutions to thank, or ``Not applicable''}
 
 \bibliography{references}
 
