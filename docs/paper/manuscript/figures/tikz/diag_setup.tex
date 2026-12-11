@@ -1,0 +1,69 @@
+\input{preamble}
+\begin{document}
+\begin{tikzpicture}
+  % ---------------------------------------------------------------- a: side view
+  \begin{scope}
+    \node at (-3.55,5.35) {\panel{a}};
+    \fill[black!14] (-3.5,-0.35) rectangle (3.5,0);                       % floor
+    \draw[draw=mute, line width=0.5pt] (-3.5,0) -- (3.5,0);
+    \foreach \x/\y in {-3.1/-0.2,-2.2/-0.12,-1.1/-0.25,0.3/-0.15,1.4/-0.22,2.4/-0.1,3.1/-0.24} \fill[black!35] (\x,\y) circle (0.5pt);
+    \fill[cblue] (-1.95,0) rectangle (1.95,0.07);                         % tarpaulin
+    % view of the camera
+    \fill[cblue!10] (0,4.15) -- (-2.75,0.0) -- (2.75,0.0) -- cycle;
+    \draw[cblue, dashed, line width=0.5pt] (-2.75,0.0) -- (0,4.15) -- (2.75,0.0);
+    \fill[cblue] (-1.95,0) rectangle (1.95,0.07);
+    % ladder
+    \foreach \s in {-1,1} {
+      \draw[line width=2.2pt, draw=black!45] (\s*0.32,4.55) -- (\s*2.35,0.03);
+      \foreach \t in {0.12,0.26,0.40,0.54,0.68,0.82} \draw[line width=1.2pt, draw=black!60] ($(\s*0.32,4.55)!\t!(\s*2.35,0.03)+(-0.1,0)$) -- ++(0.2,0);
+    }
+    \draw[line width=0.7pt, draw=black!45] (-1.38,2.2) -- (1.38,2.2);
+    \fill[black!50] (-0.5,4.5) rectangle (0.5,4.6);
+    % aircraft
+    \draw[line width=1.1pt, black!70] (-0.75,4.92) -- (0.75,4.92);
+    \fill[black!75, rounded corners=1pt] (-0.3,4.62) rectangle (0.3,4.9);
+    \foreach \x in {-0.75,0.75} { \draw[black!70, line width=0.8pt] (\x,4.92) -- (\x,5.04); \draw[black!70, line width=1pt] (\x-0.33,5.04) -- (\x+0.33,5.04); }
+    \fill[black!85] (-0.1,4.33) rectangle (0.1,4.5); \fill[cblue!60] (0,4.33) circle (1.6pt);
+    % tray and seedlings
+    \fill[black!28] (-0.72,0.07) -- (-0.62,0.07) -- (0.62,0.07) -- (0.72,0.62) -- (-0.72,0.62) -- cycle;
+    \draw[black!55, line width=0.6pt] (-0.78,0.62) -- (0.78,0.62);
+    \foreach \x/\h/\a in {-0.5/1.15/18,-0.22/1.35/6,0.06/1.25/-4,0.32/1.4/-10,0.55/1.1/-20} {
+      \draw[cgreen!60!black, line width=0.7pt] (\x,0.62) -- (\x,\h);
+      \foreach \q/\r in {0/35,0.16/150,-0.16/20,0.02/165}
+        \fill[cgreen, rotate around={\r+\a:(\x,\h-\q)}] ($(\x,\h-\q)+(0.17,0)$) ellipse (0.19 and 0.07);
+    }
+    % labels
+    \draw[mute, {Stealth[length=1.6mm]}-{Stealth[length=1.6mm]}] (3.05,1.2) -- node[fill=white, inner sep=1.5pt] {2--3~m} (3.05,4.35);
+    \draw[rule] (0.15,4.35) -- (3.2,4.35);  \draw[rule] (0.75,1.2) -- (3.2,1.2);
+    \node[anchor=east, align=right] (l1) at (-1.15,4.85) {aircraft, not flying,\\camera straight down};
+    \draw[mute] (l1.east) -- (-0.42,4.78);
+    \node[anchor=east] (l2) at (-1.95,3.35) {ladder}; \draw[mute] (l2.east) -- (-0.98,3.1);
+    \node[anchor=east, align=right] (l3) at (-1.95,1.55) {tray with\\seedlings}; \draw[mute] (l3.east) -- (-0.72,0.95);
+    \node[anchor=north] at (0,-0.42) {blue tarpaulin on a grey concrete floor};
+    \node[small, anchor=north] at (0,-0.78) {(not to scale)};
+  \end{scope}
+  % ---------------------------------------------------------------- b: photograph
+  \begin{scope}[shift={(8.55,2.45)}]
+    \node[pic] (P) {\includegraphics[width=6.5cm]{../assets/setup_photo.jpg}};
+    \node at (-3.35,2.9) {\panel{b}};
+    \tikzset{tag/.style={fill=white, fill opacity=0.88, text opacity=1, inner sep=2pt, font=\scriptsize}}
+    \node[tag] at (0.1,2.13) {concrete floor = neutral reference};
+    \node[tag] at (2.0,-0.95) {blue tarpaulin};
+    \node[tag] (t) at (-2.0,-1.35) {tray}; \draw[white, line width=1pt] (t.north) -- (-0.98,-0.6);
+    \node[tag] (c) at (2.0,1.35) {canopy}; \draw[white, line width=1pt] (c.west) -- (0.75,0.65);
+    \node[tag, anchor=west] (l) at (-2.85,0.75) {ladder}; \draw[white, line width=1pt] (l.south west) -- (-3.12,0.1);
+  \end{scope}
+  % ---------------------------------------------------------------- c: sessions
+  \begin{scope}[shift={(-3.2,-2.25)}]
+    \node at (-0.35,0.35) {\panel{c}};
+    \draw[flow] (0.2,0) -- (15.1,0);
+    % 0.5 cm per day, day 0 = 6 July 2026
+    \foreach \d/\n/\t/\l in {0/M1/6 July/daylight,8/M2/14 July/daylight,14/M3/20 July/cloudy,29/M4/4 August/daylight} {
+      \fill[cblue] ({0.6+\d*0.46},0) circle (2.6pt);
+      \node[anchor=south] at ({0.6+\d*0.46},0.1) {\textbf{\n}};
+      \node[anchor=north, align=center] at ({0.6+\d*0.46},-0.1) {\t\\[-1pt]{\scriptsize\color{mute}\l}};
+    }
+    \foreach \a/\b/\t in {0/8/8 days,8/14/6 days,14/29/15 days} \node[small, anchor=south] at ({0.6+(\a+\b)*0.23},0.02) {\t};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

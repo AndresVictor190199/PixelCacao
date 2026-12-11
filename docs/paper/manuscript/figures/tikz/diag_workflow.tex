@@ -1,0 +1,39 @@
+\input{preamble}
+\begin{document}
+\begin{tikzpicture}[every node/.append style={align=center}]
+  \tikzset{w/.style={text width=2.75cm, minimum height=1.35cm}}
+  % lane 1: images
+  \node[box=cblue, w] (ph) at (0,0) {\textbf{32 photographs}\\8 trays $\times$ 4 sessions};
+  \node[box=cblue, w, right=7mm of ph] (mask) {\textbf{Leaf mask}\\gradient boosting, then SAM~2.1};
+  \node[box=cblue, w, right=7mm of mask] (px) {\textbf{Leaf pixels}\\20\,000 per photograph};
+  \node[box=cblue, w, right=7mm of px] (clf) {\textbf{7 classifiers}\\per pixel, colour only};
+  \node[box=cblue, w, right=7mm of clf] (S) {\textbf{Severity} $S$\\chlorotic + necrotic,\\\% of leaf};
+  % lane 2: drift
+  \node[box=corange, w] (floor) at (0,-2.35) {\textbf{Concrete floor}\\neutral reference in every photograph};
+  \node[box=corange, w, right=7mm of floor] (g) {\textbf{Drift gains} $\mathbf{g}$\\84 controlled,\\96 measured};
+  \node[box=corange, w, right=7mm of g] (drift) {\textbf{Drifted pixels}\\$\mathbf{g}\cdot I$, 8 bits};
+  \node[box=corange, w, right=7mm of drift] (kap) {\textbf{Severity change}\\$\kappa=S(\mathbf{g}\cdot I)-S(I)$};
+  \node[box=corange, w, right=7mm of kap] (out) {\textbf{Sensitivity} $\beta$\\[1pt]\textbf{and} $\MDC$};
+  % lane 3: labels and reference
+  \node[box=cgreen, w] (corr) at (0,-4.7) {\textbf{Training labels}\\15 photographs of trays 1--4};
+  \node[box=cgreen, w, right=7mm of corr] (fit) {\textbf{Fit}\\5 of the 7 classifiers};
+  \node[box=cviolet, w, dashed, right=7mm of fit] (pts) {\textbf{Reference points}\\6 held-out photographs, 3 annotators};
+  \node[box=cviolet, w, dashed, right=7mm of pts] (acc) {\textbf{Accuracy}\\weighted, per class};
+  \node[box=rule, w, right=7mm of acc] (obs) {\textbf{Observed change}\\above or below $\MDC$?};
+  % arrows
+  \foreach \a/\b in {ph/mask,mask/px,px/clf,clf/S,floor/g,g/drift,drift/kap,kap/out,corr/fit,pts/acc} \draw[flow] (\a) -- (\b);
+  \draw[flow] (ph) -- (floor);
+  \draw[flow] (px) -- (drift);
+  \draw[flow] (clf) -- (kap);
+  \draw[flow] (out) -- (obs);
+  \draw[flow] (S.east) -- ++(0.42,0) |- (obs.east);
+  \draw[flow] (fit.north) -- ++(0,0.42) -| ($(kap.west)+(-0.35,0.2)$) |- ($(clf.west)+(0,-0.45)$);
+  % lane names
+  \begin{scope}[every node/.style={font=\scriptsize\bfseries, rotate=90, anchor=south}]
+    \node[text=cblue!80!black] at ($(ph.west)+(-0.15,0)$) {Severity};
+    \node[text=corange!80!black] at ($(floor.west)+(-0.15,0)$) {Drift};
+    \node[text=cgreen!80!black] at ($(corr.west)+(-0.15,0)$) {Labels};
+  \end{scope}
+  \node[small, anchor=north] at ($(pts.south)!0.5!(acc.south)+(0,-0.08)$) {dashed: in progress};
+\end{tikzpicture}
+\end{document}

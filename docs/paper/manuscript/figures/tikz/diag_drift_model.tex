@@ -1,0 +1,42 @@
+\input{preamble}
+\begin{document}
+\begin{tikzpicture}
+  \tikzset{im/.style={pic}, op/.style={box=corange, minimum height=2.15cm, text width=2.15cm}}
+  \node[im] (I) at (0,0) {\includegraphics[width=3.3cm]{../assets/drift_before.jpg}};
+  \node[above=0.6mm of I] {photograph $I$};
+  \node[op, right=6mm of I] (dec) {};
+  \node[anchor=north, align=center] at (dec.north) {\textbf{decode}};
+  \node[op, right=6mm of dec] (gain) {\textbf{drift}\\[2pt]$\begin{pmatrix}g_R R\\ g_G G\\ g_B B\end{pmatrix}$};
+  \node[op, right=6mm of gain] (enc) {};
+  \node[anchor=north, align=center] at (enc.north) {\textbf{encode}, 8 bits};
+  \node[im, right=6mm of enc] (J) {\includegraphics[width=3.3cm]{../assets/drift_after.jpg}};
+  \node[above=0.6mm of J] {drifted photograph $\mathbf{g}\cdot I$};
+  % transfer curves
+  \begin{scope}[shift={($(dec.south west)+(0.62,0.38)$)}]
+    \draw[mute, line width=0.5pt] (0,1.1) -- (0,0) -- (1.2,0);
+    \draw[corange, line width=1pt, domain=0:1, samples=40] plot ({1.2*\x},{1.05*pow((\x+0.055)/1.055,2.4)});
+    \node[font=\tiny, anchor=north] at (0.6,0.02) {sRGB value}; \node[font=\tiny, rotate=90, anchor=south] at (0.02,0.55) {linear light};
+  \end{scope}
+  \begin{scope}[shift={($(enc.south west)+(0.62,0.38)$)}]
+    \draw[mute, line width=0.5pt] (0,1.1) -- (0,0) -- (1.2,0);
+    \draw[corange, line width=1pt, domain=0.0032:1, samples=60] plot ({1.2*\x},{1.05*(1.055*pow(\x,1/2.4)-0.055)});
+    \node[font=\tiny, anchor=north] at (0.6,0.02) {linear light}; \node[font=\tiny, rotate=90, anchor=south] at (0.02,0.55) {sRGB value};
+  \end{scope}
+  \foreach \a/\b in {I/dec,dec/gain,gain/enc,enc/J} \draw[flow] (\a) -- (\b);
+  \node[small, above=1mm of gain, text width=3.4cm] {gains of the floor, M1 to M4:\\$\mathbf{g}=(@@DR_G@@)$, $@@DR_DE@@\,\dE$};
+  % classes
+  \node[im, below=10mm of I] (CI) {\includegraphics[width=3.3cm]{../assets/drift_classes_before.jpg}};
+  \node[im, below=10mm of J] (CJ) {\includegraphics[width=3.3cm]{../assets/drift_classes_after.jpg}};
+  \draw[flow] (I) -- node[right] {classifier $m$} (CI);
+  \draw[flow] (J) -- node[left] {same classifier $m$} (CJ);
+  \node[box=cblue, text width=5.6cm] (k) at ($(CI)!0.5!(CJ)+(0,0.35)$)
+     {$\kappa_{m}(\mathbf{g})=S_m(\mathbf{g}\cdot I)-S_m(I)$\\[3pt]$@@DR_S1@@\,\%-@@DR_S0@@\,\%=+@@DR_K@@$ points};
+  \draw[flow] (CI.east |- k) -- node[above] {$S_m(I)$} (k);
+  \draw[flow] (CJ.west |- k) -- node[above] {$S_m(\mathbf{g}\cdot I)$} (k);
+  \node[small, below=2.2mm of k, text width=6.2cm] {The plant is the same: $\kappa$ is error caused by colour rendering alone};
+  \begin{scope}[shift={($(CI.south)!0.5!(CJ.south)+(-2.55,-0.12)$)}]
+    \foreach \x/\c/\n in {0/healthy/healthy,1.75/chlorotic/chlorotic,3.65/necrotic/necrotic} {
+      \fill[\c] (\x,0) rectangle +(0.28,0.28); \node[anchor=west] at (\x+0.28,0.13) {\n}; }
+  \end{scope}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,35 @@
+\input{preamble}
+\definecolor{floorA}{RGB}{@@SWATCH_A@@}
+\definecolor{floorB}{RGB}{@@SWATCH_B@@}
+\begin{document}
+\begin{tikzpicture}
+  % the two photographs
+  \node[pic] (A) at (0,0) {\includegraphics[width=5.1cm]{../assets/problem_A.jpg}};
+  \node[pic] (B) at (10.4,0) {\includegraphics[width=5.1cm]{../assets/problem_B.jpg}};
+  \node[above=1mm of A] {\textbf{Session M2}, 14 July};
+  \node[above=1mm of B] {\textbf{Session M3}, 20 July};
+  \draw[flow] ($(A.east)+(0.15,0.55)$) -- node[above, align=center] {six days later,\\same tray and camera}
+       node[below, small, text width=4.6cm] {automatic white balance and exposure; light source read as daylight, then cloudy}
+       ($(B.west)+(-0.15,0.55)$);
+  % floor colour
+  \node[below=2.2mm of A.south west, anchor=north west, draw=rule, fill=floorA, minimum width=1.5cm, minimum height=0.5cm] (fa) {};
+  \node[right=1mm of fa] {floor colour};
+  \node[below=2.2mm of B.south west, anchor=north west, draw=rule, fill=floorB, minimum width=1.5cm, minimum height=0.5cm] (fb) {};
+  \node[right=1mm of fb] {floor colour};
+  \draw[{Stealth[length=1.8mm]}-{Stealth[length=1.8mm]}, draw=corange, line width=0.8pt]
+       ($(A.south east)+(0.15,-0.47)$) -- node[above] {shift $@@EX_DE@@\,\dE$} ($(fb.west)+(-0.15,0)$);
+  % severity
+  \node[box=cblue, below=13mm of A, minimum width=5.1cm] (sa) {Classifier (HGB): severity $S_{\mathrm{M2}}=@@EX_SA@@\,\%$};
+  \node[box=cblue, below=13mm of B, minimum width=5.1cm] (sb) {Classifier (HGB): severity $S_{\mathrm{M3}}=@@EX_SB@@\,\%$};
+  \draw[flow] ($(A.south)+(1.7,-0.85)$) -- ($(sa.north)+(1.7,0)$);
+  \draw[flow] ($(B.south)+(1.7,-0.85)$) -- ($(sb.north)+(1.7,0)$);
+  \draw[flow] (sa) -- node[above] {observed change} node[below] {$\Delta S=@@EX_DS@@$ points} (sb);
+  % decomposition
+  \node[below=10mm of sa.south west, anchor=north west, minimum height=1.35cm] (ds) {\normalsize$\Delta S\;=$};
+  \node[box=cgreen, right=1mm of ds, text width=3.6cm, minimum height=1.35cm] (p) {\textbf{change in the plant}\\what we want to know};
+  \node[right=0.6mm of p] (plus1) {\normalsize$+$};
+  \node[box=corange, right=0.6mm of plus1, text width=4.5cm, minimum height=1.35cm] (k) {\textbf{colour drift} $\boldsymbol{\kappa}$\\simulated here: $@@EX_KAPPA@@$ points\\\textit{measured in this study}};
+  \node[right=0.6mm of k] (plus2) {\normalsize$+$};
+  \node[box=rule, right=0.6mm of plus2, text width=3.9cm, minimum height=1.35cm] (e) {\textbf{other errors}\\leaf mask, camera position, leaf movement: not measured};
+\end{tikzpicture}
+\end{document}

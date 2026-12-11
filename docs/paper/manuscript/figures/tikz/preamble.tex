@@ -1,0 +1,31 @@
+%% Shared by the diagrams of the manuscript. Values between double at-signs are filled by build_manuscript.py.
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[scaled=0.92]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,shapes.geometric,decorations.pathreplacing}
+\definecolor{ink}{HTML}{191919}
+\definecolor{mute}{HTML}{666666}
+\definecolor{rule}{HTML}{B8B8B8}
+\definecolor{cblue}{HTML}{257DE0}
+\definecolor{corange}{HTML}{F47230}
+\definecolor{cgreen}{HTML}{2E8B57}
+\definecolor{cviolet}{HTML}{6A4CE2}
+\definecolor{healthy}{RGB}{46,139,87}
+\definecolor{chlorotic}{RGB}{255,221,0}
+\definecolor{necrotic}{RGB}{140,61,20}
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\newcommand{\dE}{\Delta E^{*}_{ab}}
+\newcommand{\MDC}{\mathrm{MDC}_{95}}
+\newcommand{\panel}[1]{\textbf{\normalsize #1}}
+\tikzset{
+  every node/.style={text=ink, font=\footnotesize},
+  flow/.style={-{Stealth[length=2.2mm]}, line width=0.8pt, draw=mute},
+  box/.style={draw=#1!75!black, fill=#1!9, rounded corners=2pt, line width=0.6pt, align=center, inner sep=4pt},
+  box/.default=rule,
+  small/.style={font=\scriptsize, text=mute, align=center},
+  pic/.style={inner sep=0pt, draw=rule, line width=0.4pt},
+}

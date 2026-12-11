@@ -4,27 +4,24 @@ build_manuscript.py
 Builds the Plant Methods manuscript from its template:
 
     manuscript/manuscript.template.tex  ->  manuscript/manuscript.tex + .pdf
-    result tables and masks             ->  manuscript/figures/fig1-4
+    photos, masks, result tables        ->  manuscript/figures/fig_*       (manuscript_figures.py)
+    manuscript/figures/tikz/diag_*.tex  ->  manuscript/figures/diag_*.pdf  (pdflatex, TikZ)
 
-Every number of the Results is read from pipeline/outputs/rgb_drift/tables/
-(scripts 24-25), so the manuscript can be rebuilt after script 25 is re-run.
-`@@NAME@@` in the template is replaced by values()["NAME"]; an unknown name
-stops the build. manuscript.tex is generated: edit the template.
-
-Figures are redrawn here for print (no titles inside, "tray" instead of
-"plant", trays on one common scale). They use the palette and markers of
-script 25 and only its result tables. Differences from its drafts:
-  fig3  one panel per session direction. The draft pools M2, M3 and M4, whose
-        effects have opposite signs, so the pooled median hides them.
-  fig4  same vertical scale in the eight panels.
+Every number of the text, the tables and the diagrams is read from
+pipeline/outputs/rgb_drift/tables/ (scripts 24-26), so the manuscript can be
+rebuilt after those scripts are re-run. `@@NAME@@` in the template or in a
+diagram is replaced by values()["NAME"]; an unknown name stops the build.
+manuscript.tex is generated: edit the template.
 
 Usage:  py docs/paper/build_manuscript.py [--no-figures] [--no-pdf]
+        --no-figures keeps the fig_* files and only redraws the diagrams (fast)
 """
 
 import argparse
 import importlib.util
-import math
+import json
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -55,7 +52,9 @@ NAME = {"hsv_hue_rule": "Hue rule", "cielab_centroid": "CIELAB centroid", "ycbcr
         "gaussian_mixture": "Gaussian mixture", "rbf_svm": "RBF SVM", "hgb_v2": "HGB",
         "m1_centroid": "M1-referenced centroid"}
 SESSIONS = ("M1", "M2", "M3", "M4")
-FIG1_TRAYS = ("plant_01", "plant_06")                                    # the two Cd-free controls
+DATES = {"M1": "6 July", "M2": "14 July", "M3": "20 July", "M4": "4 August"}
+PROBLEM = ("plant_02", "M2", "M3", "hgb_v2")                             # example of the problem diagram
+DRIFT = ("plant_06", "M1", "M4", "cielab_centroid")                      # example of the drift-model diagram
 
 
 # ==========================================================================
@@ -85,7 +84,9 @@ def tray(plant):
 def load():
     t = {n: pd.read_csv(T / f"{n}.csv") for n in
          ("capture_colour_drift", "classifier_definitions", "drift_motivation", "drift_perturbations",
-          "drift_sensitivity", "mdc95", "observed_changes_vs_mdc", "severity_unperturbed", "drift_severity_long")}
+          "drift_sensitivity", "mdc95", "observed_changes_vs_mdc", "severity_unperturbed", "drift_severity_long",
+          "training_label_changes", "classifier_paired_differences", "classifier_tray_mdc95",
+          "classifier_change_vs_drift")}
     ctrl = t["drift_severity_long"].query("kind == 'controlled'").copy()
     ctrl["x"] = ctrl["sign"] * ctrl["delta"]
     t["median_kappa"] = ctrl.groupby(["direction", "method", "x"])["kappa"].median()
@@ -103,7 +104,6 @@ def values(t):
     v["F_MIN"], v["F_MAX"] = num(caps.f_number.min()), num(caps.f_number.max())
     v["NEU_PCT_MIN"], v["NEU_PCT_MAX"] = (num(f(caps.neutral_px_pct_of_frame), 0) for f in (min, max))
     v["TARP_R_MIN"], v["TARP_R_MAX"] = num(caps.tarp_lin_R.min(), 4), num(caps.tarp_lin_R.max(), 4)
-    import json
     cv = json.loads((paths.CLASSIFIER / "models" / "contour_cv_summary.json").read_text(encoding="utf-8"))["methods"]
     v["IOU_V3"], v["IOU_SAM"] = num(cv["v3"]["iou"], 3), num(cv["sam_tuned"]["iou"], 3)
     d = t["classifier_definitions"]
@@ -185,163 +185,121 @@ def values(t):
     m4 = o[(o["from"] == "M1") & (o.to == "M4")]
     for k, g in (("NAC", "Nacional"), ("CCN", "CCN51")):
         v[f"{k}_M4"] = rng(m4[m4.variety == g].change_pts)
+    return v | values_more(t, caps, pert, mdc, sev, words)
+
+
+def example(t, plant, a, b, method):
+    """(severity of photo a, the same under the measured drift a->b, kappa, Delta E, gains)."""
+    p = t["drift_perturbations"]
+    p = p[(p.kind == "measured_pair") & (p.plant == plant) & (p.pair_or_session == f"{a}->{b}")].iloc[0]
+    q = t["drift_severity_long"]
+    r = q[(q.plant == plant) & (q.session == a) & (q.method == method) & (q.perturbation_id == p.id)].iloc[0]
+    return r.S - r.kappa, r.S, r.kappa, p.reference_dE, (p.gain_R, p.gain_G, p.gain_B)
+
+
+def values_more(t, caps, pert, mdc, sev, words):
+    """Values of the tables, the diagrams and the paired comparison of script 26."""
+    v = {}
+    # how far the training labels are from the rules
+    lab = t["training_label_changes"]
+    v["LBL_ANN"] = num(100 * lab.px_changed_by_annotator.sum() / lab.leaf_px.sum())
+    v["LBL_CHR"] = num(100 * lab.px_changed_by_chroma_rule.sum() / lab.leaf_px.sum())
+    v["LBL_NONE"] = words[int((lab.px_changed_by_annotator == 0).sum())]
+    v["LBL_MAX"] = num((100 * lab.px_changed_by_annotator / lab.leaf_px).max())
+    v["LBL_DSEV"] = num((lab.severity_annotator - lab.severity_hue_rule).abs().max())
+    r = lab[(lab.plant == "plant_02") & (lab.session == "M4")].iloc[0]              # photo of the label figure
+    v["LBL_EX_ANN"], v["LBL_EX_CHR"] = (num(100 * r[f"px_changed_by_{k}"] / r.leaf_px) for k in ("annotator", "chroma_rule"))
+
+    # acquisition and floor, by session
+    rows, floor = [], []
+    for s in SESSIONS:
+        q = caps[caps.session == s]
+        iso, ev = sorted({int(x) for x in q.iso}), sorted({float(x) for x in q.exposure_bias_ev})
+        sign = lambda x: ("+" if x > 0 else "") + num(x) if x else "0"
+        rows.append(f"{s} & {DATES[s]} & {'/'.join(sorted(set(q.light_source))).capitalize()} & "
+                    f"{' or '.join(map(str, iso))} & f/{num(q.f_number.min())}--f/{num(q.f_number.max())} & "
+                    f"{', '.join(sign(x) for x in ev)}" + r"\\")
+        shift = (lambda c: "reference" if s == "M1" else f"{num(q[c].mean())} ({rng(q[c])})")
+        floor.append(f"{s} & {rng(q.neutral_R_over_G, 2)} & {rng(q.neutral_B_over_G, 2)} & "
+                     f"{shift('neutral_dE_vs_M1')} & {shift('healthy_leaf_dE_vs_M1')}" + r"\\")
+    v["TABLE_SESSIONS"], v["TABLE_FLOOR"] = "\n".join(rows), "\n".join(floor)
+
+    # examples drawn in the diagrams
+    p, a, b, m = PROBLEM
+    s0, _, k, de, _ = example(t, p, a, b, m)
+    v["EX_SA"], v["EX_SB"], v["EX_DS"] = num(s0), num(sev.loc[(p, b), m]), num(sev.loc[(p, b), m] - sev.loc[(p, a), m])
+    v["EX_KAPPA"], v["EX_DE"] = num(k), num(de)
+    p, a, b, m = DRIFT
+    s0, s1, k, de, g = example(t, p, a, b, m)
+    v["DR_S0"], v["DR_S1"], v["DR_K"], v["DR_DE"] = num(s0, 2), num(s1, 2), num(k, 2), num(de)
+    v["DR_G"] = ",\\,".join(num(x, 2) for x in g)
+    ks = [example(t, p, a, b, m)[2] for m in LOW], [example(t, p, a, b, m)[2] for m in HIGH]
+    v["DR_LOW"], v["DR_HIGH"] = rng(ks[0]), rng(ks[1])
+
+    # paired comparison (script 26)
+    d = t["classifier_paired_differences"]
+    first, centroid = d[d.groups == "within first group"], d[d.groups == "within centroid group"]
+    between = d[d.groups == "between groups"]
+    if not ((first.mdc95_diff_ci_low > 0).all() and (between.mdc95_diff_ci_low > 0).all()
+            and (centroid.mdc95_diff_ci_low <= 0).all() and between.mdc95_trays_higher.min() >= 7):
+        raise SystemExit("[!] A paired difference changed side: the text on the paired comparison must be rewritten")
+    order = list(dict.fromkeys(t["classifier_tray_mdc95"].method))
+    if order[:4] != ["gaussian_mixture", "rbf_svm", "hgb_v2", "hsv_hue_rule"]:
+        raise SystemExit("[!] The order of the first group changed: rewrite the text")
+    v["PD_FIRST"], v["PD_BETWEEN"], v["PD_CENTROID"] = rng(first.mdc95_diff), rng(between.mdc95_diff), rng(centroid.mdc95_diff)
+    v["TABLE_PAIRED"] = "\n".join(
+        f"{NAME[r.method_b]} $-$ {NAME[r.method_a]} & {num(r.beta_diff, 3)} [{num(r.beta_diff_ci_low, 3)}, "
+        f"{num(r.beta_diff_ci_high, 3)}] & {r.beta_trays_higher} & {num(r.mdc95_diff, 2)} [{num(r.mdc95_diff_ci_low, 2)}, "
+        f"{num(r.mdc95_diff_ci_high, 2)}] & {r.mdc95_trays_higher}" + r"\\" for r in first.itertuples())
+    c = t["classifier_change_vs_drift"].set_index("method")
+    v["TABLE_CHANGE"] = "\n".join(
+        f"{NAME[m]} & {num(r.mdc95)} & {num(r.severity_M1_median)} & {num(r.change_M1_M4_median_Nacional)} & "
+        f"{num(r.change_over_mdc95_Nacional)} & {num(r.change_M1_M4_median_CCN51)} & {num(r.change_over_mdc95_CCN51)} & "
+        f"{int(r.exceed_without_M4)} & {int(r.exceed_with_M4)}" + r"\\" for m, r in c.iterrows())
+    if (c.n_without_M4 != 24).any() or (c.n_with_M4 != 16).any():
+        raise SystemExit("[!] Table of observed changes: 24 + 16 expected")
+    v["RATIO_LOW"], v["RATIO_HIGH"] = (rng(c.loc[list(g)].change_over_mdc95_Nacional, 0) for g in (LOW, HIGH))
+    v["RATIO_CCN"] = rng(c.change_over_mdc95_CCN51)
     return v
-
-
-# ==========================================================================
-# FIGURES
-# ==========================================================================
-def setup():
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    plt.rcParams.update({"font.family": "Arial", "font.size": 8, "pdf.fonttype": 42, "axes.linewidth": 0.6,
-                         "axes.titlesize": 8.5, "axes.labelsize": 8, "xtick.labelsize": 7.5, "ytick.labelsize": 7.5})
-    return plt
-
-
-def letter(ax, s, title=""):
-    ax.set_title(s, loc="left", fontweight="bold", fontsize=9)
-    if title:
-        ax.set_title(title, loc="center", fontsize=8.5)
-
-
-def fig1(plt, S25):
-    """Photos with the neutral region outlined, and the canopy coloured by class."""
-    import cv2
-    S24 = S25.S24
-    colour = {S24.GREEN: (46, 139, 87), S24.YELLOW: (255, 221, 0), S24.BROWN: (140, 61, 20)}
-    recs = {(r["plant"], r["session"]): r for r in S24.photos()}
-    fig, axes = plt.subplots(4, 4, figsize=(6.9, 5.75))
-    fig.subplots_adjust(left=0.045, right=0.998, top=0.965, bottom=0.005, wspace=0.03, hspace=0.04)
-    W = 900
-    for i, p in enumerate(FIG1_TRAYS):
-        # one crop window per tray (the same in the four sessions), 4:3, around every canopy
-        data = [S24.load_capture(recs[(p, s)]) for s in SESSIONS]
-        boxes = np.array([d[2]["box"] for d in data])
-        H, Wf = data[0][1].shape
-        y0, y1, x0, x1 = boxes[:, 0].min(), boxes[:, 1].max(), boxes[:, 2].min(), boxes[:, 3].max()
-        w = min(Wf, max(x1 - x0, (y1 - y0) * Wf / H))
-        h = w * H / Wf
-        cx, cy = np.clip((x0 + x1) / 2, w / 2, Wf - w / 2), np.clip((y0 + y1) / 2, h / 2, H - h / 2)
-        ya, yb, xa, xb = (int(round(q)) for q in (cy - h / 2, cy + h / 2, cx - w / 2, cx + w / 2))
-        for j, s in enumerate(SESSIONS):
-            img, mask, col = data[j]
-            size = (W, int(round(W * H / Wf)))
-            small = cv2.resize(img, size, interpolation=cv2.INTER_AREA)
-            neutral, _ = S25.reference_masks(img, mask > 0)
-            nm = cv2.resize(neutral.astype(np.uint8), size, interpolation=cv2.INTER_AREA)
-            nm = cv2.morphologyEx(nm, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
-            cont, _ = cv2.findContours(nm, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
-            cont = [c for c in cont if cv2.contourArea(c) > 400]
-            cv2.drawContours(small, cont, -1, (255, 255, 255), 4)
-            axes[2 * i, j].imshow(small)
-            lab = mask.copy()                                  # same refinement as the training labels
-            b = col["box"]
-            lab[b[0]:b[1], b[2]:b[3]] = S24.AV.refine_targets(mask[b[0]:b[1], b[2]:b[3]], col)
-            grey = cv2.cvtColor(cv2.cvtColor(img[ya:yb, xa:xb], cv2.COLOR_RGB2GRAY), cv2.COLOR_GRAY2RGB)
-            show = (0.35 * grey + 0.65 * 255).astype(np.uint8)
-            for c, rgb in colour.items():
-                show[lab[ya:yb, xa:xb] == c] = rgb
-            axes[2 * i + 1, j].imshow(cv2.resize(show, size, interpolation=cv2.INTER_AREA))
-            if i == 0:
-                axes[0, j].set_title(s, fontsize=9)
-        axes[2 * i, 0].set_ylabel(f"{tray(p).capitalize()}: photo", fontsize=8)
-        axes[2 * i + 1, 0].set_ylabel(f"{tray(p).capitalize()}: classes", fontsize=8)
-    for ax in axes.ravel():
-        ax.set_xticks([]), ax.set_yticks([])
-        for sp in ax.spines.values():
-            sp.set_visible(False)
-    fig.savefig(FIGS / "fig1_sessions.png", dpi=400, facecolor="white")
-    plt.close(fig)
-
-
-def fig2(plt, S25, t):
-    caps = t["capture_colour_drift"]
-    fig, axes = plt.subplots(1, 2, figsize=(6.9, 3.2), sharey=True, constrained_layout=True)
-    for ax, col, lab, l in ((axes[0], "neutral_dE_vs_M1", "Colour shift of concrete floor (ΔE*ab)", "a"),
-                            (axes[1], "tarp_dE_vs_M1", "Colour shift of blue tarpaulin (ΔE*ab)", "b")):
-        S25._style(ax)
-        for s in SESSIONS[1:]:
-            q = caps[caps.session == s]
-            ax.scatter(q[col], q.healthy_leaf_dE_vs_M1, s=34, marker=S25.SESSION_MARKERS[s],
-                       color=S25.SESSION_COLORS[s], edgecolor="white", linewidth=0.8, label=f"{s} vs M1", zorder=3)
-        ax.set_xlabel(lab)
-        ax.set_xlim(0, 15)
-        ax.set_ylim(0, 18.5)
-        letter(ax, l)
-    axes[0].set_ylabel("Colour shift of healthy leaf (ΔE*ab)")
-    h, l = axes[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="outside lower center", ncol=3, frameon=False, fontsize=8)
-    fig.savefig(FIGS / "fig2_motivation.pdf")
-    plt.close(fig)
-
-
-def fig3(plt, S25, t):
-    med = t["median_kappa"]
-    panels = (("session_M2", "Towards M2"), ("session_M3", "Towards M3"), ("session_M4", "Towards M4"),
-              ("blue-yellow", "Blue (−) to yellow (+)"), ("green-magenta", "Magenta (−) to green (+)"),
-              ("exposure", "Darker (−) to brighter (+)"))
-    fig, axes = plt.subplots(2, 3, figsize=(6.9, 5.2), sharex=True, sharey=True, constrained_layout=True)
-    for ax, (d, title), l in zip(axes.ravel(), panels, "abcdef"):
-        S25._style(ax)
-        ax.axhline(0, color=S25.INK2, lw=0.7)
-        ax.axvline(0, color=S25.INK2, lw=0.7)
-        for m in HIGH + LOW:                                      # first group drawn on top
-            c = med[(d, m)]
-            x, y = np.r_[c.index.values, 0.0], np.r_[c.values, 0.0]
-            k = np.argsort(x)
-            ax.plot(x[k], y[k], color=S25.COLORS[m], lw=1.4, marker=S25.MARKERS[m], ms=3.6,
-                    markeredgecolor="white", markeredgewidth=0.4, label=NAME[m])
-        ax.set_xticks([-14, -7, 0, 7, 14])
-        letter(ax, l, title)
-    for ax in axes[:, 0]:
-        ax.set_ylabel("Change in severity (points)")
-    for ax in axes[1]:
-        ax.set_xlabel("Colour shift of neutral reference (ΔE*ab)", fontsize=7)
-    h, l = axes[0, 0].get_legend_handles_labels()
-    o = [l.index(NAME[m]) for m in LOW + HIGH]
-    fig.legend([h[i] for i in o], [l[i] for i in o], loc="outside lower center", ncol=4, frameon=False, fontsize=8)
-    fig.savefig(FIGS / "fig3_curves.pdf")
-    plt.close(fig)
-
-
-def fig4(plt, S25, t):
-    u = t["severity_unperturbed"].query("method == 'hgb_v2'").set_index(["plant", "session"])["S"]
-    mdc = float(t["mdc95"].set_index("method").loc["hgb_v2", "mdc95"])
-    info = t["capture_colour_drift"].drop_duplicates("plant").set_index("plant")
-    col, mk = S25.COLORS["hgb_v2"], "o"
-    fig, axes = plt.subplots(2, 4, figsize=(6.9, 3.9), sharex=True, sharey=True, constrained_layout=True)
-    x = np.arange(4)
-    for ax, p in zip(axes.ravel(), sorted(info.index)):
-        S25._style(ax)
-        s = np.array([u[(p, q)] for q in SESSIONS])
-        ax.fill_between([-0.25, 3.25], s[0] - mdc, s[0] + mdc, color=col, alpha=0.22, lw=0)
-        ax.plot(x, s, color=col, lw=1.5, marker=mk, ms=4.2, markeredgecolor="white", markeredgewidth=0.5)
-        out = np.abs(s - s[0]) > mdc
-        ax.plot(x[out], s[out], "o", ms=8.5, mfc="none", mec=S25.INK, mew=0.9)
-        ax.set_title(f"{tray(p).capitalize()}, {info.variety[p]}\nCd {info.cd_dose_mg_L[p]:g} mg/L", fontsize=8, loc="left")
-        ax.set_xticks(x, SESSIONS)
-        ax.set_xlim(-0.25, 3.25)
-        ax.set_ylim(-3, 75)
-    for ax in axes[:, 0]:
-        ax.set_ylabel("Severity (%)")
-    fig.savefig(FIGS / "fig4_trajectories.pdf")
-    plt.close(fig)
 
 
 # ==========================================================================
 # BUILD
 # ==========================================================================
-def render(v):
+def diagrams(v):
+    """Fills and compiles the TikZ diagrams; returns the names of the values they use."""
+    used, work = set(), FIGS / "tikz_build"                               # sibling of assets/, as the sources expect
+    shutil.rmtree(work, ignore_errors=True)
+    work.mkdir()
+    for src in sorted((FIGS / "tikz").glob("*.tex")):
+        text = src.read_text(encoding="utf-8")
+        names = set(re.findall(r"@@(\w+)@@", text))
+        if names - set(v):
+            raise SystemExit(f"[!] {src.name}: no value for {sorted(names - set(v))}")
+        used |= names
+        math_safe = {k: str(v[k]).replace("$-$", "-") for k in names}      # the diagrams use them in math mode
+        (work / src.name).write_text(re.sub(r"@@(\w+)@@", lambda m: math_safe[m.group(1)], text), encoding="utf-8")
+    for src in sorted(work.glob("diag_*.tex")):
+        r = subprocess.run(["pdflatex", "-interaction=nonstopmode", src.name], cwd=work, capture_output=True, text=True,
+                           errors="replace", timeout=600)
+        errors = re.findall(r"^! .*(?:\n.*){0,3}", r.stdout, re.M)
+        if r.returncode or errors:
+            raise SystemExit(f"[!] {src.name}:\n" + "\n".join(errors))
+        shutil.move(work / f"{src.stem}.pdf", FIGS / f"{src.stem}.pdf")
+    print(f"[OK] {len(list(work.glob('diag_*.tex')))} diagrams")
+    shutil.rmtree(work)
+    return used
+
+
+def render(v, elsewhere=frozenset()):
     src = (MS / "manuscript.template.tex").read_text(encoding="utf-8")
     head, body = src.split(r"\documentclass", 1)
     body = r"\documentclass" + body
     used = set(re.findall(r"@@(\w+)@@", body))
     if used - set(v):
         raise SystemExit(f"[!] no value for {sorted(used - set(v))}")
-    if set(v) - used:
-        print(f"[*] values not used by the template: {sorted(set(v) - used)}")
+    if set(v) - used - elsewhere:
+        print(f"[*] values not used: {sorted(set(v) - used - elsewhere)}")
     body = re.sub(r"@@(\w+)@@", lambda m: v[m.group(1)], body)
     # a range with a minus sign inside math mode ($r=$-$0.11$) would break: values are text-safe only
     note = "%% GENERATED by docs/paper/build_manuscript.py from manuscript.template.tex: do not edit.\n"
@@ -373,15 +331,15 @@ def main():
     a = ap.parse_args()
     FIGS.mkdir(parents=True, exist_ok=True)
     t = load()
-    render(values(t))
+    v = values(t)
+    facts = FIGS / "assets" / "figure_values.json"
     if not a.no_figures:
-        S25 = _import(ROOT / "pipeline" / "25_drift_sensitivity_mdc.py", "s25")
-        plt = setup()
-        fig1(plt, S25)
-        fig2(plt, S25, t)
-        fig3(plt, S25, t)
-        fig4(plt, S25, t)
-        print(f"[OK] 4 figures in {FIGS}")
+        _import(HERE / "manuscript_figures.py", "manuscript_figures").make_all(t)
+        print(f"[OK] figures in {FIGS}")
+    elif not facts.exists():
+        raise SystemExit("[!] No figures yet: run once without --no-figures")
+    v |= json.loads(facts.read_text(encoding="utf-8"))
+    render(v, diagrams(v))
     if not a.no_pdf:
         compile_pdf()
 
