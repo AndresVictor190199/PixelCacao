@@ -3038,3 +3038,27 @@ so the species name cannot replace them. The manuscript gives the species
 once and then uses the names of the literature: Nacional (Loor Solorzano
 2012) and 'CCN 51' (Boza 2014). "Genotype" became "variety": seedlings of
 Nacional are not one genotype. Data files keep the key `CCN51`.
+
+## Manuscript in impersonal voice; site, Cd schedule and site photos (2026-12-11)
+
+Facts from the author: the nursery supplied seedlings about three months old;
+it did not record whether the CCN 51 plants were grafted or grown from seed.
+The Cd solution was poured on the soil of every bag on the days of M1, M2 and
+M3; none in M4, after which the plants went to the laboratory. The trays were
+kept under a metal-roofed shed, partly closed with translucent plastic,
+surrounded by nursery beds and guayusa (*Ilex guayusa*) plantations. A sign
+in a site photo reads "Vivero de cacao", so the text places the shed at the
+nursery (to be confirmed).
+
+- Whole template rewritten without first person ("we", "our") and with
+  linking sentences between paragraphs and sections.
+- The design caveat (one tray per treatment, so no Cd or variety effect is
+  tested) is now stated once, in "Plant material and experimental units".
+  The aim in the Background, the trajectories paragraph and its caption, and
+  the Limitations no longer repeat it.
+- Plant material now says how Nacional and CCN 51 differ (origin, ancestry,
+  bean quality), from the abstracts of Loor Solorzano 2012 and Boza 2014.
+- New Fig. 3 `fig_site` from `docs/paper/site_photos/` (drawn by
+  `manuscript_figures.py`). Photos showing people were cropped or left out.
+  The set-up timeline marks the Cd applications and the M4 collection.
+- No number moved: the same 96 values are filled in.

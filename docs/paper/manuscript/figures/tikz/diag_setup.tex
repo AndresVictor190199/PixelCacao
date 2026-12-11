@@ -62,10 +62,10 @@
     \node at (-0.35,0.35) {\panel{c}};
     \draw[flow] (0.2,0) -- (15.1,0);
     % 0.5 cm per day, day 0 = 6 July 2026
-    \foreach \d/\n/\t/\l in {0/M1/6 July/daylight,8/M2/14 July/daylight,14/M3/20 July/cloudy,29/M4/4 August/daylight} {
+    \foreach \d/\n/\t/\l/\c in {0/M1/6 July/daylight/Cd applied,8/M2/14 July/daylight/Cd applied,14/M3/20 July/cloudy/Cd applied,29/M4/4 August/daylight/no Cd; plants collected} {
       \fill[cblue] ({0.6+\d*0.46},0) circle (2.6pt);
       \node[anchor=south] at ({0.6+\d*0.46},0.1) {\textbf{\n}};
-      \node[anchor=north, align=center] at ({0.6+\d*0.46},-0.1) {\t\\[-1pt]{\scriptsize\color{mute}\l}};
+      \node[anchor=north, align=center] at ({0.6+\d*0.46},-0.1) {\t\\[-1pt]{\scriptsize\color{mute}\l}\\[-2pt]{\scriptsize\color{mute}\c}};
     }
     \foreach \a/\b/\t in {0/8/8 days,8/14/6 days,14/29/15 days} \node[small, anchor=south] at ({0.6+(\a+\b)*0.23},0.02) {\t};
   \end{scope}

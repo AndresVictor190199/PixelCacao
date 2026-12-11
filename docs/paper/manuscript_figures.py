@@ -235,6 +235,30 @@ def fig_sessions(plt, recs):
     save(plt, fig, "fig_sessions.jpg")
 
 
+SITE = HERE / "site_photos"
+SITE_PANELS = (("station_under_shed.jpg", (0, 80, 1200, 1492), "Station under the shed"),
+               ("nacional_tray_bags.jpg", None, "Nacional seedlings in bags"),
+               ("ccn51_tray_label.jpg", None, "CCN 51 tray and its label"))
+
+
+def fig_site(plt):
+    """Phone photographs of the site: the station under the shed and the bagged seedlings in their trays."""
+    from PIL import Image
+    tiles = []
+    for name, box, _ in SITE_PANELS:
+        im = Image.open(SITE / name).convert("RGB")
+        tiles.append(np.asarray(im.crop(box) if box else im))
+    ratios = [t.shape[1] / t.shape[0] for t in tiles]
+    fig, axes = plt.subplots(1, 3, figsize=(6.9, 6.9 / sum(ratios) * 1.0 + 0.3),
+                             gridspec_kw=dict(width_ratios=ratios))
+    fig.subplots_adjust(left=0.003, right=0.997, top=0.9, bottom=0.005, wspace=0.025)
+    for ax, tile, (_, _, title), s in zip(axes, tiles, SITE_PANELS, "abc"):
+        ax.imshow(tile)
+        bare(ax)
+        letter(ax, s, title)
+    save(plt, fig, "fig_site.jpg")
+
+
 LABEL_TRAYS = ("plant_01", "plant_02", "plant_03", "plant_04")
 
 
@@ -655,6 +679,7 @@ def make_all(t):
     recs = records()
     train = S24.training_pixels(verbose=False)
     clf = S24.build(verbose=False)
+    fig_site(plt)
     fig_sessions(plt, recs)
     fig_label_masks(plt, recs)
     fig_mask_labels(plt, recs)

@@ -7,6 +7,7 @@ Colour-drift robustness of RGB severity scoring in cacao seedlings.
 | **manuscript (read this)** | `manuscript/manuscript.pdf` |
 | text to edit | `manuscript/manuscript.template.tex`, `manuscript/references.bib` |
 | photo, mask and result figures | `manuscript_figures.py` -> `manuscript/figures/fig_*` |
+| phone photos of the site (input of `fig_site`) | `site_photos/` |
 | diagrams | `manuscript/figures/tikz/*.tex` -> `manuscript/figures/diag_*.pdf` |
 | plan, summary for co-authors, guide for annotators | `planning/*.pdf`, made by `planning/build_pdfs.py` |
 
