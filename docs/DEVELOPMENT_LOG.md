@@ -3062,3 +3062,33 @@ nursery (to be confirmed).
   `manuscript_figures.py`). Photos showing people were cropped or left out.
   The set-up timeline marks the Cd applications and the M4 collection.
 - No number moved: the same 96 values are filled in.
+
+## Methods reordered, leaf-mask diagram, Additional file 1, idle pause (2026-12-11)
+
+- **Camera height** measured by the author: about 1.98 m (taken as camera to
+  floor). Manuscript, set-up diagram, README and CLAUDE.md say so; the
+  manufacturer's address was removed from Image acquisition (author).
+- **Additional file 1** (`docs/paper/manuscript/additional/Additional_file_1.csv`),
+  written by `build_manuscript.py` from `capture_colour_drift.csv` (script 25):
+  EXIF settings and the measured floor, tarpaulin and healthy-leaf colours of
+  the 32 photos. "Reference colours" are these surfaces, not a colour chart
+  (none was in the scene).
+- **Order of Methods**: Training labels now come before Leaf mask, because
+  the corrected masks train both steps of the leaf mask and the classifiers.
+- **New diagram `diag_leafmask`**: gradient boosting (probability, coarse
+  mask), then SAM 2.1 tile by tile with the probability as dense prompt.
+  Images of tray 3 M3 come from `manuscript_figures.leafmask_assets()`.
+  `fig_mask_labels` is now one tray (tray 2 M4, the three stages of a label).
+  The two used different trays because SAM's own contour can only be shown
+  on an automatic photo, and the annotator's changes only on a corrected one.
+- **Held-out photos**: the Methods now give the reasons for the six (this
+  log, 2026-12-09, and plan rev 2).
+- **Tray 3 M3** stays automatic. Correcting it is marked as pending, to be
+  discussed with the annotators: it would change the training sample and
+  every number of scripts 24-26.
+- **`grid_point_labeler.py` 1.1**: automatic pause after 60 s without a key
+  press or click. The idle time is not counted, and each image counts its
+  idle pauses. Offscreen test: about 1 s of idle time was excluded. Guide,
+  criteria and docstring were updated. No one had labelled yet, so no
+  recorded time changes.
+- No reported number moved (96 values, same tables).

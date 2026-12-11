@@ -60,7 +60,8 @@ break the three-class comparison of the paper.
 - Label alone. Do not look at another annotator's labels before you submit.
 - Do not change screen brightness, contrast or night-light settings during a
   session.
-- Pause (P) when you stop. The timer also stops when the window loses focus.
+- Pause (P) when you stop. The timer also stops when the window loses focus,
+  and after one minute without a key press or click.
 - After submitting, use the 'comment' command for any mistake you notice.
 
 ## Examples (boxes 1-4; left: what the window shows, right: a wider view)

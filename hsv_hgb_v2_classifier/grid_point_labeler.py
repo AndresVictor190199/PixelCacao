@@ -52,7 +52,11 @@ uncertain (U/4), not leaf (X/5). The letters G/D/Y are those of the mask
 labeller. Labels are saved after every answer (draft). Submitting an image
 locks it: the files become read-only and later notes go through 'comment'.
 Each point keeps its dwell time; each image keeps its sittings, active and
-wall time, and the screen used.
+wall time, and the screen used. The timer runs only while the window is
+active and not paused: it starts when an image opens, stops on P, when the
+window loses focus, or after IDLE_PAUSE_S seconds without a key press or
+click (the idle seconds are not counted), and ends when the image is
+submitted.
 
 Folders (under grid_points/):
     heldout_images.txt, calibration_images.txt   which photos (edit, then generate)
@@ -90,8 +94,9 @@ CORRECTED_MASK_ROOT = os.path.join(HERE, "masks_3class")
 CORRECTED_ANNOTATOR = "Gissel"
 GRID_ROOT = os.path.join(HERE, "grid_points")
 
-TOOL_VERSION = "1.0"
+TOOL_VERSION = "1.1"     # 1.1: automatic pause after IDLE_PAUSE_S without input
 SEED = 20261209
+IDLE_PAUSE_S = 60       # no key press or click for this long -> automatic pause, idle time not counted
 GRID_STEP = 10          # px between grid nodes = minimum distance between points
 NEAR_PX = 25            # width of the near-background band around the leaf mask
 
@@ -214,7 +219,8 @@ break the three-class comparison of the paper.
 - Label alone. Do not look at another annotator's labels before you submit.
 - Do not change screen brightness, contrast or night-light settings during a
   session.
-- Pause (P) when you stop. The timer also stops when the window loses focus.
+- Pause (P) when you stop. The timer also stops when the window loses focus,
+  and after one minute without a key press or click.
 - After submitting, use the 'comment' command for any mistake you notice.
 
 ## Examples (boxes 1-4; left: what the window shows, right: a wider view)
@@ -985,8 +991,14 @@ if QtWidgets is not None:
             self.idx = 0
             self.paused = False
             self.clock = QtCore.QElapsedTimer()
+            self.last_input = QtCore.QElapsedTimer()
+            self.last_input.start()
             self.sitting_start = None
             self._build()
+            QtWidgets.QApplication.instance().installEventFilter(self)
+            self.idle_timer = QtCore.QTimer(self)
+            self.idle_timer.timeout.connect(self._check_idle)
+            self.idle_timer.start(1000)
             if not self.open_next_image():
                 QtCore.QTimer.singleShot(0, self._all_done)
 
@@ -1268,6 +1280,25 @@ if QtWidgets is not None:
                 self.toggle_marker()
             else:
                 super().keyPressEvent(e)
+
+        def eventFilter(self, obj, e):
+            if e.type() in (QtCore.QEvent.KeyPress, QtCore.QEvent.MouseButtonPress, QtCore.QEvent.Wheel):
+                self.last_input.restart()
+            return False
+
+        def _check_idle(self):
+            """Automatic pause after IDLE_PAUSE_S without input; only the time up to the last input counts."""
+            if self.paused or self.rec is None or self.rec.submitted or not self.clock.isValid():
+                return
+            idle_ms = self.last_input.elapsed()
+            if idle_ms < IDLE_PAUSE_S * 1000:
+                return
+            credited = max(0, self.clock.elapsed() - idle_ms) / 1000.0
+            self.rec.state[self.pid]["dwell_s"] += credited
+            self.clock.restart()
+            self.rec.meta["idle_pauses"] = self.rec.meta.get("idle_pauses", 0) + 1
+            self.rec.save()
+            self.set_paused(True)
 
         def changeEvent(self, e):
             if e.type() == QtCore.QEvent.ActivationChange and not self.isActiveWindow() \

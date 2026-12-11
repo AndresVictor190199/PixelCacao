@@ -1,7 +1,8 @@
 # Chlorophyll-Image-Analysis — brief for Claude Code
 
 Vegetation indices and leaf severity in cacao from proximal multispectral
-photos (DJI Mavic 3M fixed on a ladder, ~2-3 m above potted plants).
+photos (DJI Mavic 3M fixed on a ladder, camera ~1.98 m above the floor,
+over trays of seedlings in nursery bags).
 8 plants (plant_01-05 Nacional, plant_06-08 CCN51; plant_01 and plant_06 are
 the Cd-free controls) × 4 missions (2026-07-06, 07-14, 07-20 multispectral;
 2026-08-04 RGB only). Project LUAS-EPN (PIM-24-01, ATA-RG, Escuela

@@ -6,6 +6,7 @@ Builds the Plant Methods manuscript from its template:
     manuscript/manuscript.template.tex  ->  manuscript/manuscript.tex + .pdf
     photos, masks, result tables        ->  manuscript/figures/fig_*       (manuscript_figures.py)
     manuscript/figures/tikz/diag_*.tex  ->  manuscript/figures/diag_*.pdf  (pdflatex, TikZ)
+    capture_colour_drift.csv            ->  manuscript/additional/Additional_file_1.csv
 
 Every number of the text, the tables and the diagrams is read from
 pipeline/outputs/rgb_drift/tables/ (scripts 24-26), so the manuscript can be
@@ -266,6 +267,30 @@ def values_more(t, caps, pert, mdc, sev, words):
 # ==========================================================================
 # BUILD
 # ==========================================================================
+ADDITIONAL_1 = (  # (column of capture_colour_drift.csv, column of the additional file)
+    ("tray", "tray"), ("variety", "variety"), ("cd_dose_mg_L", "cd_mg_per_L"), ("session", "session"),
+    ("visit", "date"), ("photo", "photo"), ("white_balance", "white_balance"),
+    ("light_source", "light_source_estimated_by_camera"), ("iso", "iso"), ("exposure_time_s", "exposure_time_s"),
+    ("exposure_bias_ev", "exposure_compensation_ev"), ("f_number", "f_number"),
+    ("neutral_px_pct_of_frame", "floor_pct_of_frame"), ("neutral_L", "floor_L"), ("neutral_a", "floor_a"),
+    ("neutral_b", "floor_b"), ("neutral_R_over_G", "floor_linear_R_over_G"),
+    ("neutral_B_over_G", "floor_linear_B_over_G"), ("tarp_L", "tarpaulin_L"), ("tarp_a", "tarpaulin_a"),
+    ("tarp_b", "tarpaulin_b"), ("healthy_leaf_L", "healthy_leaf_L"), ("healthy_leaf_a", "healthy_leaf_a"),
+    ("healthy_leaf_b", "healthy_leaf_b"), ("neutral_dE_vs_M1", "floor_dE_from_M1"),
+    ("tarp_dE_vs_M1", "tarpaulin_dE_from_M1"), ("healthy_leaf_dE_vs_M1", "healthy_leaf_dE_from_M1"))
+
+
+def additional_files(t):
+    """Additional file 1: camera settings (EXIF) and measured reference colours of the 32 photographs."""
+    c = t["capture_colour_drift"].copy()
+    c["tray"] = c.plant.str[-2:].astype(int)
+    c["variety"] = c.variety.replace({"CCN51": "CCN 51"})
+    out = c[[a for a, _ in ADDITIONAL_1]].rename(columns=dict(ADDITIONAL_1)).sort_values(["tray", "session"])
+    (MS / "additional").mkdir(exist_ok=True)
+    out.to_csv(MS / "additional" / "Additional_file_1.csv", index=False, lineterminator="\n")
+    print(f"[OK] Additional file 1 ({len(out)} photographs)")
+
+
 def diagrams(v):
     """Fills and compiles the TikZ diagrams; returns the names of the values they use."""
     used, work = set(), FIGS / "tikz_build"                               # sibling of assets/, as the sources expect
@@ -339,6 +364,7 @@ def main():
     elif not facts.exists():
         raise SystemExit("[!] No figures yet: run once without --no-figures")
     v |= json.loads(facts.read_text(encoding="utf-8"))
+    additional_files(t)
     render(v, diagrams(v))
     if not a.no_pdf:
         compile_pdf()

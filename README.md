@@ -1,8 +1,8 @@
 # PixelCacao
 
 Vegetation indices and leaf-severity metrics for cacao seedlings from
-**proximal multispectral photos** (DJI Mavic 3M fixed on a ladder, ~2-3 m
-above potted plants). 8 plants × 4 field missions, within project LUAS-EPN
+**proximal multispectral photos** (DJI Mavic 3M fixed on a ladder, camera ~1.98 m
+above the floor, over trays of seedlings in nursery bags). 8 plants × 4 field missions, within project LUAS-EPN
 (PIM-24-01, ATA-RG group, Escuela Politécnica Nacional, Ecuador): cadmium
 applied to the soil, chlorophyll response read through reflectance.
 

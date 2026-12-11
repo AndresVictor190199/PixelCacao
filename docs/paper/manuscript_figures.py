@@ -297,34 +297,62 @@ LABEL_EXAMPLE = ("plant_02", "M4")
 
 
 def fig_mask_labels(plt, recs):
-    """Top: the two steps of the leaf mask. Bottom: the three stages of a training label."""
-    import joblib
-    L3, CU = S24.AV.h, S24.CU
-    fig, axes = plt.subplots(2, 3, figsize=(6.9, 4.1))
-    fig.subplots_adjust(left=0.004, right=0.996, top=0.945, bottom=0.005, wspace=0.03, hspace=0.13)
-
-    img, mask, col = S24.load_capture(recs[("plant_03", "M3")])          # automatic mask, not held out
-    coarse = L3.analyze(img, joblib.load(paths.CLASSIFIER / "models" / L3.C.MODEL_FILENAME))["labels"] > 0
-    diff = (coarse != (mask > 0)).astype(np.float32)
-    ya, yb, xa, xb = densest(diff, 900, 1200)
-    crop = img[ya:yb, xa:xb]
-    axes[0, 0].imshow(crop)
-    axes[0, 1].imshow(outline(crop, coarse[ya:yb, xa:xb], (255, 255, 255), 5))
-    axes[0, 2].imshow(outline(crop, mask[ya:yb, xa:xb] > 0, (255, 255, 255), 5))
-
+    """The three stages of one training label, on one tray: hue rule, annotator's correction, chroma rule."""
+    CU = S24.CU
+    fig, axes = plt.subplots(1, 3, figsize=(6.9, 1.98))
+    fig.subplots_adjust(left=0.004, right=0.996, top=0.89, bottom=0.01, wspace=0.03)
     img, mask, col = S24.load_capture(recs[LABEL_EXAMPLE])               # corrected by the annotator
     y0, y1, x0, x1 = col["box"]
     rule = np.zeros(mask.shape, np.uint8)
     rule[y0:y1, x0:x1] = CU.classify_hue_ranges(col)
     final = refined(mask, col)
     ya, yb, xa, xb = densest((rule != mask).astype(np.float32), 900, 1200)
-    for ax, lab in zip(axes[1], (rule, mask, final)):
+    for ax, lab, l, s in zip(axes, (rule, mask, final), "abc",
+                             ("Hue rule (start)", "Corrected by the annotator", "After the chroma rule")):
         ax.imshow(class_map(img[ya:yb, xa:xb], lab[ya:yb, xa:xb]))
-    for ax, l, s in zip(axes.ravel(), "abcdef", ("Photograph", "Step 1: gradient boosting", "Step 2: SAM 2.1",
-                                                 "Hue rule (start)", "Corrected by the annotator", "After the chroma rule")):
         letter(ax, l, s)
         bare(ax)
     save(plt, fig, "fig_mask_labels.jpg")
+
+
+LEAFMASK_EXAMPLE = ("plant_03", "M3")      # automatic mask: its contour is SAM's own output, and it is not held out
+
+
+def leafmask_assets(recs):
+    """Real intermediate images of the two-step leaf mask, for the TikZ diagram diag_leafmask."""
+    import joblib
+    L3 = S24.AV.h
+    check_not_withheld(*LEAFMASK_EXAMPLE)
+    img, mask, col = S24.load_capture(recs[LEAFMASK_EXAMPLE])
+    H, W = mask.shape
+    res = L3.analyze(img, joblib.load(paths.CLASSIFIER / "models" / L3.C.MODEL_FILENAME))
+    coarse, final = res["labels"] > 0, mask > 0
+    prob = cv2.resize(res["prob_small"].astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR)
+    ya, yb, xa, xb = densest((coarse != final).astype(np.float32), 900, 1200)
+    crop = img[ya:yb, xa:xb]
+    write_asset("leafmask_photo.jpg", small(crop, 600))
+    heat = (np.clip(prob[ya:yb, xa:xb], 0, 1)[..., None] * np.float32([0, 170, 60])
+            + (1 - np.clip(prob[ya:yb, xa:xb], 0, 1))[..., None] * np.float32([235, 235, 235]))
+    write_asset("leafmask_prob.jpg", small(heat.astype(np.uint8), 600))
+    write_asset("leafmask_coarse.jpg", small(outline(crop, coarse[ya:yb, xa:xb], (255, 255, 255), 5), 600))
+    write_asset("leafmask_final.jpg", small(outline(crop, final[ya:yb, xa:xb], (255, 255, 255), 5), 600))
+    # tiles of step 2 over the region around the coarse mask (same rule as leaf_autolabel_sam.refine)
+    crop_px, stride, margin = 512, 384, 160
+    ys, xs = np.nonzero(coarse)
+    y0, y1 = max(0, ys.min() - margin), min(H, ys.max() + margin)
+    x0, x1 = max(0, xs.min() - margin), min(W, xs.max() + margin)
+
+    view = small(img, 900)
+    f = 900 / W
+    over = view.copy()
+
+    def rect(y, x, h, w, colour, width):
+        cv2.rectangle(over, (int(x * f), int(y * f)), (int((x + w) * f), int((y + h) * f)), colour, width, cv2.LINE_AA)
+    rect(y0, x0, y1 - y0, x1 - x0, (255, 255, 255), 2)                   # region processed by step 2
+    rect(y0, x0, crop_px, crop_px, (255, 255, 0), 2)                     # two neighbouring tiles: they overlap
+    rect(y0, x0 + stride, crop_px, crop_px, (255, 255, 0), 2)
+    rect(ya, xa, yb - ya, xb - xa, (244, 114, 48), 3)                    # detail shown in the diagram
+    write_asset("leafmask_tiles.jpg", over)
 
 
 def densest(score, h, w, step=50):
@@ -693,6 +721,7 @@ def make_all(t):
     fig_comparison(plt, t)
     fig_trajectories(plt, t)
     sw = assets(recs, t, clf)
+    leafmask_assets(recs)
     facts = {"REGION_L": f"{L0:.0f}", "SWATCH_A": sw["A"], "SWATCH_B": sw["B"]}
     (ASSETS / "figure_values.json").write_text(json.dumps(facts, indent=1) + "\n", encoding="utf-8")
     return facts
