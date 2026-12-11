@@ -27,6 +27,9 @@
 /pipeline/outputs/segmentation_visual/
 /pipeline/outputs/submasks/
 
+# HTML written on the way to the planning PDFs
+/docs/paper/planning/build/
+
 # Python
 __pycache__/
 *.pyc

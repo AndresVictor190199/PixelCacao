@@ -5,14 +5,17 @@ LIBRARY of build_manuscript.py: every figure of the manuscript that is made
 from photographs, masks or result tables, plus the photo crops that the TikZ
 diagrams use. The diagrams themselves are manuscript/figures/tikz/*.tex.
 
-Photographs are only cropped, resized and outlined. Where a figure shows a
-SIMULATED colour drift, it applies the model of script 25 (gains in linear
+Photographs are only cropped, resized, outlined or tinted. CLASS MAPS are the
+saved mask files (or the output of a classifier) painted on the real photograph
+with the function and the colours of the labelling tool (color_utils.tint), so
+they look as the annotator saw them. Where a figure shows a SIMULATED colour drift, it applies the model of script 25 (gains in linear
 light, 8-bit re-encoding) with gains read from drift_perturbations.csv, and
 the caption says so.
 
 HELD-OUT PHOTOGRAPHS: the reference points are labelled blind. Until the three
 annotators and the intra-rater repeat have finished (see withheld()), no figure
-shows a class map of the six held-out photographs: their panels say "withheld".
+may show a class map of the six held-out photographs: check_not_withheld()
+stops the build.
 """
 
 import importlib.util
@@ -50,7 +53,8 @@ NAME = {"hsv_hue_rule": "Hue rule", "cielab_centroid": "CIELAB centroid", "ycbcr
         "m1_centroid": "M1-referenced centroid"}
 SESSIONS = ("M1", "M2", "M3", "M4")
 FIG1_TRAYS = ("plant_01", "plant_06")                                    # the two Cd-free controls
-CLASS_RGB = {S24.GREEN: (46, 139, 87), S24.YELLOW: (255, 221, 0), S24.BROWN: (140, 61, 20)}
+CLASS_RGB = S24.CU.C.CLASS_RGB                                           # colours of the labelling tool
+TINT = 0.6                                                               # weight of the class colour over the photo
 JPG = dict(dpi=300, facecolor="white", pil_kwargs=dict(quality=90))
 
 
@@ -106,6 +110,11 @@ def withheld():
     return set() if len(complete) >= 3 and repeat and all(repeat) else held
 
 
+def check_not_withheld(plant, session):
+    if (plant, session) in withheld():
+        raise SystemExit(f"[!] {plant} {session} is held out: its classes cannot be shown before the blind labels end")
+
+
 def refined(mask, col):
     """3-class mask with the chroma refinement of the training labels."""
     lab, b = mask.copy(), col["box"]
@@ -113,13 +122,9 @@ def refined(mask, col):
     return lab
 
 
-def class_map(img, lab):
-    """Class colours on a faded grey copy of the photo."""
-    grey = cv2.cvtColor(cv2.cvtColor(img, cv2.COLOR_RGB2GRAY), cv2.COLOR_GRAY2RGB)
-    show = (0.35 * grey + 0.65 * 255).astype(np.uint8)
-    for c, rgb in CLASS_RGB.items():
-        show[lab == c] = rgb
-    return show
+def class_map(img, lab, alpha=TINT):
+    """Class colours over the real photo, as the labelling tool paints them."""
+    return S24.CU.tint(img, lab, alpha)
 
 
 def drift(img, gains):
@@ -191,6 +196,7 @@ def assets(recs, t, clf):
         swatch[k] = ",".join(str(int(v)) for v in rgb)
     write_asset("setup_photo.jpg", small(S24.load_capture(recs[("plant_02", "M1")])[0], 1500))
 
+    check_not_withheld(DRIFT_TRAY, DRIFT_A)
     img, mask, col = S24.load_capture(recs[(DRIFT_TRAY, DRIFT_A)])
     ya, yb, xa, xb = window(col["box"], img.shape, aspect=1.25, pad=1.02)
     _, g = gains_of(t, kind="measured_pair", plant=DRIFT_TRAY, pair_or_session=f"{DRIFT_A}->{DRIFT_B}")
@@ -204,7 +210,7 @@ def assets(recs, t, clf):
         view = np.zeros(col["pm"].shape, np.uint8)
         view[col["pm"]] = clf.predict("cielab_centroid", px)
         lab[y0:y1, x0:x1] = view
-        write_asset(f"drift_classes_{tag}.jpg", small(class_map(crop, lab[ya:yb, xa:xb]), 700))
+        write_asset(f"drift_classes_{tag}.jpg", small(class_map(drift(crop, gg), lab[ya:yb, xa:xb]), 700))
     return swatch
 
 
@@ -212,36 +218,55 @@ def assets(recs, t, clf):
 # METHODS
 # ==========================================================================
 def fig_sessions(plt, recs):
-    """Photos with the neutral region outlined, and the canopy coloured by class."""
-    hide = withheld()
-    fig, axes = plt.subplots(4, 4, figsize=(6.9, 5.2))
-    fig.subplots_adjust(left=0.05, right=0.998, top=0.955, bottom=0.004, wspace=0.03, hspace=0.03)
-    W = 800
+    """One tray per variety in the four sessions, with the neutral region outlined. No classes."""
+    fig, axes = plt.subplots(2, 4, figsize=(6.9, 2.72))
+    fig.subplots_adjust(left=0.032, right=0.998, top=0.925, bottom=0.004, wspace=0.03, hspace=0.03)
     for i, p in enumerate(FIG1_TRAYS):
-        data = [S24.load_capture(recs[(p, s)]) for s in SESSIONS]
-        b = np.array([d[2]["box"] for d in data])           # one window per tray, the same in the four sessions
-        ya, yb, xa, xb = window((b[:, 0].min(), b[:, 1].max(), b[:, 2].min(), b[:, 3].max()), data[0][1].shape,
-                                aspect=data[0][1].shape[1] / data[0][1].shape[0])
         for j, s in enumerate(SESSIONS):
-            img, mask, col = data[j]
+            img, mask, _ = S24.load_capture(recs[(p, s)])
             neutral, _ = S25.reference_masks(img, mask > 0)
-            tile = small(img, W)
+            tile = small(img, 800)
             nm = cv2.resize(neutral.astype(np.uint8), tile.shape[1::-1], interpolation=cv2.INTER_AREA)
-            axes[2 * i, j].imshow(outline(tile, nm, (255, 255, 255), 4, close=9))
-            ax = axes[2 * i + 1, j]
-            if (p, s) in hide:
-                ax.imshow(np.full_like(tile, 244))
-                ax.text(0.5, 0.5, "Held-out photograph:\nclasses withheld until\nthe blind labelling ends", ha="center",
-                        va="center", fontsize=7.5, color="#c00000", transform=ax.transAxes)
-            else:
-                ax.imshow(small(class_map(img[ya:yb, xa:xb], refined(mask, col)[ya:yb, xa:xb]), W))
+            axes[i, j].imshow(outline(tile, nm, (255, 255, 255), 4, close=9))
+            bare(axes[i, j])
             if i == 0:
-                axes[0, j].set_title(s, fontsize=10)
-        axes[2 * i, 0].set_ylabel(f"{tray(p).capitalize()}: photo", fontsize=8.5)
-        axes[2 * i + 1, 0].set_ylabel(f"{tray(p).capitalize()}: classes", fontsize=8.5)
-    for ax in axes.ravel():
-        bare(ax)
+                axes[i, j].set_title(s, fontsize=10)
+        axes[i, 0].set_ylabel(tray(p).capitalize(), fontsize=9)
     save(plt, fig, "fig_sessions.jpg")
+
+
+LABEL_TRAYS = ("plant_01", "plant_02", "plant_03", "plant_04")
+
+
+def fig_label_masks(plt, recs):
+    """The saved 3-class label masks of trays 1-4, unmodified, over the photographs."""
+    from matplotlib.patches import Patch
+    fig, axes = plt.subplots(4, 4, figsize=(6.9, 5.62))
+    fig.subplots_adjust(left=0.032, right=0.998, top=0.962, bottom=0.044, wspace=0.03, hspace=0.03)
+    for i, p in enumerate(LABEL_TRAYS):
+        data = [S24.load_capture(recs[(p, s)]) for s in SESSIONS]
+        b = np.array([d[2]["box"] for d in data])               # one window per tray, the same in the four sessions
+        ya, yb, xa, xb = window((b[:, 0].min(), b[:, 1].max(), b[:, 2].min(), b[:, 3].max()), data[0][1].shape)
+        for j, s in enumerate(SESSIONS):
+            check_not_withheld(p, s)
+            img, mask, _ = data[j]
+            rel = Path("dataset") / "annotators" / paths.CLASSIFIER_ANNOTATOR / "masks"
+            own = list((paths.CLASSIFIER_CORRECTIONS / p / rel).glob(f"{recs[(p, s)]['path'].stem}*"))
+            if own and not np.array_equal(mask, cv2.imread(str(own[0]), cv2.IMREAD_UNCHANGED)):
+                raise SystemExit(f"[!] {p} {s}: the mask in use is not the file saved by the annotator")
+            ax = axes[i, j]
+            ax.imshow(small(class_map(img[ya:yb, xa:xb], mask[ya:yb, xa:xb]), 900))
+            bare(ax)
+            if not own:
+                ax.text(0.03, 0.05, "automatic", transform=ax.transAxes, fontsize=7.5, va="bottom",
+                        bbox=dict(boxstyle="square,pad=0.25", fc="white", ec="none", alpha=0.9))
+            if i == 0:
+                ax.set_title(s, fontsize=10)
+        axes[i, 0].set_ylabel(tray(p).capitalize(), fontsize=9)
+    fig.legend(handles=[Patch(fc=np.array(CLASS_RGB[c]) / 255, ec="#666666", lw=0.5, label=n) for c, n in
+                        ((S24.GREEN, "Healthy"), (S24.YELLOW, "Chlorotic"), (S24.BROWN, "Necrotic"))],
+               loc="lower center", ncol=3, frameon=False, fontsize=8.5, borderaxespad=0.1)
+    save(plt, fig, "fig_label_masks.jpg")
 
 
 LABEL_EXAMPLE = ("plant_02", "M4")
@@ -382,25 +407,78 @@ def fig_decision_regions(plt, clf, train):
     return L0
 
 
-def fig_drift_grid(plt, recs, t):
-    """One crop under the six controlled directions."""
-    img, mask, col = S24.load_capture(recs[("plant_01", "M1")])
-    ya, yb, xa, xb = densest((mask != 0).astype(np.float32) + 2 * (mask == S24.BROWN) + 2 * (mask == S24.YELLOW), 800, 1100)
-    crop = small(img[ya:yb, xa:xb], 520)
-    dirs = (("session_M2", "Towards M2"), ("session_M3", "Towards M3"), ("session_M4", "Towards M4"),
-            ("blue-yellow", "Blue to yellow"), ("green-magenta", "Magenta to green"), ("exposure", "Dark to bright"))
-    steps = (-14, -8, 0, 8, 14)
-    fig, axes = plt.subplots(6, 5, figsize=(6.9, 5.45))
-    fig.subplots_adjust(left=0.158, right=0.998, top=0.952, bottom=0.004, wspace=0.03, hspace=0.04)
+GRID_TRAY, GRID_SESSION, GRID_METHOD, GRID_DE = "plant_01", "M1", "cielab_centroid", 14
+TO_DAMAGED, TO_HEALTHY = (226, 62, 0), (0, 98, 224)
+
+
+def fig_drift_grid(plt, recs, t, clf):
+    """The six controlled directions: the two ends against the original, and the pixels that change class."""
+    from matplotlib.patches import Patch
+    check_not_withheld(GRID_TRAY, GRID_SESSION)
+    img, mask, col = S24.load_capture(recs[(GRID_TRAY, GRID_SESSION)])
+    h, w = 900, 1860
+    score = (mask != 0).astype(np.float32)
+    ya, yb, xa, xb = densest(score, h, w)
+    crop = img[ya:yb, xa:xb]
+    na, nb = densest(score[ya:yb + 1, xa:xb] + 3 * (mask[ya:yb + 1, xa:xb] > S24.GREEN), h, w // 3)[2:]   # leaves of panel a
+    c = t["capture_colour_drift"].set_index(["plant", "session"]).loc[(GRID_TRAY, GRID_SESSION)]
+    floor = cv2.cvtColor(np.float32([[[c.neutral_L, c.neutral_a, c.neutral_b]]]), cv2.COLOR_Lab2RGB)
+    floor = np.round(np.clip(floor, 0, 1) * 255).astype(np.uint8)
+    L = t["drift_severity_long"]
+    L = L[(L.plant == GRID_TRAY) & (L.session == GRID_SESSION) & (L.method == GRID_METHOD)].set_index("perturbation_id")
+
+    y0, y1, x0, x1 = col["box"]
+    full = np.zeros(mask.shape + (3,), np.uint8)
+    full[y0:y1, x0:x1] = col["crop"]
+    leaf = np.zeros(mask.shape, bool)
+    leaf[y0:y1, x0:x1] = col["pm"]
+    px, leaf = full[ya:yb, xa:xb][leaf[ya:yb, xa:xb]], leaf[ya:yb, xa:xb]
+
+    def damaged(g):
+        return clf.predict(GRID_METHOD, drift(px, g), GRID_TRAY) != S24.GREEN
+    before = damaged(np.ones(3))
+    grey = cv2.cvtColor(cv2.cvtColor(crop, cv2.COLOR_RGB2GRAY), cv2.COLOR_GRAY2RGB)
+    grey = (0.6 * grey + 0.4 * 255).astype(np.uint8)
+
+    dirs = (("session_M2", "From M1\ntowards M2"), ("session_M3", "From M1\ntowards M3"),
+            ("session_M4", "From M1\ntowards M4"), ("blue-yellow", "Bluer (−)\nto yellower (+)"),
+            ("green-magenta", "Magenta (−)\nto greener (+)"), ("exposure", "Darker (−)\nto brighter (+)"))
+    fig, axes = plt.subplots(6, 3, figsize=(6.9, 7.1))
+    fig.subplots_adjust(left=0.135, right=0.998, top=0.95, bottom=0.032, wspace=0.025, hspace=0.04)
+    strip = 150
     for i, (d, name) in enumerate(dirs):
-        for j, x in enumerate(steps):
-            g = np.ones(3) if x == 0 else gains_of(t, kind="controlled", direction=d, sign=int(np.sign(x)),
-                                                   delta_target=float(abs(x)))[1]
-            axes[i, j].imshow(drift(crop, g))
-            bare(axes[i, j])
-            if i == 0:
-                axes[i, j].set_title("Original" if x == 0 else f"{x:+d} ΔE*ab".replace("-", "−"), fontsize=9)
-        axes[i, 0].set_ylabel(name, rotation=0, ha="right", va="center", fontsize=8.5, labelpad=4)
+        found = [gains_of(t, kind="controlled", direction=d, sign=k, delta_target=float(GRID_DE)) for k in (-1, 1)]
+        bands = np.zeros((h + strip, w, 3), np.uint8)
+        for k, g in enumerate((found[0][1], np.ones(3), found[1][1])):
+            part = slice(k * (w // 3), (k + 1) * (w // 3))
+            bands[:h, part] = drift(crop[:, na:nb], g)
+            bands[h:, part] = drift(floor, g)
+        for k in (1, 2):
+            cv2.line(bands, (k * w // 3, 0), (k * w // 3, h + strip), (255, 255, 255), 9)
+        cv2.line(bands, (0, h), (w, h), (255, 255, 255), 9)
+        axes[i, 0].imshow(small(bands, 1100))
+        axes[i, 0].set_ylabel(name, rotation=0, ha="right", va="center", fontsize=8, labelpad=3)
+        for ax, (p, g) in zip(axes[i, 1:], found):
+            after = damaged(g)
+            show, tone = grey.copy(), np.zeros((len(px), 3), np.uint8)
+            tone[:] = show[leaf]
+            tone[after & ~before], tone[before & ~after] = TO_DAMAGED, TO_HEALTHY
+            show[leaf] = tone
+            ax.imshow(small(np.vstack([show, np.full((strip, w, 3), 255, np.uint8)]), 1100))
+            ax.text(0.5, 0.005, f"{L.kappa[p['id']]:+.1f} points".replace("-", "−").replace("+0.0", "0.0"), transform=ax.transAxes, ha="center",
+                    va="bottom", fontsize=8)
+    for ax in axes.ravel():
+        bare(ax)
+    for k, word in enumerate((f"−{GRID_DE}", "Original", f"+{GRID_DE}")):
+        axes[0, 0].text((k + 0.5) / 3, 1.03, word, transform=axes[0, 0].transAxes, ha="center", va="bottom", fontsize=8.5)
+    for ax, x in zip(axes[0, 1:], ("−", "+")):
+        ax.text(0.5, 1.03, f"Class changes at {x}{GRID_DE}", transform=ax.transAxes, ha="center", va="bottom", fontsize=8.5)
+    for ax, l in zip(axes[0], "abc"):
+        ax.text(0.0, 1.03, l, transform=ax.transAxes, fontweight="bold", fontsize=10, va="bottom")
+    fig.legend(handles=[Patch(fc=np.array(q) / 255, label=n) for q, n in
+                        ((TO_DAMAGED, "Healthy before, damaged after the drift"),
+                         (TO_HEALTHY, "Damaged before, healthy after the drift"))],
+               loc="lower center", ncol=2, frameon=False, fontsize=8.5, borderaxespad=0.1, bbox_to_anchor=(0.566, 0))
     save(plt, fig, "fig_drift_grid.jpg")
 
 
@@ -493,6 +571,7 @@ def fig_curves(plt, t):
 
 def fig_canopy_classes(plt, recs, t, clf):
     """The seven class maps of ONE photo, as taken and under one measured drift."""
+    check_not_withheld(DRIFT_TRAY, DRIFT_A)
     img, mask, col = S24.load_capture(recs[(DRIFT_TRAY, DRIFT_A)])
     p, g = gains_of(t, kind="measured_pair", plant=DRIFT_TRAY, pair_or_session=f"{DRIFT_A}->{DRIFT_B}")
     L = t["drift_severity_long"]
@@ -517,7 +596,7 @@ def fig_canopy_classes(plt, recs, t, clf):
             full = np.zeros(mask.shape, np.uint8)
             full[y0:y1, x0:x1] = np.repeat(np.repeat(view, k, 0), k, 1)[:y1 - y0, :x1 - x0]
             full[y0:y1, x0:x1][~col["pm"]] = 0
-            ax.imshow(class_map(img[ya:yb, xa:xb], full[ya:yb, xa:xb])[::k, ::k])
+            ax.imshow(class_map(drift(img[ya:yb, xa:xb], gg), full[ya:yb, xa:xb])[::k, ::k])
             s0 = L.S[m] - L.kappa[m]
             txt = f"{s0:.1f} %" if half == 0 else f"{L.S[m]:.1f} % ({L.kappa[m]:+.1f})"
             ax.set_title(f"{ {'m1_centroid': 'M1-referenced'}.get(m, NAME[m])}: {txt}", fontsize=7.5)
@@ -577,10 +656,11 @@ def make_all(t):
     train = S24.training_pixels(verbose=False)
     clf = S24.build(verbose=False)
     fig_sessions(plt, recs)
+    fig_label_masks(plt, recs)
     fig_mask_labels(plt, recs)
     fig_reference_points(plt, recs)
     L0 = fig_decision_regions(plt, clf, train)
-    fig_drift_grid(plt, recs, t)
+    fig_drift_grid(plt, recs, t, clf)
     fig_floor_colour(plt, t)
     fig_motivation(plt, t)
     fig_curves(plt, t)

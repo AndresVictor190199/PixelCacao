@@ -11,7 +11,15 @@ The per-file list with size and SHA-256 is
 python tools/make_manifest.py
 ```
 
-## In the repository
+> **State of this repository since 2026-10-26**: `data/`, `raw_data/` and
+> `deliverables/` are no longer in the working tree. They are still in the
+> git history and come back with
+> `git restore --source 60c35f7 -- data raw_data deliverables`.
+> The tables below describe them as they are once restored. The RGB paper
+> (scripts 24-26) does not use them: it reads the 32 JPGs of
+> `hsv_hgb_v2_classifier/plant_dataset/`, which are local only.
+
+## In the repository (data/, raw_data/: in its history)
 
 | folder | content | files | size |
 |---|---|---|---|

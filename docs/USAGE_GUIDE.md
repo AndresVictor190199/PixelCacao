@@ -40,7 +40,8 @@ separately: the PyTorch wheel carries its own runtime.
 needed for the `sam2` method and for scripts 12 and 22 (which feed the
 severity scripts 19-21), so a full reproduction needs it.
 
-**Data and checkpoints**: see [DATA_MANIFEST.md](DATA_MANIFEST.md) — what
+**Data and checkpoints**: `data/` and `raw_data/` must be restored from the
+git history first. See [DATA_MANIFEST.md](DATA_MANIFEST.md) — what
 comes with the repository, what has to be downloaded, and the SHA-256 of
 every file.
 
@@ -61,7 +62,11 @@ cd pipeline
 python run_all.py
 ```
 
-`run_all.py` runs the 35 steps below as separate processes, in dependency
+For the RGB paper alone (scripts 24-26), `python run_all.py --stage F` is
+enough and needs none of the raw data, only the local folders of
+`hsv_hgb_v2_classifier/`.
+
+`run_all.py` runs the steps below as separate processes, in dependency
 order, and appends the duration of each to `pipeline/outputs/run_log.txt`.
 If a step fails it stops and tells you how to resume:
 

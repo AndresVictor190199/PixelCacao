@@ -42,6 +42,9 @@ def sha256(path, chunk=1 << 22):
 
 
 def main():
+    if not (ROOT / "data").is_dir():
+        raise SystemExit("[!] data/ is not here (docs/DATA_MANIFEST.md says how to restore it); "
+                         "the committed manifest was left as it is")
     rows = []
     for name, folder, pattern in SETS:
         files = sorted(p for p in folder.glob(pattern) if p.is_file())

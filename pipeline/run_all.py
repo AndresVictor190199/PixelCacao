@@ -8,6 +8,11 @@ to the figures of the extended abstract, in dependency order:
     python run_all.py --list          only print the numbered steps
     python run_all.py --from 14       resume from step 14 (after a failure)
     python run_all.py --only 20 21    run only those steps
+    python run_all.py --stage F       run only the steps of one stage
+
+Stages A-E need data/, raw_data/, models/ and deliverables/, which are not in
+this repository (docs/DATA_MANIFEST.md says how to restore them). Stage F does
+not use them: it needs the local folders of hsv_hgb_v2_classifier/.
 
 Each step is one script run as a separate process (the same command you
 would type by hand, see README.md), so a step that fails stops the run and
@@ -102,6 +107,22 @@ def build_steps():
     return steps
 
 
+def missing_inputs(stages):
+    """Input folders that the chosen stages need and that are not there."""
+    need = []
+    if stages & set("ABCD"):
+        need += [ROOT / "data"]
+    if stages & set("ABC"):
+        need += [ROOT / "models"]
+    if stages & set("BC"):
+        need += [ROOT / "raw_data"]
+    if "E" in stages:
+        need += [ROOT / "deliverables"]
+    if "F" in stages:
+        need += [ROOT / "hsv_hgb_v2_classifier" / d for d in ("plant_dataset", "masks_3class", "outputs", "models")]
+    return [p.relative_to(ROOT).as_posix() + "/" for p in need if not p.is_dir()]
+
+
 def label(script, args):
     return " ".join([Path(script).name] + args)
 
@@ -113,6 +134,7 @@ def main():
     ap.add_argument("--from", dest="start", type=int, default=1,
                     help="first step to run (1-based)")
     ap.add_argument("--only", type=int, nargs="+", help="run only these steps")
+    ap.add_argument("--stage", nargs="+", choices=list("ABCDEF"), help="run only these stages")
     a = ap.parse_args()
 
     steps = build_steps()
@@ -122,7 +144,14 @@ def main():
         return
 
     chosen = [i for i in range(1, len(steps) + 1)
-              if (i in a.only if a.only else i >= a.start)]
+              if (i in a.only if a.only else i >= a.start)
+              and (not a.stage or steps[i - 1][0] in a.stage)]
+    if not chosen:
+        raise SystemExit("[!] no step matches those options (see --list)")
+    missing = missing_inputs({steps[i - 1][0] for i in chosen})
+    if missing:
+        raise SystemExit("[!] missing inputs: " + ", ".join(missing) + "\n    See docs/DATA_MANIFEST.md, "
+                         "or run only the RGB paper with --stage F")
     log_path = BASE / "outputs" / "run_log.txt"
     log_path.parent.mkdir(parents=True, exist_ok=True)
 

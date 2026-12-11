@@ -4,9 +4,9 @@ build_pdfs.py
 Builds the Plant Methods planning PDFs (revision 2) and the annotator guide
 from the HTML templates in this folder:
 
-    plan_rev2.template.html          -> ../../Plant Methods paper plan and manuscript structure (rev 2).pdf
-    work_summary_rev2.template.html  -> ../../Plant Methods paper work summary for co-authors (rev 2).pdf
-    annotator_guide.template.html    -> ../../Grid-point labelling guide for annotators.pdf
+    plan_rev2.template.html          -> plan_rev2.pdf          paper plan and manuscript structure
+    work_summary_rev2.template.html  -> work_summary_rev2.pdf  work summary for co-authors
+    annotator_guide.template.html    -> annotator_guide.pdf    grid-point labelling guide
 
 Every number taken from the analysis is read from the result tables (so the
 PDFs can be rebuilt after script 25 is re-run, e.g. with the bench-test
@@ -14,7 +14,7 @@ gains): `{{name}}` placeholders are filled from pipeline/outputs/rgb_drift/
 and hsv_hgb_v2_classifier/outputs/. The timeline is drawn here (`{{GANTT}}`).
 The HTML is printed by headless Microsoft Edge (or Chrome).
 
-Usage:  py docs/paper/build_pdfs.py
+Usage:  py docs/paper/planning/build_pdfs.py
 """
 
 import csv
@@ -23,17 +23,16 @@ import os
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent.parent
+ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "pipeline"))
 import paths  # noqa: E402
 
 T = paths.rgb_drift("tables")
-OUT_NAMES = {"plan_rev2": "Plant Methods paper plan and manuscript structure (rev 2).pdf",
-             "work_summary_rev2": "Plant Methods paper work summary for co-authors (rev 2).pdf",
-             "annotator_guide": "Grid-point labelling guide for annotators.pdf"}
+DOCUMENTS = ("plan_rev2", "work_summary_rev2", "annotator_guide")
 BROWSERS = [r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
             r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
             r"C:\Program Files\Google\Chrome\Application\chrome.exe"]
@@ -226,20 +225,28 @@ def print_pdf(html, pdf):
     exe = next((b for b in BROWSERS if os.path.exists(b)), None)
     if exe is None:
         raise SystemExit("[!] Neither Edge nor Chrome found")
-    tmp = pdf.with_suffix(".tmp.pdf")
+    tmp = html.with_suffix(".pdf")
+    tmp.unlink(missing_ok=True)
     subprocess.run([exe, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
                     "--allow-file-access-from-files", f"--print-to-pdf={tmp}", html.as_uri()],
                    check=True, capture_output=True, timeout=180)
-    if not tmp.exists() or tmp.stat().st_size < 10_000:
+    size = -1                                    # Edge may return before another process has written the file
+    for _ in range(60):
+        now = tmp.stat().st_size if tmp.exists() else 0
+        if now >= 10_000 and now == size:
+            break
+        size = now
+        time.sleep(1)
+    else:
         raise SystemExit(f"[!] {exe} did not write {tmp}")
     tmp.replace(pdf)
 
 
 def main():
     v = values()
-    for name, pdf_name in OUT_NAMES.items():
+    for name in DOCUMENTS:
         html = render(name, v)
-        pdf = ROOT / pdf_name
+        pdf = HERE / f"{name}.pdf"
         print_pdf(html, pdf)
         print(f"[OK] {pdf}  ({pdf.stat().st_size / 1024:.0f} KB)")
 

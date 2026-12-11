@@ -2732,7 +2732,7 @@ In the monthly reports the pipeline's "plants" are called **GAVETAS**
 Trigger: the Dec 2-3 plan for a Plant Methods methodology paper (colour
 drift robustness of proximal RGB severity scoring) was checked against this
 repository. Findings that changed the plan (all in the rev 2 planning PDFs,
-built by `docs/paper/build_pdfs.py`):
+built by `docs/paper/planning/build_pdfs.py`):
 
 1. **Table 1 was already here**: plant_01-05 Nacional (0, 0.5, 1.0, 1.5,
    3.0 mg/L), plant_06-08 CCN51 (0, 1.5, 3.0). The manual labels cover
@@ -2946,8 +2946,8 @@ Why:
 - The F1 dialog of the window now shows the rule and the sheets. Qt's
   Markdown drops images with empty alt text, so every sheet has an alt text.
 
-**Guide.** "Grid-point labelling guide for annotators.pdf" (9 pages),
-built by `docs/paper/build_pdfs.py` from `annotator_guide.template.html`.
+**Guide.** `docs/paper/planning/annotator_guide.pdf` (9 pages), built by
+`docs/paper/planning/build_pdfs.py` from `annotator_guide.template.html`.
 It covers what is labelled (8 photos, 1,020 points per annotator), the
 rule, the meeting agenda, setup, the step-by-step commands, the window and
 keys, the rules during held-out labelling, troubleshooting and the
@@ -2999,3 +2999,27 @@ read the manuscript. The earlier Fig. 1 showed the automatic classes of two
 of those photos (plant_06 M2 and M4). They are now withheld, and they come
 back by themselves when three annotators have submitted the six photos and
 the intra-rater repeat is submitted too.
+
+## Real label masks in the figures, visible drift, repository order (2026-12-11)
+
+**Class maps.** The class maps of the manuscript were the saved masks, but
+painted in flat colours on a faded grey photo, so they looked like drawings.
+They are now painted on the real photograph with the function and colours of
+the labelling tool (`color_utils.tint`). New figure `fig_label_masks`: the 16
+masks of trays 1-4 as saved (15 corrected by the annotator, plant_03 M3
+automatic), before the chroma rule; the build stops if a mask differs from
+the annotator's file. `fig_sessions` is now photographs only: it had shown
+tray 1 after the chroma rule, which is not the file the annotator saved.
+The "withheld" panels are gone; `check_not_withheld()` stops the build if a
+figure would show the classes of a held-out photograph.
+
+**Drift figure.** At 14 dE*ab the shift is hard to see on leaves. The figure
+now compares the same leaves side by side at -14, 0 and +14, with the floor
+colour under the same gains, and marks the pixels that change between healthy
+and damaged (CIELAB centroid).
+
+**Repository.** Planning documents moved from the root and `docs/paper/` to
+`docs/paper/planning/`, with short names. README, DATA_MANIFEST and
+USAGE_GUIDE now say that `data/`, `raw_data/` and `deliverables/` are only in
+the git history and how to restore them. `run_all.py` has `--stage` and
+checks the input folders before starting. No result file or number changed.

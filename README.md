@@ -6,6 +6,15 @@ above potted plants). 8 plants × 4 field missions, within project LUAS-EPN
 (PIM-24-01, ATA-RG group, Escuela Politécnica Nacional, Ecuador): cadmium
 applied to the soil, chlorophyll response read through reflectance.
 
+The repository holds two lines of work on the same photographs:
+
+1. **Multispectral framework** (`pipeline/` 01-23): indices, masks and
+   severity. Its results are in `pipeline/outputs/`; its raw inputs are not
+   in this repository any more (see *What is not here*).
+2. **RGB paper for *Plant Methods*** (`hsv_hgb_v2_classifier/`, `pipeline/`
+   24-26, `docs/paper/`): how much colour drift changes RGB severity scores.
+   The manuscript is [docs/paper/manuscript/manuscript.pdf](docs/paper/manuscript/manuscript.pdf).
+
 | plant | variety | Cd dose (mg/L) | | mission | date | data |
 |---|---|---|---|---|---|---|
 | plant_01 | Nacional | 0 (control) | | M1 | 2026-07-06 | 4 MS bands + RGB |
@@ -26,24 +35,35 @@ order. Then:
 | [docs/METRICS_REPORT.md](docs/METRICS_REPORT.md) | what each metric means, how it is computed and what it gave |
 | [docs/DEVELOPMENT_LOG.md](docs/DEVELOPMENT_LOG.md) | *why* every methodological decision was taken — the full history (22 rounds + revisions) |
 | [docs/DATA_MANIFEST.md](docs/DATA_MANIFEST.md) | which data come with the repo, what to download, SHA-256 of every input |
+| [docs/paper/README.md](docs/paper/README.md) | the Plant Methods paper: manuscript, figures, planning documents, how to build them |
+| [hsv_hgb_v2_classifier/README.md](hsv_hgb_v2_classifier/README.md) | the 3-class labelling framework: masks, classifier, labelling windows |
 | [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md) | the clean re-run and how its outputs compare with the earlier ones |
 
 ---
 
-## Reproduce everything
+## Reproduce
+
+**RGB paper** (stage F; needs the local folders of `hsv_hgb_v2_classifier/`):
 
 ```powershell
-pip install -r requirements.txt                       # + torch cu128, see docs/USAGE_GUIDE.md
-# put the two SAM2 checkpoints in models/              (docs/DATA_MANIFEST.md)
-cd pipeline
-python run_all.py
+pip install -r requirements.txt
+python pipeline/run_all.py --stage F          # tables and figures of scripts 24-26
+python docs/paper/build_manuscript.py         # the manuscript
 ```
 
-`run_all.py` runs every step below in dependency order (≈ 100 min on an
-RTX 5060 laptop, most of it building the 24 reflectance cubes the first
-time), logs each step's duration to `pipeline/outputs/run_log.txt`, stops
-at the first failure and resumes with `--from N`. `--list` prints the
-steps.
+**Multispectral framework** (stages A-E; needs the raw data back first):
+
+```powershell
+git restore --source 60c35f7 -- data raw_data deliverables   # 147 files, from the history
+# put the two SAM2 checkpoints in models/     (docs/DATA_MANIFEST.md); torch cu128: docs/USAGE_GUIDE.md
+python pipeline/run_all.py
+```
+
+`run_all.py` runs the steps in dependency order (A-E ≈ 100 min on an RTX
+5060 laptop, most of it building the 24 reflectance cubes the first time),
+logs each duration to `pipeline/outputs/run_log.txt`, stops at the first
+failure and resumes with `--from N`. `--list` prints the steps. It says
+which input folder is missing before it starts.
 
 Requirements: Python 3.14, the packages of `requirements.txt`, exiftool
 (found via the `EXIFTOOL` environment variable, the PATH, or
@@ -54,40 +74,49 @@ Requirements: Python 3.14, the packages of `requirements.txt`, exiftool
 ## Repository structure
 
 ```
-Chlorophyll-Image-Analysis/
+PixelCacao/
 ├── README.md                  this file
 ├── CLAUDE.md                  brief + rules for Claude Code sessions
 ├── requirements.txt
 ├── docs/                      usage guide, metrics report, development log, data manifest
-├── data/                      INPUT: plant_XX/visit_YYYY-MM-DD/ (4 TIFF + JPG;
-│                              visit_2026-08-04 has only the JPG, created by script 22)
-├── raw_data/                  SD-card copies; only Mission4_.../DJI_202608041126_001/ is versioned
-├── models/                    SAM2 checkpoints                       ◄ not versioned (download)
-├── deliverables/
-│   └── extended_abstract/     make_figures.py + the 3 figures of the abstract
+│   └── paper/                 Plant Methods paper (own README)
+│       ├── manuscript/        template, references, figures, PDF
+│       └── planning/          plan, summary for co-authors, guide for annotators
+├── hsv_hgb_v2_classifier/     3-class RGB labelling framework (own README)
+│   ├── *.py                   automatic masks, colour classifier, two labelling windows
+│   ├── grid_points/           blind reference points: point sets, strata, example selection
+│   └── plant_dataset/ masks_3class/ models/ outputs/        ◄ local only, not versioned
 ├── tools/
 │   ├── make_manifest.py       writes docs/data_manifest.csv (sizes + SHA-256)
-│   └── sam_labeler/           interactive SAM2 labelling GUI (PySide6), not part of the pipeline
+│   └── sam_labeler/           2-class SAM2 labelling window (PySide6), not part of the pipeline
 └── pipeline/
     ├── paths.py               ← SINGLE source of paths. Start reading here.
     ├── run_all.py             ← reproduces every result, in order
     ├── run_pipeline.py        ← cubes + indices for one mask method
-    ├── 01..23_*.py            libraries and analyses (table below)
+    ├── 01..26_*.py            libraries and analyses (table below)
     ├── palette.py             colour maps of the value figures
     ├── test_*.py              point diagnostics of one capture
     └── outputs/
-        ├── cubes/             24 reflectance cubes, shared by all methods ◄ not versioned (regenerated)
         ├── spectral/ exg/ sam2/   one identical set per mask method:
         │                          pixels/ maps/ tables/ figures/
         ├── segmentation/      comparison BETWEEN methods: masks/ (npz), tables/, figures/
         ├── color_severity/              script 19
         ├── baseline_severity_m1/        script 20  — by group (Nacional / CCN51)
         ├── gndvi_baseline_severity_m1/  script 21  — by group
-        ├── color_palette_analysis/      script 23  — yellow→brown range and dominant colours
-        ├── rgb_drift/         scripts 24-25 — RGB classifiers, colour-drift sensitivity, MDC95
+        ├── rgb_drift/         scripts 24-26 — RGB classifiers, drift sensitivity, MDC95
         ├── diagnostics/       test_full_diagnostic.py
         └── run_log.txt        durations of the last run_all.py
 ```
+
+### What is not here
+
+| folder | why | how to get it |
+|---|---|---|
+| `data/`, `raw_data/`, `deliverables/` | deleted from the tree on 2026-10-26 | `git restore --source 60c35f7 -- data raw_data deliverables` |
+| `models/` | SAM2 checkpoints, over GitHub's 100 MB limit | download, see [docs/DATA_MANIFEST.md](docs/DATA_MANIFEST.md) |
+| `pipeline/outputs/cubes/` | 24 cubes, 3.7 GB | rebuilt by the first step of `run_all.py` |
+| `pipeline/outputs/color_palette_analysis/` | never committed | written by script 23 |
+| photos, masks and models of `hsv_hgb_v2_classifier/` | local only | on the project computer; keep a backup |
 
 **The reflectance cube does not depend on the mask**, so it lives apart and
 is reused: trying another segmentation method never touches the raw TIFFs
@@ -170,7 +199,7 @@ shadow — right for canopy area, not for averaging leaf indices.
 
 ## Known traps
 
-- `data/` is a **sibling** of `pipeline/`, not a subfolder. Use
+- `data/` (when restored) is a **sibling** of `pipeline/`, not a subfolder. Use
   `paths.DATA`, never a relative `"data/..."`.
 - Numbered scripts cannot be `import`ed normally (a module name cannot
   start with a digit). They are loaded with the `_import()` helper by file

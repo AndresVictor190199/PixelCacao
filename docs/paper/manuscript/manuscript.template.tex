@@ -159,7 +159,7 @@ Session & Date (2026) & Light source & ISO & Aperture & Exposure comp. (EV)\\
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_sessions.jpg}
-\caption{Photographs and leaf classes of two control trays in the four sessions. Both trays received no cadmium: tray 1 is Nacional and tray 6 is CCN51. Upper row of each tray: full photograph as written by the camera, with the concrete floor region used as neutral reference outlined in white. Lower row: the canopy with every leaf pixel coloured by class (healthy, green; chlorotic, yellow; necrotic, brown). Classes of tray 1 are the training labels; classes of tray 6 are automatic. \pending{the classes of the two held-out photographs of tray 6 appear by themselves when the blind labels are finished}}\label{fig:sessions}
+\caption{Photographs of two control trays in the four sessions. Both trays received no cadmium: tray 1 is Nacional and tray 6 is CCN51. Photographs are shown as written by the camera, with the concrete floor region used as neutral reference outlined in white.}\label{fig:sessions}
 \end{figure}
 
 \subsection*{Leaf mask}
@@ -168,14 +168,20 @@ All classifiers were applied inside the same leaf mask, so that differences betw
 
 \subsection*{Training labels}
 
-One annotator corrected the class masks of 15 photographs of trays 1--4, assigning each leaf pixel to healthy, chlorotic or necrotic tissue. The correction did not start from a blank image but from the output of a hue rule (the first classifier in Table~\ref{tab:classifiers}). One refinement was then applied by rule: pixels labelled chlorotic whose CIELAB chroma was below 40 were relabelled necrotic, because dull cream, beige and olive tissue is dry rather than yellowing (Fig.~\ref{fig:masklabels}d--f).
+One annotator corrected the class masks of 15 photographs of trays 1--4, assigning each leaf pixel to healthy, chlorotic or necrotic tissue (Fig.~\ref{fig:labels}). The correction did not start from a blank image but from the output of a hue rule (the first classifier in Table~\ref{tab:classifiers}). One refinement was then applied by rule: pixels labelled chlorotic whose CIELAB chroma was below 40 were relabelled necrotic, because dull cream, beige and olive tissue is dry rather than yellowing (Fig.~\ref{fig:masklabels}d--f).
 
 Most of each label comes from the rules. Over the 15 photographs, the annotator changed the class of @@LBL_ANN@@\,\% of the leaf pixels, at most @@LBL_MAX@@\,\% in one photograph and none in @@LBL_NONE@@. The chroma rule then changed @@LBL_CHR@@\,\%, always from chlorotic to necrotic, which does not alter severity. The boundary between healthy and damaged tissue in the labels is therefore close to that of the hue rule.
 
 \begin{figure}[!htbp]
 \centering
+\includegraphics[width=\textwidth]{figures/fig_label_masks.jpg}
+\caption{Corrected class masks of trays 1--4 over their photographs. Each leaf pixel carries the class saved by the annotator, before the chroma rule, in the colours of the labelling tool. The mask of tray 3 in session M3 is the automatic one; it was not corrected and was not used for training.}\label{fig:labels}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
 \includegraphics[width=\textwidth]{figures/fig_mask_labels.jpg}
-\caption{Leaf mask and training labels. \textbf{a}--\textbf{c} Detail of tray 3 in session M3: photograph, contour of the first step and contour after SAM~2.1. \textbf{d}--\textbf{f} Detail of tray 2 in session M4: output of the hue rule, the same after the annotator's correction, and the final label after the chroma rule (healthy, green; chlorotic, yellow; necrotic, brown). In this photograph the annotator changed @@LBL_EX_ANN@@\,\% of the leaf pixels and the chroma rule @@LBL_EX_CHR@@\,\%. The details are the areas with most changes.}\label{fig:masklabels}
+\caption{Leaf mask and training labels. \textbf{a}--\textbf{c} Detail of tray 3 in session M3: photograph, contour of the first step and contour after SAM~2.1. \textbf{d}--\textbf{f} Detail of tray 2 in session M4: output of the hue rule, the same after the annotator's correction, and the final label after the chroma rule (healthy, green; chlorotic, yellow; necrotic, orange). In this photograph the annotator changed @@LBL_EX_ANN@@\,\% of the leaf pixels and the chroma rule @@LBL_EX_CHR@@\,\%. The details are the areas with most changes.}\label{fig:masklabels}
 \end{figure}
 
 These labels are thus mostly made by rules. We use them to fit classifiers and never to score them, since a score against them would reward agreement with the rule. Accuracy is measured only against the independent reference described below.
@@ -228,7 +234,7 @@ M1-referenced centroid & $L^*$, $a^*$, $b^*$ & Nearest class mean, with the mean
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_decision_regions.pdf}
-\caption{Classes that each classifier gives to a colour. \textbf{a} Regions of the $a^*$--$b^*$ plane that hold the densest 80\,\% of the training pixels of each class. \textbf{b}--\textbf{h} Class given to each colour at $L^*=@@REGION_L@@$, the median of the training pixels (healthy, green; chlorotic, yellow; necrotic, brown), with the regions of \textbf{a} as black lines. Grey: colours outside sRGB. Panel \textbf{h} uses the M1 reference of tray 1.}\label{fig:regions}
+\caption{Classes that each classifier gives to a colour. \textbf{a} Regions of the $a^*$--$b^*$ plane that hold the densest 80\,\% of the training pixels of each class. \textbf{b}--\textbf{h} Class given to each colour at $L^*=@@REGION_L@@$, the median of the training pixels (healthy, green; chlorotic, yellow; necrotic, orange), with the regions of \textbf{a} as black lines. Grey: colours outside sRGB. Panel \textbf{h} uses the M1 reference of tray 1.}\label{fig:regions}
 \end{figure}
 
 \subsection*{Colour drift model}
@@ -256,7 +262,7 @@ The blue tarpaulin was evaluated as an alternative. Its red channel is nearly bl
 
 Three groups of drifts were applied to all 32 photographs:
 \begin{enumerate}
-\item \textit{Controlled drifts} (84). Six directions of gain change, each in both senses and at seven sizes from 2 to 14~$\dE$ on the neutral reference. Three directions are the mean shifts of the floor from M1 to M2, M3 and M4. Two are brightness-neutral axes, blue--yellow and green--magenta. The last one is exposure, with equal gains in all channels (Fig.~\ref{fig:grid}).
+\item \textit{Controlled drifts} (84). Six directions of gain change, each in both senses and at seven sizes from 2 to 14~$\dE$ on the neutral reference. Three directions are the mean shifts of the floor from M1 to M2, M3 and M4. Two are brightness-neutral axes, blue--yellow and green--magenta. The last one is exposure, with equal gains in all channels. Even at 14~$\dE$ the shift is easier to see on the floor than on the leaves, yet it moves many leaf pixels from one class to another (Fig.~\ref{fig:grid}).
 \item \textit{Measured drifts} (96). For every tray and every ordered pair of its sessions, the gains that carry the floor colour of the first session to that of the second. Each was also split into an exposure part (the geometric mean of the three gains) and a white-balance part (the remainder).
 \item \textit{Comparison drifts}. The same 96 pairs measured on the tarpaulin, and 32 drifts of single photographs from the median floor colour of M1.
 \end{enumerate}
@@ -264,7 +270,7 @@ Three groups of drifts were applied to all 32 photographs:
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_drift_grid.jpg}
-\caption{Controlled drifts on one detail of a photograph (tray 1, session M1). Each row is one direction of gain change and each column one size, as colour shift of the neutral reference. Seven sizes per sense were applied; two are shown. All images except the central column are simulated.}\label{fig:grid}
+\caption{Controlled drifts at the largest size, $\pm14$~$\dE$ on the neutral reference (tray 1, session M1). Each row is one direction of gain change. \textbf{a} The same leaves under the negative drift, as taken, and under the positive drift; the strip below is the concrete floor colour under the same gains. \textbf{b}, \textbf{c} Leaf pixels that change between healthy and damaged (chlorotic or necrotic) under each drift, over a grey copy of a wider area. The classifier is the CIELAB centroid, one of the more sensitive. Numbers are the change in severity of the whole photograph. Drifted images are simulated.}\label{fig:grid}
 \end{figure}
 
 \subsection*{Drift sensitivity and minimum detectable change}
@@ -370,7 +376,7 @@ Classifier & Colour $\beta$ [95\,\% CI] & Exposure & All drift [95\,\% CI] & WB 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_canopy_classes.jpg}
-\caption{Class maps of the seven classifiers on the same plants (tray 6, session M1). \textbf{a} Photograph as taken. \textbf{b} The same photograph with the drift measured on the floor between M1 and M4 of this tray (@@DR_DE@@~$\dE$), simulated. Percentages are severities, with the change in points in brackets; they come from the 20\,000 sampled pixels. This pair has one of the largest drifts of the study and was chosen to make the effect visible. Healthy, green; chlorotic, yellow; necrotic, brown.}\label{fig:canopy}
+\caption{Class maps of the seven classifiers on the same plants (tray 6, session M1). \textbf{a} Photograph as taken. \textbf{b} The same photograph with the drift measured on the floor between M1 and M4 of this tray (@@DR_DE@@~$\dE$), simulated. Percentages are severities, with the change in points in brackets; they come from the 20\,000 sampled pixels. This pair has one of the largest drifts of the study and was chosen to make the effect visible. Healthy, green; chlorotic, yellow; necrotic, orange.}\label{fig:canopy}
 \end{figure}
 
 The response depended on the direction of the drift (Fig.~\ref{fig:curves}). A shift towards magenta raised the severity of every classifier, by a median of @@MAG_MIN@@ to @@MAG_MAX@@ points at 14~$\dE$, and a shift towards green lowered it by @@GRN_MIN@@ to @@GRN_MAX@@ points. Along the blue--yellow axis, the first group stayed within @@BY_LOW_MAX@@ points. The directions seen in our sessions lay between these cases. At 14~$\dE$, the warm direction of M4 raised the severity of the first group by @@M4_LOW_MIN@@ to @@M4_LOW_MAX@@ points, and the bluer direction of M3 lowered it by @@M3_LOW_MIN@@ to @@M3_LOW_MAX@@ points.

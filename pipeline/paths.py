@@ -45,16 +45,16 @@ no loose mkdir is needed in each script.
 from pathlib import Path
 
 BASE = Path(__file__).parent          # pipeline/
-ROOT = BASE.parent                    # Chlorophyll_Image_Analysis/
+ROOT = BASE.parent                    # repository root
 
-# --- input ---
+# --- input (not in this repository: see docs/DATA_MANIFEST.md) ---
 DATA = ROOT / "data"                  # data/plant_XX/visit_YYYY-MM-DD/
 RAW_DATA = ROOT / "raw_data"          # original copies of the SD card
 MODELS = ROOT / "models"              # SAM2 checkpoints
 DELIVERABLES = ROOT / "deliverables"  # html/pdf reports
 
 # --- 3-class RGB classifier (hsv_hgb_v2_classifier/, self-contained) ---
-# Scripts 24-25 READ its photos, masks and colour model; nothing here writes
+# Scripts 24-26 READ its photos, masks and colour model; nothing here writes
 # inside that folder. Its photos are the same 32 RGB JPGs as data/.
 CLASSIFIER = ROOT / "hsv_hgb_v2_classifier"
 CLASSIFIER_PHOTOS = CLASSIFIER / "plant_dataset"          # plant_XX/visit_YYYY-MM-DD/*.JPG

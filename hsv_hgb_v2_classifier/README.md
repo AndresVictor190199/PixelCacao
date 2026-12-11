@@ -197,7 +197,7 @@ py grid_point_labeler.py atlas                  # example sheets from grid_point
 
 The agreed class rule is `grid_points/criteria.md` (F1 in the window shows it with
 the example sheets). The annotator guide for the team is
-`docs/paper/annotator_guide.template.html`, printed by `docs/paper/build_pdfs.py`.
+`docs/paper/planning/annotator_guide.template.html`, printed by `docs/paper/planning/build_pdfs.py`.
 
 - **Which photos**: `grid_points/heldout_images.txt` (boxes 5-8; a proposal
   until Victor confirms it) and `grid_points/calibration_images.txt` (boxes
