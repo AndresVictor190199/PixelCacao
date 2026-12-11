@@ -2952,3 +2952,50 @@ It covers what is labelled (8 photos, 1,020 points per annotator), the
 rule, the meeting agenda, setup, the step-by-step commands, the window and
 keys, the rules during held-out labelling, troubleshooting and the
 example sheets.
+
+## Script 26 (paired comparison), label provenance and manuscript figures (2026-12-11)
+
+**Full re-run of script 25** (all 32 photos, 2026-12-10). Six classifiers
+give identical tables. The SVM differs by at most 0.075 points in single
+severities; its MDC95 (3.48) is the same and its CIs move by < 0.01. No
+exceedance flag changes and every number of the manuscript is the same. The
+committed tables were kept. Limited processor threads are the probable
+cause (not tested).
+
+**`26_classifier_comparison.py`** (stage F, reads only the tables of 25).
+Script 25 compared the classifiers by looking at whether their CIs overlap,
+which is weaker than the interval of the paired difference, because all
+classifiers see the same trays and drifts. Same 8-tray resample for every
+classifier, 5000 resamples, seed 20261209.
+- Between groups: every centroid has a higher MDC95 than every member of the
+  first group, +3.3 to +7.0 points, 7-8 of 8 trays.
+- Inside the first group there IS an order: Gaussian mixture < SVM < HGB v2
+  < hue rule, but by 0.2-1.5 points. This replaces "no order is claimed
+  inside the first tier" (entry of 2026-12-09).
+- The three centroids are not separated by MDC95.
+- Median M1->M4 change of the Nacional trays over MDC95: 12-20 in the first
+  group, 5-7 in the centroids. CCN51: 0.9-1.5.
+- Exploratory: decided after seeing the results, 21 unadjusted pairs.
+
+**How much of the training labels is manual.** `24_*.py` now also writes
+`training_label_changes.csv`. Inside the corrected contours, the annotator
+changed the class of 0.63 % of the leaf pixels with respect to the hue rule
+(maximum 3.7 % in plant_04 M2; 0 in the M3 photos of plants 01, 02 and 04).
+The chroma rule then changed 6.7 %, always chlorotic -> necrotic, which does
+not move severity. Consequence for the paper: Gaussian mixture, SVM and HGB
+v2 learn a healthy/damaged boundary that is nearly the hue rule's, so the
+similarity of the first group is largely inherited. The Methods and the
+Discussion now say it with these numbers.
+
+**Manuscript figures.** `docs/paper/manuscript_figures.py` makes the 11
+figures from photos, masks and tables; `docs/paper/manuscript/figures/tikz/`
+has the 5 TikZ diagrams, whose numbers are also filled from the tables.
+`build_manuscript.py` runs both. Floats are placed beside the text (the
+double-spaced class option used to send them after the references), and
+line numbers now follow the text lines.
+
+**Blinding.** VB, GD and SV will label the six held-out photos and will also
+read the manuscript. The earlier Fig. 1 showed the automatic classes of two
+of those photos (plant_06 M2 and M4). They are now withheld, and they come
+back by themselves when three annotators have submitted the six photos and
+the intra-rater repeat is submitted too.

@@ -146,8 +146,8 @@ def diagnostics():
 
 def rgb_drift(sub=None):
     """
-    outputs/rgb_drift/ -- scripts 24-25 (RGB severity classifiers, colour
-    drift sensitivity and MDC95). `sub` accepts "tables" or "figures".
+    outputs/rgb_drift/ -- scripts 24-26 (RGB severity classifiers, colour
+    drift sensitivity and MDC95, paired comparison). `sub` accepts "tables" or "figures".
     """
     p = OUTPUTS / "rgb_drift"
     if sub:

@@ -1,0 +1,22 @@
+method_a,method_b,groups,beta_diff,beta_diff_ci_low,beta_diff_ci_high,beta_trays_higher,mdc95_diff,mdc95_diff_ci_low,mdc95_diff_ci_high,mdc95_trays_higher
+gaussian_mixture,rbf_svm,within first group,0.0107,0.0008,0.0213,5,0.812,0.307,1.157,8
+gaussian_mixture,hgb_v2,within first group,0.0188,0.0054,0.0332,6,1.052,0.485,1.435,8
+gaussian_mixture,hsv_hue_rule,within first group,0.0428,0.0213,0.0669,8,1.492,0.79,1.975,8
+gaussian_mixture,ycbcr_centroid,between groups,0.1931,0.1682,0.2216,8,4.76,3.881,5.72,8
+gaussian_mixture,cielab_centroid,between groups,0.2216,0.19,0.2533,8,5.622,4.71,6.486,8
+gaussian_mixture,m1_centroid,between groups,0.2847,0.2347,0.3325,8,6.968,5.286,8.48,8
+rbf_svm,hgb_v2,within first group,0.0081,0.0044,0.012,8,0.24,0.051,0.427,5
+rbf_svm,hsv_hue_rule,within first group,0.0321,0.0199,0.0457,8,0.679,0.392,0.961,8
+rbf_svm,ycbcr_centroid,between groups,0.1823,0.1543,0.2102,8,3.948,2.815,5.066,8
+rbf_svm,cielab_centroid,between groups,0.2109,0.1709,0.2509,8,4.809,3.631,6.054,8
+rbf_svm,m1_centroid,between groups,0.274,0.2147,0.3299,8,6.156,4.328,8.053,8
+hgb_v2,hsv_hue_rule,within first group,0.024,0.015,0.0341,8,0.439,0.188,0.688,8
+hgb_v2,ycbcr_centroid,between groups,0.1743,0.145,0.2022,8,3.708,2.526,4.96,8
+hgb_v2,cielab_centroid,between groups,0.2028,0.1593,0.2462,8,4.569,3.368,5.897,8
+hgb_v2,m1_centroid,between groups,0.266,0.203,0.3247,8,5.916,4.162,7.878,8
+hsv_hue_rule,ycbcr_centroid,between groups,0.1503,0.118,0.1809,8,3.268,2.028,4.396,8
+hsv_hue_rule,cielab_centroid,between groups,0.1788,0.129,0.2278,8,4.13,2.805,5.537,7
+hsv_hue_rule,m1_centroid,between groups,0.2419,0.1691,0.3098,8,5.477,3.486,7.589,8
+ycbcr_centroid,cielab_centroid,within centroid group,0.0285,-0.0093,0.0646,6,0.862,-0.045,1.678,6
+ycbcr_centroid,m1_centroid,within centroid group,0.0917,0.033,0.1445,7,2.208,-0.073,3.873,6
+cielab_centroid,m1_centroid,within centroid group,0.0632,0.0326,0.0935,7,1.347,-0.181,2.663,6

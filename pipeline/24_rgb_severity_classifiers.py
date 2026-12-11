@@ -89,8 +89,13 @@ hsv_hue_rule and m1_centroid) is fitted on the refined labels, like HGB v2.
 Fixed seeds: training sample = seed 0 (same as HGB v2), SVM subsample,
 Nystroem and GMM random_state 0; calibration folds unshuffled. Same inputs -> same classifiers -> same numbers.
 
+How far each label is from the rules is written to training_label_changes.csv:
+the share of leaf pixels whose class the annotator changed with respect to the
+hue rule, and the share that the chroma rule changed afterwards.
+
 Usage (from pipeline/):
     python 24_rgb_severity_classifiers.py      writes classifier_definitions.csv
+                                               and training_label_changes.csv
 """
 
 import csv
@@ -463,11 +468,43 @@ def write_csv(path, rows):
         w.writerows(rows)
 
 
+def label_changes(annotator=paths.CLASSIFIER_ANNOTATOR):
+    """Per corrected photo: leaf pixels changed by the annotator and then by the chroma rule.
+
+    Only the CLASS of the pixels inside the corrected contour is compared; changes
+    of the contour itself are not counted. Severities are % of leaf pixels.
+    """
+    rows = []
+    for name, mp in AV.corrections(annotator).items():
+        plant = AV.plant_of(mp)
+        photo = Path(AV.photo_of(plant, name))
+        img, _ = CU.read_image(str(photo))
+        g = CU.read_mask(mp)
+        col = CU.plant_color(img, g > 0)
+        y0, y1, x0, x1 = col["box"]
+        pm = col["pm"]
+        stages = [s[pm] for s in (CU.classify_hue_ranges(col), g[y0:y1, x0:x1],
+                                  AV.refine_targets(g[y0:y1, x0:x1], col))]
+        rows.append({"plant": plant, "session": SESSIONS[photo.parent.name.replace("visit_", "")],
+                     "photo": photo.name, "leaf_px": int(pm.sum()),
+                     "px_changed_by_annotator": int((stages[0] != stages[1]).sum()),
+                     "px_changed_by_chroma_rule": int((stages[1] != stages[2]).sum()),
+                     **{f"severity_{k}": round(100.0 * float((s != GREEN).mean()), 2)
+                        for k, s in zip(("hue_rule", "annotator", "refined"), stages)}})
+    return rows
+
+
 def main():
     clf = build()
     out = paths.rgb_drift("tables") / "classifier_definitions.csv"
     write_csv(out, clf.definitions())
     print(f"[OK] {out}")
+    rows = label_changes()
+    out = paths.rgb_drift("tables") / "training_label_changes.csv"
+    write_csv(out, rows)
+    n = sum(r["leaf_px"] for r in rows)
+    print(f"[OK] {out}: the annotator changed {100 * sum(r['px_changed_by_annotator'] for r in rows) / n:.2f} % of the "
+          f"leaf pixels, the chroma rule {100 * sum(r['px_changed_by_chroma_rule'] for r in rows) / n:.2f} %")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,8 @@
+method,mdc95,severity_M1_median,change_M1_M4_median_Nacional,change_over_mdc95_Nacional,change_M1_M4_median_CCN51,change_over_mdc95_CCN51,exceed_without_M4,n_without_M4,exceed_with_M4,n_with_M4
+gaussian_mixture,2.67,4.69,52.97,19.84,3.26,1.22,6,24,15,16
+rbf_svm,3.482,4.24,51.96,14.92,3.9,1.12,4,24,14,16
+hgb_v2,3.722,4.23,52.04,13.98,3.95,1.06,3,24,14,16
+hsv_hue_rule,4.162,3.95,51.1,12.28,3.7,0.89,1,24,13,16
+ycbcr_centroid,7.43,14.78,51.16,6.88,9.36,1.26,5,24,15,16
+cielab_centroid,8.292,15.27,49.66,5.99,12.59,1.52,10,24,14,16
+m1_centroid,9.638,23.2,49.0,5.08,12.29,1.28,10,24,13,16

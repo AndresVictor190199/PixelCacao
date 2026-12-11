@@ -122,8 +122,9 @@ again (the slowest part of the pipeline, because of the co-registration).
 | C | `23_color_range_analysis.py` | chromatic range of the **damaged** pixels on a fixed yellow→brown axis (CIELAB hue) and 6 dominant colours (K-means), per capture, whole leaf and per quadrant Q1-Q4. Imports 20 read-only and aborts if its severities differ; writes only to `outputs/color_palette_analysis/` |
 | D | `test_full_diagnostic.py plant visit`, `test_saturation.py plant visit` | saturation and plastic-vs-leaf diagnostic of one capture |
 | E | `deliverables/extended_abstract/make_figures.py` | the 3 figures of the extended abstract |
-| F | `24_rgb_severity_classifiers.py` | the 7 per-pixel RGB severity classifiers of the Plant Methods paper (HSV hue rule, CIELAB / YCbCr centroids, Gaussian mixture, RBF SVM (Nystroem), HGB v2, rebuilt M1-referenced centroid) on the same pixels; writes `classifier_definitions.csv` (library + main). Reads `hsv_hgb_v2_classifier/` |
+| F | `24_rgb_severity_classifiers.py` | the 7 per-pixel RGB severity classifiers of the Plant Methods paper (HSV hue rule, CIELAB / YCbCr centroids, Gaussian mixture, RBF SVM (Nystroem), HGB v2, rebuilt M1-referenced centroid) on the same pixels; writes `classifier_definitions.csv` and `training_label_changes.csv` (library + main). Reads `hsv_hgb_v2_classifier/` |
 | F | `25_drift_sensitivity_mdc.py` | colour-drift sensitivity (per-channel gains in linear light sized by the tarp ΔE) and MDC95 from the 96 measured between-session drifts, plant-level bootstrap CIs; EXIF covariates; writes to `outputs/rgb_drift/` |
+| F | `26_classifier_comparison.py` | paired (tray-by-tray) comparison of the 7 classifiers on the tables of script 25: differences of β and MDC95 with CIs, and observed changes against MDC95; exploratory |
 | — | `18_extract_submasks.py` | interactive crops of hand-drawn boxes on the GNDVI maps (not in `run_all.py`) |
 
 There are no `03_`/`04_` (calibration to absolute chlorophyll, discarded
