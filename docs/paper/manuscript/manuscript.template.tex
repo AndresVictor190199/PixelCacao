@@ -1,0 +1,284 @@
+%% ======================================================================
+%% Plant Methods manuscript -- TEMPLATE.  Edit THIS file, not manuscript.tex.
+%%
+%% docs/paper/build_manuscript.py replaces every @@NAME@@ with a number read
+%% from pipeline/outputs/rgb_drift/tables/, draws the figures and compiles.
+%% Springer Nature class sn-jnl v3.1 (December 2024), Vancouver numbered style.
+%% \pending{...} marks what is still missing: none may remain at submission.
+%% Names: "tray k" = plant_0k in the code; "HGB" = HGB v2.
+%% ======================================================================
+\documentclass[referee,lineno,pdflatex,sn-vancouver-num]{sn-jnl}
+
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage{booktabs}
+\usepackage{tabularx}
+
+\newcommand{\pending}[1]{\textbf{[PENDING: #1]}}
+\newcommand{\dE}{\Delta E^{*}_{ab}}
+\newcommand{\MDC}{\mathrm{MDC}_{95}}
+
+\raggedbottom
+
+\begin{document}
+
+\title[Colour drift in RGB scoring of chlorosis and necrosis]{Quantifying measurement uncertainty in low-cost proximal RGB scoring of leaf chlorosis and necrosis: a colour-drift robustness analysis in cacao seedlings}
+
+%% Authors and affiliations as in the ECPA 2027 abstract (October 9, 2026).
+\author*[1]{\fnm{Victor} \sur{Berrazueta}}\email{victor.berrazueta@epn.edu.ec}
+\author[1]{\fnm{Gissel} \sur{D\'avila}}
+\author[1]{\fnm{Carolina} \sur{Ramos}}
+\author[1]{\fnm{Jeny} \sur{Ruales}}
+\author[2]{\fnm{Patrick} \sur{Vandewalle}}
+\author[1]{\fnm{Esteban} \sur{Valencia}}
+
+\affil*[1]{\orgdiv{ATA Research Group}, \orgname{Escuela Polit\'ecnica Nacional}, \orgaddress{\city{Quito}, \country{Ecuador}}}
+\affil[2]{\orgdiv{EAVISE Research Group}, \orgname{KU Leuven}, \orgaddress{\country{Belgium}}}
+
+\abstract{\textbf{Background:} \pending{write last; at most 350 words in total}
+
+\textbf{Results:} \pending{drift ranking, minimum detectable change and held-out accuracy}
+
+\textbf{Conclusions:} \pending{one sentence per research question}}
+
+\keywords{Cacao seedlings, Chlorosis, Necrosis, RGB imaging, White balance, Colour drift, Severity, Minimum detectable change}
+
+\maketitle
+
+%% ======================================================================
+\section*{Background}\label{sec:background}
+
+\pending{600--800 words, after the Scopus and Web of Science search. Three questions: which classifier is robust to colour drift; how large is the drift-induced uncertainty; how accurate and how costly are the labelling pipelines}
+
+%% ======================================================================
+\section*{Methods}\label{sec:methods}
+
+\subsection*{Plant material and experimental units}
+
+Cacao (\textit{Theobroma cacao} L.) seedlings of two genotypes, Nacional and CCN51, were grown in eight trays, one per combination of genotype and cadmium (Cd) treatment (Table~\ref{tab:trays}). Five trays held 12 Nacional seedlings each and three trays held 18 CCN51 seedlings each, 114 seedlings in total. Cd was applied to the root zone as a solution of 0 to 3.0~mg\,L$^{-1}$. \pending{application volume and frequency; seedling age; substrate; site and shelter}
+
+Each tray was photographed as a whole in every session. The tray is therefore the experimental and imaging unit, and every severity reported here is a canopy value of one tray, not a score per seedling. Because each treatment has a single tray, the study is not designed to test effects of Cd or genotype, and none is claimed. The trays serve as eight independent scenes in which to study the measurement.
+
+\begin{table}[h]
+\caption{Allocation of the eight trays and role of their photographs}\label{tab:trays}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}llccl}
+\toprule
+Tray & Genotype & Seedlings & Cd (mg\,L$^{-1}$) & Role of the photographs\\
+\midrule
+1 & Nacional & 12 & 0   & Training\\
+2 & Nacional & 12 & 0.5 & Training\\
+3 & Nacional & 12 & 1.0 & Training\footnotemark[1]\\
+4 & Nacional & 12 & 1.5 & Training\\
+5 & Nacional & 12 & 3.0 & Held out\\
+6 & CCN51    & 18 & 0   & Held out\\
+7 & CCN51    & 18 & 1.5 & Held out\\
+8 & CCN51    & 18 & 3.0 & Held out\\
+\botrule
+\end{tabular*}
+\footnotetext{Every tray was photographed in four sessions (32 photographs). Photographs of all trays enter the drift analysis.}
+\footnotetext[1]{Three of the four photographs have a manually corrected mask; session M3 has an automatic mask and was not used for training.}
+\end{table}
+
+\subsection*{Image acquisition}
+
+Photographs were taken with the RGB camera of a DJI Mavic 3 Multispectral (DJI, Shenzhen, China). The aircraft did not fly: it was fixed on a ladder and pointed straight down at one tray at a time from about 2--3~m. The trays stood on a blue tarpaulin laid on a grey concrete floor, and both surfaces are visible around the canopy in every photograph (Fig.~\ref{fig:sessions}). There were four sessions in 2026: 6 July (M1), 14 July (M2), 20 July (M3) and 4 August (M4). Each session gave one JPEG photograph per tray, of $5280\times3956$ pixels with 8 bits per channel.
+
+No colour chart was placed in the scene. According to the image metadata (EXIF), white balance was automatic in all 32 photographs. The light source recorded by the camera was daylight in M1, M2 and M4, and cloudy in M3. Exposure time was 1/100~s throughout, ISO was 100 or 110 and the aperture ranged from f/@@F_MIN@@ to f/@@F_MAX@@. Exposure compensation was zero except in M2, where it was $-0.7$~EV for trays 3--6 and $+0.3$~EV for trays 7 and 8. Colour rendering could therefore change between sessions, and between photographs of one session, without any change in the plants. In this paper we call that change \textit{colour drift}. The metadata of every photograph are given in \pending{Additional file: table of EXIF data and reference colours}.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_sessions.png}
+\caption{Photographs and leaf classes of two control trays in the four sessions. Both trays received no cadmium: tray 1 is Nacional and tray 6 is CCN51. Upper row of each tray: full photograph as written by the camera, with the concrete floor region used as neutral reference outlined in white. Lower row: the canopy with every leaf pixel coloured by class (healthy, green; chlorotic, yellow; necrotic, brown). Classes of tray 1 are the manually corrected labels after the chroma refinement described in the text; classes of tray 6 are automatic.}\label{fig:sessions}
+\end{figure}
+
+\subsection*{Leaf mask}
+
+All classifiers were applied inside the same leaf mask, so that differences between them come only from the colour decision. The contour was obtained in two steps. A histogram gradient boosting model with colour and texture features first gave a coarse plant mask. That mask, as a dense prompt, was then refined by SAM~2.1 with the Hiera B+ encoder~\cite{ravi2024}. We kept the image encoder frozen and tuned the prompt encoder and the mask decoder for 1500 steps (AdamW, learning rate $10^{-4}$, batch of 8 crops, binary cross-entropy plus Dice loss) on the 15 photographs with a corrected mask. In leave-one-tray-out cross-validation on those photographs, the intersection over union (IoU) with the corrected contour was @@IOU_V3@@ for the first step alone and @@IOU_SAM@@ after refinement. The contour of the 15 corrected photographs is the corrected one; the other 17 are automatic.
+
+\subsection*{Training labels}
+
+One annotator corrected the class masks of 15 photographs of trays 1--4, assigning each leaf pixel to healthy, chlorotic or necrotic tissue. The correction did not start from a blank image but from the output of a hue rule (the first classifier in Table~\ref{tab:classifiers}). One refinement was then applied by rule: pixels labelled chlorotic whose CIELAB chroma was below 40 were relabelled necrotic, because dull cream, beige and olive tissue is dry rather than yellowing.
+
+These labels are thus partly made by rules. We use them to fit classifiers and never to score them, since a score against them would reward agreement with the rule. Accuracy is measured only against the independent reference described below.
+
+\subsection*{Independent reference points}
+
+Six photographs of the held-out trays (trays 5--8 in M4, tray 6 in M2 and tray 8 in M3) were set aside for a blind point reference. On each one, 150 points were drawn at random from the nodes of a 10-pixel grid with a random offset. Sampling was stratified by the automatic mask: healthy, chlorotic, necrotic, background within 25 pixels of a leaf, and other background. Stratification was needed because chlorotic tissue is rare in the CCN51 trays. Each point carries a weight equal to the number of pixels of its stratum divided by the number of points drawn from it, so that weighted estimates refer to the whole photograph~\cite{horvitz1952}.
+
+Three annotators label the points independently as healthy, chlorotic, necrotic, uncertain or not leaf, following a written rule with example patches from trays 1--4. The labelling tool shows neither the strata nor any mask or classifier output. Agreement is measured with Fleiss' $\kappa$~\cite{fleiss1971} and pairwise Cohen's $\kappa$~\cite{cohen1960}, and the majority label is the reference. \pending{labelling in progress; scoring metrics to be described with the accuracy results}
+
+\subsection*{Severity and the seven classifiers}
+
+Severity $S$ is the percentage of leaf pixels classified as damaged:
+\begin{equation}
+S = 100\,\frac{N_{\mathrm{chlorotic}}+N_{\mathrm{necrotic}}}{N_{\mathrm{leaf}}}.
+\label{eq:severity}
+\end{equation}
+Because $S$ adds the two damage classes, a pixel that moves between chlorotic and necrotic leaves it unchanged. The drift analysis therefore concerns the boundary between healthy and damaged tissue.
+
+We compared seven per-pixel classifiers that represent common ways of turning leaf colour into classes (Table~\ref{tab:classifiers}). All of them received the same input: the photograph smoothed with a Gaussian filter ($\sigma=1.5$ pixels), as 8-bit sRGB values inside the leaf mask. Two need no fitting to the training labels of trays 1--4: the hue rule, and the M1-referenced centroid, which uses each tray's own M1 photograph as its baseline. The other five were fitted to the same balanced sample of the refined labels, with up to 15\,000 pixels per class and photograph (@@N_SAMPLE@@ pixels). The support vector machine (SVM) follows the use of SVMs on colour features to separate green from senescent vegetation~\cite{serouart2022}. Classifiers were implemented with scikit-learn~1.8.0~\cite{pedregosa2011}.
+
+Spatial steps that usually follow the colour decision, such as smoothing of class probabilities or removal of small specks, were left out. They need the whole image and act after the decision that drift affects.
+
+\begin{table}[p]
+\caption{Definition of the seven per-pixel classifiers}\label{tab:classifiers}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Classifier & Input & Decision and parameters\\
+\midrule
+Hue rule & HSV hue $H$ (0--179) & Necrotic if $H<22$, chlorotic if $22\le H<35$, healthy otherwise. Bleached dry tissue (light, with very low chroma and a warm hue) is necrotic.\\
+CIELAB centroid & $L^*$, $a^*$, $b^*$ & Nearest class mean. Healthy (@@LAB_H@@); chlorotic (@@LAB_C@@); necrotic (@@LAB_N@@).\\
+CbCr centroid & $C_b$, $C_r$ of YC$_b$C$_r$ & Nearest class mean; luma is not used. Healthy (@@CC_H@@); chlorotic (@@CC_C@@); necrotic (@@CC_N@@).\\
+Gaussian mixture & $L^*$, $a^*$, $b^*$ & One mixture of three full-covariance Gaussians per class; highest likelihood times prior.\footnotemark[1]\\
+RBF SVM & Nine colour features\footnotemark[2] & Standardised features; radial basis function kernel ($\gamma=1/9$) approximated with 300 Nystr\"om components~\cite{williams2001}; linear SVM with $C=1$; sigmoid calibration~\cite{platt1999}; highest probability times prior.\footnotemark[1] Fitted on 20\,000 pixels per class.\\
+HGB & Nine colour features\footnotemark[2] & Histogram gradient boosting, a tree ensemble of the LightGBM type~\cite{ke2017}; at most 300 iterations, 31 leaves, learning rate 0.1, early stopping; highest probability times prior.\footnotemark[1]\\
+M1-referenced centroid & $L^*$, $a^*$, $b^*$ & Nearest class mean, with the means computed from the same tray in session M1. A class with fewer than 2000 pixels in M1 takes the mean of the CIELAB centroid classifier (chlorotic class of trays 7 and 8).\\
+\botrule
+\end{tabularx}
+\footnotetext[1]{Class shares of the training labels, raised to the power 0.7.}
+\footnotetext[2]{$H$, $S$, $V$; $L^*$, $a^*$, $b^*$; and $R$, $G$, $B$ divided by their sum.}
+\end{table}
+
+\subsection*{Colour drift model}
+
+We model drift as a change of gain in each channel of linear light. This diagonal model, usually attributed to von Kries, is the standard description of white balance and illuminant change~\cite{finlayson1994}. For a pixel with linear values $(R,G,B)$ and gains $\mathbf{g}=(g_R,g_G,g_B)$, the drifted pixel is $(g_RR,\,g_GG,\,g_BB)$. Pixels were decoded with the sRGB transfer function~\cite{iec1999}, multiplied by the gains, encoded again, clipped and rounded to 8 bits, as a camera would do. The effect of a drift on photograph $i$ and classifier $m$ is the change in severity
+\begin{equation}
+\kappa_{m,i}(\mathbf{g}) = S_m(\mathbf{g}\cdot I_i)-S_m(I_i),
+\label{eq:kappa}
+\end{equation}
+in percentage points. Each photograph was represented by 20\,000 leaf pixels drawn once at random. The same pixels went through every drift, so $\kappa$ is a paired difference. The sampling standard error of a severity is below 0.4 points.
+
+\subsection*{Neutral reference}
+
+The size of a drift was expressed as the colour shift $\dE$ (CIE 1976) it causes on a surface that does not change between sessions. We used the concrete floor: in each photograph, the largest connected region of low saturation and intermediate brightness at least 15 pixels away from the leaf mask. It covered @@NEU_PCT_MIN@@--@@NEU_PCT_MAX@@\,\% of the frame. Its colour is the median of each channel in linear light.
+
+The blue tarpaulin was evaluated as an alternative. Its red channel is nearly black (linear value @@TARP_R_MIN@@--@@TARP_R_MAX@@, or 10--18 on the 8-bit scale), where a single quantization step changes the linear value by about 8\,\%. Red gains measured on it are therefore dominated by rounding, and we report tarpaulin results only for comparison.
+
+\subsection*{Applied drifts}
+
+Three groups of drifts were applied to all 32 photographs:
+\begin{enumerate}
+\item \textit{Controlled drifts} (84). Six directions of gain change, each in both senses and at seven sizes from 2 to 14~$\dE$ on the neutral reference. Three directions are the mean shifts of the floor from M1 to M2, M3 and M4. Two are brightness-neutral axes, blue--yellow and green--magenta. The last one is exposure, with equal gains in all channels.
+\item \textit{Measured drifts} (96). For every tray and every ordered pair of its sessions, the gains that carry the floor colour of the first session to that of the second. Each was also split into an exposure part (the geometric mean of the three gains) and a white-balance part (the remainder).
+\item \textit{Comparison drifts}. The same 96 pairs measured on the tarpaulin, and 32 drifts of single photographs from the median floor colour of M1.
+\end{enumerate}
+
+\subsection*{Drift sensitivity and minimum detectable change}
+
+The drift sensitivity $\beta_m$ is the slope, through the origin, of $|\kappa_{m,i}|$ on $\dE$ over all photographs and the 70 controlled drifts that are not pure exposure. It is expressed in severity points per unit of $\dE$. The slope for exposure was computed separately.
+
+The minimum detectable change is the change that measurement error alone would rarely exceed~\cite{weir2005}. Here the error of interest is colour drift, and $\MDC$ is the 95th percentile of $|\kappa_{m,i}|$ over all photographs and the 96 measured drifts. Each measured drift is already a difference between two sessions, so no assumption of independent errors is needed. For comparison we also computed the usual parametric form, $1.96\sqrt{2}$ times the root mean square of $\kappa$ over the 32 single-photograph drifts.
+
+We computed $\MDC$ again with only the white-balance part and only the exposure part of the measured drifts. This shows what would remain if the other were locked at acquisition. Finally, the observed severity change of each tray was compared with $\MDC$ for five session pairs: the three consecutive ones, M1--M3 and M1--M4. $\MDC$ covers colour rendering only. It does not include errors of the leaf mask, changes in camera position or leaf movement, so it is a lower bound of the total measurement uncertainty.
+
+\subsection*{Statistical analysis}
+
+The tray is the unit of resampling. All 95\,\% confidence intervals (CIs) are percentile intervals from a cluster bootstrap~\cite{field2007} with 2000 resamples of the eight trays. The set of measured drifts was held fixed while trays were resampled, so the intervals describe variation between canopies, not between possible sets of sessions. With eight clusters they should be read as approximate. Trajectories over sessions are descriptive, and no significance tests were made. Random seeds were fixed. \pending{state the use of AI tools in analysis and writing, as the journal requires}
+
+%% ======================================================================
+\section*{Results}\label{sec:results}
+
+\subsection*{Leaf mask and classifier accuracy}
+
+\pending{``not leaf'' points and per-class IoU and F1 on the held-out trays, once the three annotators have finished}
+
+\subsection*{Colour rendering changed between sessions}
+
+The floor did not keep its colour. Relative to the M1 photograph of the same tray, it shifted by a mean of @@NEU_M2@@~$\dE$ in M2, @@NEU_M3@@ in M3 and @@NEU_M4@@ in M4, with single values from @@NEU_MIN@@ to @@NEU_MAX@@. Over the 96 ordered session pairs, the median shift was @@PAIR_MED@@ and the 95th percentile @@PAIR_P95@@.
+
+The shift had a direction that was typical of each session. The blue-to-green ratio of the floor was @@BG_M1@@ in M1 and @@BG_M2@@ in M2. It rose to @@BG_M3@@ in M3, the session recorded as cloudy, so those photographs are bluer. It fell to @@BG_M4@@ in M4, while the red-to-green ratio rose from @@RG_M1@@ to @@RG_M4@@, so those photographs are warmer.
+
+Healthy leaf tissue followed the floor (Fig.~\ref{fig:motivation}). Over M2 and M3, the colour shift of healthy pixels correlated with that of the floor with $r=@@R_N_NOM4@@$ (95\,\% CI @@CI_N_NOM4@@, $n=16$). With M4 included, the correlation was @@R_N_ALL@@ (@@CI_N_ALL@@, $n=24$). Against the tarpaulin it was weaker, at @@R_T_NOM4@@ (@@CI_T_NOM4@@) and @@R_T_ALL@@ (@@CI_T_ALL@@). Up to M3, then, much of the apparent change in leaf colour was shared with a surface that has no biology.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_motivation.pdf}
+\caption{Colour shift of healthy leaf tissue against that of two reference surfaces. Each point is one tray in one session, compared with the same tray in session M1. \textbf{a} Concrete floor, the neutral reference used in this study. \textbf{b} Blue tarpaulin, shown for comparison. Shifts are CIELAB colour differences ($\dE$) between median colours. Healthy pixels are those labelled healthy in the class mask of each photograph.}\label{fig:motivation}
+\end{figure}
+
+\subsection*{The classifiers fall into two groups of drift sensitivity}
+
+The seven classifiers separated into two groups (Table~\ref{tab:drift}). The hue rule, Gaussian mixture, SVM and HGB had sensitivities of @@BETA_LOW@@ severity points per unit of $\dE$. The three centroid classifiers had @@BETA_HIGH@@, about twice as much. CIs did not overlap between the groups. Within the first group they overlapped widely, so we do not rank its members.
+
+\begin{table}[h]
+\caption{Drift sensitivity and minimum detectable change of the seven classifiers}\label{tab:drift}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lccccc}
+\toprule
+& \multicolumn{2}{c}{Sensitivity (points per $\dE$)} & \multicolumn{3}{c}{$\MDC$ (severity points)}\\
+\cmidrule{2-3}\cmidrule{4-6}
+Classifier & Colour $\beta$ [95\,\% CI] & Exposure & All drift [95\,\% CI] & WB only & Exp. only\\
+\midrule
+@@TABLE_DRIFT@@
+\botrule
+\end{tabular*}
+\footnotetext{Classifiers are ordered by $\beta$. WB only, Exp. only: $\MDC$ with only the white-balance or only the exposure part of the measured drifts. CIs: cluster bootstrap over eight trays.}
+\end{table}
+
+The response depended on the direction of the drift (Fig.~\ref{fig:curves}). A shift towards magenta raised the severity of every classifier, by a median of @@MAG_MIN@@ to @@MAG_MAX@@ points at 14~$\dE$, and a shift towards green lowered it by @@GRN_MIN@@ to @@GRN_MAX@@ points. Along the blue--yellow axis, the first group stayed within @@BY_LOW_MAX@@ points. The directions seen in our sessions lay between these cases. At 14~$\dE$, the warm direction of M4 raised the severity of the first group by @@M4_LOW_MIN@@ to @@M4_LOW_MAX@@ points, and the bluer direction of M3 lowered it by @@M3_LOW_MIN@@ to @@M3_LOW_MAX@@ points.
+
+Exposure separated the groups most clearly. The first group hardly reacted to it. A brightening of 14~$\dE$ raised the severity of the CIELAB and M1-referenced centroids by medians of @@EXP_LAB@@ and @@EXP_M1@@ points. Both measure distance in a space that includes lightness.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_curves.pdf}
+\caption{Change in severity caused by colour drift alone, for six drift directions. Lines show the median over the 32 photographs. The horizontal axis is the colour shift of the neutral reference, with sign. \textbf{a}--\textbf{c} Directions from session M1 towards M2, M3 and M4; positive values go towards the named session. \textbf{d} Blue--yellow axis; positive is yellower. \textbf{e} Green--magenta axis; positive is greener. \textbf{f} Exposure; positive is brighter. Curves of the SVM, HGB and Gaussian mixture nearly coincide in most panels.}\label{fig:curves}
+\end{figure}
+
+\subsection*{Minimum detectable change}
+
+Under the drift measured between our sessions, $\MDC$ was @@MDC_LOW@@ severity points in the first group and @@MDC_HIGH@@ in the centroid group (Table~\ref{tab:drift}). For HGB it was @@MDC_HGB@@ points (95\,\% CI @@MDC_HGB_CI@@): a smaller change between two sessions cannot be told apart from a change in colour rendering.
+
+In the first group this uncertainty came almost entirely from white balance. With only the white-balance part of the drift, $\MDC$ was @@WB_LOW@@ points, and with only the exposure part @@EXP_LOW@@ points. The CIELAB and M1-referenced centroids showed the opposite pattern: exposure alone gave @@EXPO_LAB@@ and @@EXPO_M1@@ points, and without it $\MDC$ fell to @@WBO_LAB@@ and @@WBO_M1@@ points, as low as in the first group. The CbCr centroid, which ignores luma, remained at @@WBO_CC@@ points.
+
+The choice of reference surface mattered as much as the choice of classifier. Drift measured on the tarpaulin would have given an $\MDC$ of @@TARP_MDC@@ points for every classifier and hidden the difference between the groups. The parametric form gave @@PLAN_LOW@@ points for the first group and @@PLAN_HIGH@@ for the centroids.
+
+\subsection*{Observed changes against the minimum detectable change}
+
+The classifiers of the first group gave similar severities on the original photographs. The hue rule and HGB differed by at most @@DIFF_HUE@@ points in any photograph, and the SVM and HGB by at most @@DIFF_SVM@@. The centroid classifiers gave much higher values: in M1, @@M1C_RANGE@@\,\% with the M1-referenced centroid against @@HGB_RANGE@@\,\% with HGB. Drift robustness does not show which of them is right; that requires the held-out reference points.
+
+With HGB, @@EX_ALL@@ of the 40 observed changes exceeded $\MDC$ (Fig.~\ref{fig:trajectories}). Most involved M4. Among the 24 changes between M1, M2 and M3, only @@EX_NOM4@@ exceeded it (@@EX_LIST@@), by at most @@EX_MARGIN@@ points. From M1 to M4, severity rose by @@NAC_M4@@ points in the five Nacional trays and by @@CCN_M4@@ points in the three CCN51 trays. The rise in the Nacional trays is far beyond what drift can produce, and it includes the tray without Cd. Its cause is not known, and with one tray per treatment we do not interpret it.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_trajectories.pdf}
+\caption{Severity of each tray over the four sessions against the minimum detectable change. Severity was computed with the HGB classifier. The shaded band is the M1 value $\pm$ the minimum detectable change (@@MDC_HGB@@ points), that is, the range that colour drift alone could produce. Open circles mark sessions outside the band. The vertical scale is the same in all panels. Trajectories are descriptive: there is one tray per treatment.}\label{fig:trajectories}
+\end{figure}
+
+\subsection*{Labelling pipelines}
+
+\pending{accuracy against annotation time, with annotator repeatability}
+
+%% ======================================================================
+\section*{Discussion}\label{sec:discussion}
+
+\pending{800--1000 words, after the accuracy results and the bench test with a colour chart}
+
+\section*{Conclusions}\label{sec:conclusions}
+
+\pending{one sentence per research question}
+
+\backmatter
+
+\section*{Declarations}
+
+\noindent\textbf{Ethics approval and consent to participate.} Not applicable.
+
+\noindent\textbf{Consent for publication.} Not applicable.
+
+\noindent\textbf{Availability of data and materials.} \pending{repository, licence and archived version with DOI}
+
+\noindent\textbf{Competing interests.} \pending{statement to be confirmed by all authors}
+
+\noindent\textbf{Funding.} \pending{confirm wording: project PIM-24-01, Escuela Polit\'ecnica Nacional}
+
+\noindent\textbf{Authors' contributions.} \pending{to be agreed}
+
+\noindent\textbf{Acknowledgements.} \pending{to be agreed}
+
+\bibliography{references}
+
+\end{document}
