@@ -62,7 +62,6 @@ import json
 import time
 import argparse
 import traceback
-import warnings
 
 import cv2
 import numpy as np
@@ -72,7 +71,6 @@ try:
 except ImportError:
     rasterio = None
 
-warnings.filterwarnings("ignore")
 os.environ.setdefault("OPENCV_LOG_LEVEL", "ERROR")
 try:
     cv2.utils.logging.setLogLevel(cv2.utils.logging.LOG_LEVEL_ERROR)
@@ -794,7 +792,7 @@ def command_train(args):
         return {"iou": tp / max(tp + fp + fn, 1), "precision": tp / max(tp + fp, 1), "recall": tp / max(tp + fn, 1)}
 
     summary = {k: summ(v) for k, v in tot.items()}
-    print(f"\n=== Per-plant cross-validation ({len(rows)} photos, full resolution) ===")
+    print(f"\n=== Development calibration, pooled thresholds ({len(rows)} photos, full resolution) ===")
     for k, s in summary.items():
         print(f"    {k:9s} IoU {s['iou']:.3f} | precision {s['precision']:.3f} | recall {s['recall']:.3f}")
     with open(os.path.join(eval_dir, "per_image.csv"), "w", newline="") as f:
@@ -802,7 +800,8 @@ def command_train(args):
         w.writeheader()
         w.writerows(rows)
     with open(os.path.join(eval_dir, "summary.json"), "w") as f:
-        json.dump({"thresholds": {"t_high": best[0], "t_low": best[1]}, "methods": summary,
+        json.dump({"protocol": "development_pooled_calibration",
+                   "thresholds": {"t_high": best[0], "t_low": best[1]}, "methods": summary,
                    "photos": len(rows), "note": "plant/background; the manual masks have no class 2, "
                                                 "so green/brown cannot be measured against them"},
                   f, indent=2)

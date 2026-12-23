@@ -12,7 +12,7 @@ The repository holds two lines of work on the same photographs:
    severity. Its results are in `pipeline/outputs/`; its raw inputs are not
    in this repository any more (see *What is not here*).
 2. **RGB paper for *Plant Methods*** (`hsv_hgb_v2_classifier/`, `pipeline/`
-   24-26, `docs/paper/`): how much colour drift changes RGB severity scores.
+   24-27, `docs/paper/`): how much colour drift changes RGB severity scores.
    The manuscript is [docs/paper/manuscript/manuscript.pdf](docs/paper/manuscript/manuscript.pdf).
 
 | plant | variety | Cd dose (mg/L) | | mission | date | data |
@@ -47,7 +47,7 @@ order. Then:
 
 ```powershell
 pip install -r requirements.txt
-python pipeline/run_all.py --stage F          # tables and figures of scripts 24-26
+python pipeline/run_all.py --stage F          # scripts 24-29, scores deferred until all four returns
 python docs/paper/build_manuscript.py         # the manuscript
 ```
 
@@ -93,7 +93,7 @@ PixelCacao/
     ├── paths.py               ← SINGLE source of paths. Start reading here.
     ├── run_all.py             ← reproduces every result, in order
     ├── run_pipeline.py        ← cubes + indices for one mask method
-    ├── 01..26_*.py            libraries and analyses (table below)
+    ├── 01..29_*.py            libraries and analyses (table below)
     ├── palette.py             colour maps of the value figures
     ├── test_*.py              point diagnostics of one capture
     └── outputs/
@@ -103,7 +103,7 @@ PixelCacao/
         ├── color_severity/              script 19
         ├── baseline_severity_m1/        script 20  — by group (Nacional / CCN51)
         ├── gndvi_baseline_severity_m1/  script 21  — by group
-        ├── rgb_drift/         scripts 24-26 — RGB classifiers, drift sensitivity, MDC95
+        ├── rgb_drift/         scripts 24-29 — RGB classifiers, drift sensitivity, Q95 and point validation
         ├── diagnostics/       test_full_diagnostic.py
         └── run_log.txt        durations of the last run_all.py
 ```
@@ -152,8 +152,15 @@ again (the slowest part of the pipeline, because of the co-registration).
 | D | `test_full_diagnostic.py plant visit`, `test_saturation.py plant visit` | saturation and plastic-vs-leaf diagnostic of one capture |
 | E | `deliverables/extended_abstract/make_figures.py` | the 3 figures of the extended abstract |
 | F | `24_rgb_severity_classifiers.py` | the 7 per-pixel RGB severity classifiers of the Plant Methods paper (HSV hue rule, CIELAB / YCbCr centroids, Gaussian mixture, RBF SVM (Nystroem), HGB v2, rebuilt M1-referenced centroid) on the same pixels; writes `classifier_definitions.csv` and `training_label_changes.csv` (library + main). Reads `hsv_hgb_v2_classifier/` |
-| F | `25_drift_sensitivity_mdc.py` | colour-drift sensitivity (per-channel gains in linear light sized by the tarp ΔE) and MDC95 from the 96 measured between-session drifts, plant-level bootstrap CIs; EXIF covariates; writes to `outputs/rgb_drift/` |
+| F | `25_drift_sensitivity_mdc.py` | colour-drift sensitivity (per-channel gains in linear light sized by the floor ΔE) and MDC95 from the 96 measured between-session drifts, plant-level bootstrap CIs; EXIF covariates; writes to `outputs/rgb_drift/` |
 | F | `26_classifier_comparison.py` | paired (tray-by-tray) comparison of the 7 classifiers on the tables of script 25: differences of β and MDC95 with CIs, and observed changes against MDC95; exploratory |
+| F | `30_decision_rule_analysis.py` | exploratory, one factor at a time: why the centroid classifiers drift more. 16 Gaussian decision rules (CIELAB or a\*b\* × centroid / LDA / QDA / 3-component mixture × equal priors or prior^0.7), M1-referenced QDA, naive Bayes on HSV, one-class healthy model, and checks of the hue rule, the mixture size and the SVM approximation, on the same pixels and drifts as script 25 (whose seven classifiers it recomputes and checks). Writes `decision_rule_*.csv` and `fig_decision_rule_ladder.png`; does not change scripts 24-26 or their tables |
+| F | `27_image_quality.py` | per-photo mask area, clipping, Laplacian variance and fixed-mask HGB smoothing sensitivity |
+| F | `28_rgb_robustness.py` | session and tray omissions, transfer from alternative reference regions and temporal comparisons |
+| F | `31_floor_region_check.py` | which floor strip each photo used, whether it is the same piece of floor between photos, and $Q_{95}$ with the gains of the upper or lower strip (~10 min) |
+| F | `29_point_validation.py` | check private returns, then score agreement and the seven methods after closure (and, in a separate table, the rules of script 30). See [coordinator instructions](docs/paper/README.md) |
+
+The manuscript calls the archived MDC95 statistic Q95. It describes simulated changes conditional on the gain scenarios. Repeatability on unchanged targets remains unmeasured.
 | — | `18_extract_submasks.py` | interactive crops of hand-drawn boxes on the GNDVI maps (not in `run_all.py`) |
 
 There are no `03_`/`04_` (calibration to absolute chlorophyll, discarded

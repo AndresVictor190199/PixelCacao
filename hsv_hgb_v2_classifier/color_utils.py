@@ -19,13 +19,11 @@ Classes: 0 background, 1 green, 2 brown (necrosis / dry tissue), 3 yellow
 """
 
 import os
-import warnings
 
 import cv2
 import numpy as np
 from scipy.ndimage import distance_transform_edt
 
-warnings.filterwarnings("ignore")
 try:
     cv2.utils.logging.setLogLevel(cv2.utils.logging.LOG_LEVEL_ERROR)
 except Exception:

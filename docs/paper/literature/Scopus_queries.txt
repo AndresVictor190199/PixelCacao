@@ -1,0 +1,52 @@
+Scopus  |  Advanced search
+Proposed queries only. No search results from this database are reported.
+Run each expression on its own. Copy only the line beginning with TITLE-ABS-KEY or the DOI field.
+Use all available years through the search date. Record the date, collection, filters and hit counts.
+Keep all languages and document types for initial screening. Separate preprints and conference records later.
+Save complete records with DOI, title, authors, year, abstract, keywords, database ID and references if available.
+Combine by union, then deduplicate. Record hits separately for each search.
+
+A  |  Symptom and cover estimates under changing light
+TITLE-ABS-KEY((leaf OR leaves OR foliar OR canopy OR plant OR crop OR vegetation OR turfgrass) AND ("disease severity" OR "symptom severity" OR "lesion area" OR "diseased area" OR "infected area" OR senescence OR chlorosis OR necrosis OR "green fraction" OR "green cover") AND (RGB OR "image analysis" OR "digital image" OR "digital photography" OR segmentation OR "computer vision") AND (illumination OR lighting OR "white balance" OR "color correction" OR "colour correction" OR "color calibration" OR "colour calibration" OR "color constancy" OR "colour constancy" OR "exposure settings" OR "color drift" OR "colour drift"))
+
+H  |  Foliar damage and scanner settings
+TITLE-ABS-KEY((leaf OR leaves OR plant OR rosette OR rosettes OR Arabidopsis OR foliar OR canopy) AND (damage OR herbivory OR severity OR chlorosis OR necrosis OR senescence) AND (segmentation OR "image analysis" OR "image processing" OR "damaged area" OR "damage quantification" OR "automatic methods" OR "automatic method" OR "image acquisition") AND (lighting OR "illumination conditions" OR "white balance" OR "lighting conditions" OR "brightness and contrast" OR "illumination changes"))
+
+I  |  Perturbations, reference cards and colour shifts
+TITLE-ABS-KEY((leaf OR leaves OR foliar OR canopy OR plant OR crop OR vegetation OR turfgrass) AND ("leaf damage" OR "disease severity" OR "diseased area" OR "lesion area" OR "senescent fraction" OR "yellow pixels" OR "severity estimation") AND (RGB OR segmentation OR imaging OR images) AND ("color jitter" OR "colour jitter" OR "lighting variations" OR "illumination variation" OR "illumination changes" OR "image perturbations" OR "color shift" OR "colour shift" OR "color variation" OR "color normalization" OR "colour normalisation" OR "color chart" OR "colour chart" OR ColorChecker OR "gray card" OR "grey card"))
+
+F  |  Brightness, cameras and disease severity
+TITLE-ABS-KEY((leaf OR leaves OR foliar OR canopy OR plant OR crop OR vegetation OR turfgrass) AND ("disease severity" OR "lesion area" OR "disease quantification" OR "severity estimation" OR "diseased leaf area" OR "symptom quantification") AND (RGB OR digital OR segmentation OR imaging OR images) AND (brightness OR "light conditions" OR "light intensity" OR "color variability" OR "colour variability" OR "camera settings" OR "color variation" OR "colour variation" OR "color augmentation" OR "colour augmentation"))
+
+G  |  Senescence and colour distortion
+TITLE-ABS-KEY((leaf OR leaves OR foliar OR canopy OR plant OR crop OR vegetation OR turfgrass) AND (senescence OR senescent OR chlorotic OR necrotic OR yellowing) AND (RGB OR "image analysis" OR segmentation) AND ("color distortion" OR "colour distortion" OR "light conditions" OR "color standardization" OR "colour standardisation" OR "camera settings" OR "color variation" OR "colour variation" OR "color constancy" OR "colour constancy"))
+
+D  |  Phenotyping and colour calibration
+TITLE-ABS-KEY((leaf OR leaves OR foliar OR canopy OR plant OR crop OR vegetation OR turfgrass) AND (phenotyping OR "canopy cover" OR "vegetation fraction" OR "vegetation cover") AND (RGB OR "image analysis" OR "digital image" OR "digital photography" OR segmentation OR "computer vision") AND ("white balance" OR "color correction" OR "colour correction" OR "color calibration" OR "colour calibration" OR "exposure settings"))
+
+E  |  Fractional cover and lighting
+TITLE-ABS-KEY((leaf OR leaves OR foliar OR canopy OR plant OR crop OR vegetation OR turfgrass) AND ("canopy cover" OR "vegetation fraction" OR "fractional vegetation cover" OR "senescent vegetation") AND (RGB OR "image analysis" OR "digital image" OR "digital photography" OR segmentation OR "computer vision") AND (illumination OR lighting OR brightness))
+
+B  |  Measurement uncertainty and detectable change
+TITLE-ABS-KEY((leaf OR leaves OR foliar OR canopy OR plant OR crop OR vegetation OR turfgrass) AND ("disease severity" OR "symptom severity" OR "lesion area" OR "diseased area" OR "infected area" OR senescence OR chlorosis OR necrosis OR "green fraction" OR "green cover") AND (RGB OR "image analysis" OR "digital image" OR "digital photography" OR segmentation OR "computer vision") AND ("minimum detectable change" OR "smallest detectable change" OR "minimal detectable change" OR "measurement uncertainty" OR "measurement error" OR "repeatability coefficient" OR "test-retest" OR "color perturbation" OR "colour perturbation"))
+
+C  |  Cacao symptoms
+TITLE-ABS-KEY((cacao OR cocoa OR Theobroma) AND (RGB OR "image analysis" OR "digital image" OR "digital photography" OR segmentation OR "computer vision") AND (senescence OR chlorosis OR necrosis OR "disease severity" OR "lesion area"))
+
+J  |  Broader robustness search, additional to open searches
+TITLE-ABS-KEY((leaf OR leaves OR foliar OR canopy OR plant OR rosette*) AND (severity OR lesion* OR damage OR symptom* OR chloros* OR necros* OR senesc*) AND (image* OR RGB OR photograph* OR segment* OR phenotyp*) AND (brightness OR exposure OR "color cast" OR "colour cast" OR "illuminant change" OR "lighting variation" OR "image corruption" OR "channel gain" OR "white balance" OR "color perturbation" OR "colour perturbation") AND (robust* OR sensitiv* OR bias OR error* OR uncertainty OR repeatab* OR perturb* OR compar*))
+
+K  |  Expanded cacao search including Spanish terms, additional to open searches
+TITLE-ABS-KEY((cacao OR cocoa OR Theobroma OR kakao) AND (leaf OR leaves OR foliar OR hoja* OR canopy OR seedling* OR plántula*) AND (RGB OR photograph* OR image* OR imagen* OR segment* OR "computer vision" OR "visión artificial") AND (sever* OR necro* OR cloros* OR chloros* OR symptom* OR damage OR daño OR stress OR estrés OR senesc*))
+
+Known records  |  Run individually to check coverage. Search by title if a DOI is absent.
+DOI(10.1186/s12870-020-02584-0)
+DOI(10.1186/s13007-017-0253-8)
+DOI(10.1111/ppa.70191)
+DOI(10.3389/frai.2026.1918322)
+DOI(10.1007/s10791-026-10562-7)
+DOI(10.1186/s13007-026-01593-8)
+
+Inspect citing and cited papers for the Arabidopsis, wheat and coffee records.
+Look for paired image changes, fixed masks, sources of RGB shifts and percentage-point output.
+A zero-result query alone cannot establish novelty.

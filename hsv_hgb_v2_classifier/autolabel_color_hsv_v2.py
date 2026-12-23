@@ -157,6 +157,8 @@ def corrections(annotator):
     out = {}
     pattern = os.path.join(P.annotations, "plant_*", "dataset", "annotators", annotator, "masks", "*_mask.tif")
     for p in sorted(glob.glob(pattern)):
+        if os.path.basename(p) in out:
+            raise ValueError(f"Duplicate correction filename: {os.path.basename(p)}")
         out[os.path.basename(p)] = p
     return out
 

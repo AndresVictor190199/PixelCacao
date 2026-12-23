@@ -491,6 +491,8 @@ def cmd_generate(args):
                                          for p, _ in items):
         raise SystemExit("calibration photos must come from boxes 1-4 (plant_01-04)")
     if set_name == "heldout":
+        if any(p not in ("plant_05", "plant_06", "plant_07", "plant_08") for p, _ in items):
+            raise SystemExit("held-out photographs must come from trays 5-8")
         cal = {tuple(i) for i in read_image_list("calibration")}
         if cal & set(items):
             raise SystemExit("a held-out photo is also in the calibration list")

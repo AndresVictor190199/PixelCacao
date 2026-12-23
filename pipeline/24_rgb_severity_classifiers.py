@@ -3,7 +3,7 @@
 ==============================
 LIBRARY (+ a small main): the seven per-pixel colour classifiers that the
 Plant Methods paper compares (healthy / chlorotic / necrotic on the RGB
-photo), all fed with exactly the same pixels. Script 25 imports it to
+photo), all evaluated on the same pixels. Script 25 imports it to
 measure how far each classifier's severity moves under camera colour drift;
 the future accuracy script will import it to score them on the held-out
 reference points.
@@ -79,19 +79,19 @@ tarp. Here the centroids come from the leaf contour of the 3-class masks.
 
 TRAINING LABELS -- read before quoting any accuracy
 ---------------------------------------------------
-The 15 corrected masks were corrected STARTING FROM the 22/35 hue rule,
+The 15 corrected masks were corrected STARTING FROM a spatially cleaned hue map,
 and the HGB v2 target is "refined" by a second rule (annotator's yellow with
 Lab chroma < 40 -> brown). They are fine to FIT the classifiers, never to
 score them: accuracy needs the independent held-out reference points of the
 paper's ground-truth protocol. Every trained classifier here (all but
 hsv_hue_rule and m1_centroid) is fitted on the refined labels, like HGB v2.
 
-Fixed seeds: training sample = seed 0 (same as HGB v2), SVM subsample,
+Fixed seeds: training sample = seed 0 (HGB also samples unrefined labels,
+so its random stream differs), SVM subsample,
 Nystroem and GMM random_state 0; calibration folds unshuffled. Same inputs -> same classifiers -> same numbers.
 
 How far each label is from the rules is written to training_label_changes.csv:
-the share of leaf pixels whose class the annotator changed with respect to the
-hue rule, and the share that the chroma rule changed afterwards.
+disagreement between a reconstructed spatial hue map and saved labels, and the share that the chroma rule changed afterwards.
 
 Usage (from pipeline/):
     python 24_rgb_severity_classifiers.py      writes classifier_definitions.csv
@@ -233,8 +233,9 @@ def photos():
         plant, visit = p.parent.parent.name, p.parent.name.replace("visit_", "")
         out.append(dict(plant=plant, visit=visit, session=SESSIONS[visit], photo=p.name, path=p,
                         mask=paths.classifier_mask(plant, p.name)))
-    if len(out) != 32:
-        raise SystemExit(f"[!] Expected 32 photos in {paths.CLASSIFIER_PHOTOS}, found {len(out)}")
+    expected = {(f"plant_{i:02d}", f"M{j}") for i in range(1, 9) for j in range(1, 5)}
+    if len(out) != 32 or {(r["plant"], r["session"]) for r in out} != expected:
+        raise SystemExit(f"[!] Expected one photo per tray and session, 32 photos in {paths.CLASSIFIER_PHOTOS}, found {len(out)}")
     for r in out:
         if not r["mask"].exists():
             raise SystemExit(f"[!] Missing 3-class mask {r['mask']}: run "
@@ -255,10 +256,16 @@ def load_capture(rec):
 # ==========================================================================
 # TRAINING DATA (refined labels of the 15 corrected photos)
 # ==========================================================================
+def development_masks():
+    return {r["mask"].name for r in photos()
+            if r["plant"] in {"plant_01", "plant_02", "plant_03", "plant_04"}
+            and (r["plant"], r["session"]) != ("plant_03", "M3")}
+
+
 def training_pixels(annotator=paths.CLASSIFIER_ANNOTATOR, verbose=True):
     """
-    Balanced sample of the smoothed crop: up to SAMPLE_PER_CLASS pixels per
-    class and photo (seed 0, refined labels, the sampling of HGB v2).
+    Capped sample of the smoothed crop: up to SAMPLE_PER_CLASS pixels per
+    class and photo (seed 0, refined labels, same cap as HGB v2, different draws).
     Returns dict(rgb (M,3) uint8, y (M,), plant (M,), counts (3,) refined
     label pixels per class in CLASSES order, photos [names]).
     """
@@ -268,6 +275,8 @@ def training_pixels(annotator=paths.CLASSIFIER_ANNOTATOR, verbose=True):
     corr = AV.corrections(annotator)
     if not corr:
         raise SystemExit(f"[!] No corrections of {annotator} in {paths.CLASSIFIER_CORRECTIONS}")
+    if set(corr) != development_masks():
+        raise ValueError("Corrections differ from the 15 development photographs of this study")
     for name, mp in corr.items():
         plant = AV.plant_of(mp)
         img, _ = CU.read_image(AV.photo_of(plant, name))
@@ -305,8 +314,20 @@ class Classifiers:
         self.fitted = False
 
     # --- fitting ---------------------------------------------------------
-    def fit(self, train):
+    def load_hgb(self, expected_masks):
+        """Load only the saved per-pixel HGB, including its prior correction."""
         import joblib
+        bundle = joblib.load(paths.CLASSIFIER_COLOR_MODEL)
+        if bundle.get("version", 1) < 2:
+            raise SystemExit("[!] The saved colour model is not HGB v2: retrain it in hsv_hgb_v2_classifier/")
+        if (sorted(bundle["photos"]) != sorted(expected_masks) or bundle["labels"] != "refined"
+                or bundle["samples_per_class_and_photo"] != SAMPLE_PER_CLASS or bundle["prior_exp"] != PRIOR_EXP):
+            raise ValueError("Saved HGB training metadata differs from the study design")
+        self.hgb = bundle["model"]
+        self.hgb_w = np.array(bundle["prior_weights"], np.float32) ** bundle["prior_exp"]
+        self.hgb_exp = bundle["prior_exp"]
+
+    def fit(self, train):
         from sklearn.calibration import CalibratedClassifierCV
         from sklearn.kernel_approximation import Nystroem
         from sklearn.pipeline import make_pipeline
@@ -334,12 +355,10 @@ class Classifiers:
                                           ensemble=False).fit(hgb_features(X_rgb[sub]), y[sub])
         self.svm_w = AV.prior_weights(train["counts"], AV.class_counts(y[sub])) ** PRIOR_EXP
         self.svm_n = int(len(sub))
-        bundle = joblib.load(paths.CLASSIFIER_COLOR_MODEL)
-        if bundle.get("version", 1) < 2:
-            raise SystemExit("[!] The saved colour model is not HGB v2: retrain it in hsv_hgb_v2_classifier/")
-        self.hgb = bundle["model"]
-        self.hgb_w = np.array(bundle["prior_weights"], np.float32) ** bundle["prior_exp"]
-        self.hgb_exp = bundle["prior_exp"]
+        self.svm_counts = [int(n) for n in AV.class_counts(y[sub])]
+        self.load_hgb(train["photos"])
+        if not np.allclose(self.hgb_w, AV.prior_weights(train["counts"], sample_counts) ** PRIOR_EXP):
+            raise ValueError("Saved HGB priors are inconsistent with the refined class counts")
         self.train_info = dict(pixels=int(len(y)), photos=len(train["photos"]),
                                counts=[int(v) for v in train["counts"]],
                                sample=[int(v) for v in sample_counts])
@@ -381,6 +400,8 @@ class Classifiers:
                     & (hue >= CU.C.PALE_HUE[0]) & (hue < CU.C.PALE_HUE[1]) & (hsv[:, 1] < CU.C.S_MIN))
             out[pale] = BROWN
             return out
+        if method == "hgb_v2" and hasattr(self, "hgb"):
+            return self._proba_argmax(self.hgb, hgb_features(px), self.hgb_w)
         if not self.fitted:
             raise RuntimeError("Classifiers.fit() first")
         if method == "cielab_centroid":
@@ -393,15 +414,13 @@ class Classifiers:
             return self.cls[np.argmax(ll, axis=1)]
         if method == "rbf_svm":
             return self._proba_argmax(self.svm, hgb_features(px), self.svm_w, SVM_CHUNK)
-        if method == "hgb_v2":
-            return self._proba_argmax(self.hgb, hgb_features(px), self.hgb_w)
         if method == "m1_centroid":
             if plant not in self.m1:
                 raise RuntimeError(f"no M1 centroids for {plant}: call set_m1() first")
             return self.cls[nearest(lab_cie(px), self.m1[plant][0])]
         raise ValueError(f"unknown method {method!r}; valid: {METHODS}")
 
-    # --- definitions table (Table 2 of the paper) --------------------------
+    # --- definitions table (Table 3 of the paper) --------------------------
     def definitions(self):
         rows = []
 
@@ -433,18 +452,17 @@ class Classifiers:
                 add("m1_centroid", f"{plant} {CLASS_NAMES[c]} (L*, a*, b*)", f"{L:.2f}, {a:.2f}, {b:.2f}  [{src[i]}]")
         t = self.train_info
         for m in METHODS[1:6]:
+            sample = self.svm_counts if m == "rbf_svm" else t["sample"]
+            source = {"hgb_v2": "separate HGB draw", "rbf_svm": "SVM subsample"}.get(m, "shared capped draw")
             add(m, "training labels",
                 f"{t['photos']} corrected photos (plants 01-04), refined; class pixels "
-                f"(healthy, necrotic, chlorotic) = {t['counts']}; balanced sample = {t['sample']}")
+                f"(healthy, necrotic, chlorotic) = {t['counts']}; {source} = {sample}")
         return rows
 
 
-def build(verbose=True):
-    """Fitted Classifiers with the M1 centroids of the 8 plants."""
-    t0 = time.time()
-    if verbose:
-        print("[*] Training pixels (refined labels of the corrected photos) ...", flush=True)
-    clf = Classifiers().fit(training_pixels(verbose=verbose))
+def m1_samples():
+    """{plant: (smoothed M1 leaf pixels (N, 3) uint8, refined M1 labels (N,))} of the 8 trays."""
+    out = {}
     for r in photos():
         if r["visit"] == M1_VISIT:
             _, mask, col = load_capture(r)
@@ -453,7 +471,18 @@ def build(verbose=True):
             # same class definition as the training labels: the corrected M1 masks
             # (plants 01-04) are copied UNREFINED by 'label', so refine them here
             labels = AV.refine_targets(mask[y0:y1, x0:x1], col)
-            clf.set_m1(r["plant"], col["crop"][pm], labels[pm])
+            out[r["plant"]] = (col["crop"][pm], labels[pm])
+    return out
+
+
+def build(verbose=True):
+    """Fitted Classifiers with the M1 centroids of the 8 plants."""
+    t0 = time.time()
+    if verbose:
+        print("[*] Training pixels (refined labels of the corrected photos) ...", flush=True)
+    clf = Classifiers().fit(training_pixels(verbose=verbose))
+    for plant, (px, labels) in m1_samples().items():
+        clf.set_m1(plant, px, labels)
     if verbose:
         print(f"[*] 7 classifiers ready in {time.time() - t0:.0f} s", flush=True)
     return clf
@@ -469,7 +498,7 @@ def write_csv(path, rows):
 
 
 def label_changes(annotator=paths.CLASSIFIER_ANNOTATOR):
-    """Per corrected photo: leaf pixels changed by the annotator and then by the chroma rule.
+    """Per corrected photo: reconstructed-to-saved disagreement and chroma relabelling.
 
     Only the CLASS of the pixels inside the corrected contour is compared; changes
     of the contour itself are not counted. Severities are % of leaf pixels.
@@ -487,10 +516,10 @@ def label_changes(annotator=paths.CLASSIFIER_ANNOTATOR):
                                   AV.refine_targets(g[y0:y1, x0:x1], col))]
         rows.append({"plant": plant, "session": SESSIONS[photo.parent.name.replace("visit_", "")],
                      "photo": photo.name, "leaf_px": int(pm.sum()),
-                     "px_changed_by_annotator": int((stages[0] != stages[1]).sum()),
+                     "px_reconstructed_vs_saved": int((stages[0] != stages[1]).sum()),
                      "px_changed_by_chroma_rule": int((stages[1] != stages[2]).sum()),
                      **{f"severity_{k}": round(100.0 * float((s != GREEN).mean()), 2)
-                        for k, s in zip(("hue_rule", "annotator", "refined"), stages)}})
+                        for k, s in zip(("reconstructed", "saved", "refined"), stages)}})
     return rows
 
 
@@ -503,7 +532,7 @@ def main():
     out = paths.rgb_drift("tables") / "training_label_changes.csv"
     write_csv(out, rows)
     n = sum(r["leaf_px"] for r in rows)
-    print(f"[OK] {out}: the annotator changed {100 * sum(r['px_changed_by_annotator'] for r in rows) / n:.2f} % of the "
+    print(f"[OK] {out}: reconstructed and saved classes differ for {100 * sum(r['px_reconstructed_vs_saved'] for r in rows) / n:.2f} % of the "
           f"leaf pixels, the chroma rule {100 * sum(r['px_changed_by_chroma_rule'] for r in rows) / n:.2f} %")
 
 

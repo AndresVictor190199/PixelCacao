@@ -3092,3 +3092,616 @@ nursery (to be confirmed).
   criteria and docstring were updated. No one had labelled yet, so no
   recorded time changes.
 - No reported number moved (96 values, same tables).
+
+## Chart-free retrospective RGB manuscript (2026-12-16)
+
+The existing RGB study was written as a retrospective sensitivity analysis
+of 32 photographs, using the concrete floor to derive gain scenarios without
+a colour chart. The manuscript and its diagrams use Q95, the 95th percentile
+of absolute simulated severity change. Observed score changes are compared
+descriptively with this percentile. The original analysis tables and their
+schemas were retained.
+
+The HGB comparison reports the archived full-mask check alongside the
+original sampled results (5 of 24 versus 3 of 24 early-session changes above
+their respective 95th percentiles). Recomputing the percentile with gains and
+recipient images restricted to M1--M3 gives 1.55 percentage points, exceeded
+by 10 of the 24 observed changes.
+
+The first edit omitted the planned blind evaluation. The revised version
+restores the pre-session 11 December manuscript as the base, including the
+third objective, accuracy table, annotation time and author confirmations.
+The CCN 51 ratio range in the text is scoped to the four less sensitive
+classifiers. All archived classifier and drift results are unchanged.
+
+Script 28 checks all 21,504 floor-gain responses before omitting sessions
+and trays from both recipients and gain sources, then each side separately.
+The separation of the two classifier groups persisted in all 12 joint
+omissions. HGB Q95 was 3.72 points overall and 1.55 without M4. The models
+and M1 references were held fixed. These omissions measure scenario
+dependence. They do not evaluate retraining on unseen trays.
+For healthy-mask median colour, applying the floor gains reduced CIELAB
+distance in 21 of 24 M1 comparisons but only 16 for chromatic coordinates
+alone. Script 28 also checks the full leaf mask, four spatial halves, common
+gains, gains from other trays, tarpaulin and all forward session pairs.
+Five new tables are included in Additional file 2.
+
+The private kits include two practice images and six blind evaluation images
+with the original point IDs. Each person labels 900 evaluation points.
+Victor repeats them after at least seven days. Script 29 verifies the four
+returns before scoring, joins on point identity and coordinates, and weights
+points by stratum area. The delayed repeat contributes only to consistency.
+The paper figure guard now requires the same four verified returns.
+Tests used temporary synthetic returns and all seven classifiers. No ratings
+or accuracy results from these tests were saved in the study dataset.
+Use scikit-learn 1.8.0 for the archived HGB model. Version 1.9.0 failed
+to load it on this workstation. The personal kits do not need scikit-learn.
+The guide supersedes the previous calendar. Candidate external datasets
+and their outstanding checks are listed in the paper revision notes.
+
+## RGB manuscript sensitivity interpretation (2026-12-17)
+
+The abstract now reports the 12 joint exclusions and the M1 healthy-mask
+colour comparison. Results also separate the effect of omitting M4
+photographs from that of omitting gains involving M4. The build checks
+the dimensions of all three M4 subsets and reads their HGB Q95 values
+from the existing script 28 table. The discussion compares the same 24
+early changes under the two scenario sets. The conclusion distinguishes
+stable group separation from session-dependent percentile magnitudes.
+The data, models, masks, thresholds and published numerical precision
+of the original tables are unchanged. Human ratings remain outstanding.
+
+## Script 30: why the centroids drift more, other rule families, checks (2026-12-17)
+
+**Question.** Script 24 confounds three differences: the centroid
+classifiers use Euclidean distance, no class prior and (two of them) the
+lightness L*; the mixture, SVM and HGB model class shape and apply prior^0.7.
+The Discussion could only call the mechanism "consistent with". A literature
+review of colour classifiers (Kruse et al. 2014 for pixel classifiers of leaf
+injury; PlantCV naive Bayes; one-class models; LDA / Fisher discriminants)
+led to the design below. The decision to implement it was taken with the
+author.
+
+**Design.** New script `30_decision_rule_analysis.py` (stage F, after 26).
+It changes one factor at a time on the same 20,000 pixels per photo, the
+same 501 gains and the same training draw as scripts 24-25:
+- factorial of 16 Gaussian rules: space CIELAB or a\*b\* × class model
+  (isotropic centroid / pooled covariance LDA / class covariance QDA /
+  3-component mixture) × equal priors or prior^0.7;
+- M1-referenced QDA (equal priors and prior^0.7), naive Bayes on OpenCV
+  H, S, V (smoothed histograms, circular hue), one-class healthy mixture
+  with false-alarm rate 1 % or 5 %;
+- checks of three published choices: circular hue in the hue rule, 5
+  mixture components, 1000 Nystroem components in the SVM.
+Two cells are published classifiers (`lab_centroid_flat` = CIELAB centroid,
+`lab_gmm_prior` = Gaussian mixture) and `m1_centroid_flat` rebuilds the
+M1 centroid. The script recomputes them in float32 exactly as script 24 and
+stops unless every kappa and severity equals script 25 (all three: max
+difference 0.0000). It also recomputes beta and Q95 of the seven published
+classifiers from the tables of script 25 and stops if they differ.
+Contrasts use one shared set of 2000 tray resamples (seed 20261217).
+
+**Why a separate script and not new entries in `METHODS`.** Script 25 draws
+all its bootstrap intervals from one sequential generator, method after
+method. Adding a classifier there would move the published CIs of the
+others. Scripts 24-26 and all their tables are unchanged; script 24 only
+gained `m1_samples()`, which `build()` now calls. Its two tables were
+regenerated and compared byte for byte (identical).
+
+**Results** (Q95 over the 96 measured floor pairs, points [tray-bootstrap 95 % CI]).
+- Prior is the largest single factor: mean step over the 8 factorial cells
+  -2.56 [-3.04, -2.01], lower in all 8 trays. CIELAB centroid 8.29 ->
+  3.52 with prior^0.7.
+- Covariance: centroid -> LDA -1.84 [-2.19, -1.49] (mean of 4 cells).
+  Further flexibility moves Q95 slightly UP: LDA -> QDA +0.38
+  [+0.12, +0.58], QDA -> mixture +0.30 [+0.16, +0.45].
+- Lightness L*: +0.77 [+0.50, +1.03] on average; +2.67 for the Euclidean
+  centroid with equal priors (8.29 vs 5.62); dropping L* cuts that
+  centroid's exposure slope from 0.573 to 0.205 points per Delta E.
+- Lowest Q95: a\*b\* LDA with prior 1.63 [1.20, 1.99] and CIELAB LDA with
+  prior 1.98 [1.45, 2.38], below the Gaussian mixture (2.67). Their median
+  M1 severity (4.3 % and 4.1 %) is close to HGB (4.2 %). Their accuracy is
+  unknown until the point ratings are scored.
+- M1-referenced: replacing the Euclidean rule by QDA cuts Q95 by 5.35
+  [3.28, 7.07] (9.64 -> 4.29); with prior 3.52. Referencing each tray to
+  its own M1 is not by itself what makes the M1 centroid drift. Script 20
+  uses the Euclidean M1 rule; it is NOT changed (decision 4), only noted.
+- Naive Bayes HSV: 3.72 with prior (first-group level), 5.23 without.
+- One-class healthy model: 4.00 at alpha 1 %, 7.39 at 5 %; exposure
+  slopes 0.21 and 0.49. A closed boundary around healthy colours is
+  sensitive to where the threshold sits.
+- Across all rules, those that call more tissue damaged at M1 also drift
+  more (figure, panel b).
+- Checks of published choices: circular hue -0.06 [-0.14, -0.01];
+  5 components +0.28 [+0.06, +0.50] (2.95); 1000 Nystroem components
+  +0.01 [-0.06, +0.04] (3.50; 99.93 % of the unperturbed sampled pixels
+  get the same class). None justifies changing a published classifier.
+
+**Script 29** scores the 26 rules on the same blind points in a separate
+table, `point_accuracy_decision_rules.csv`; `point_accuracy.csv` (the planned
+seven) is unchanged. Tested with temporary synthetic ratings; nothing saved.
+
+**Run.** 2816 s, serial. A thread pool crashed with a Windows access
+violation inside the native colour conversion / numpy calls, so the
+photos are processed one by one.
+
+**Reading.** Exploratory, specified after scripts 25-26; many unadjusted
+contrasts; gains, fitted rules and pixel draws held fixed. Lower drift
+response is not higher accuracy: the prior lowers every severity.
+No published number changed.
+
+### Script 30 in the manuscript (2026-12-18)
+
+The decomposition entered the Plant Methods manuscript as an exploratory
+analysis next to the seven classifiers, which remain the main comparison:
+
+- Background: question 1 also asks which parts of the decision rule account
+  for the differences. Abstract and Conclusions: one sentence each.
+- Methods: new subsection "Decomposition of the decision rules" (factorial,
+  M1-referenced QDA, naive Bayes HSV with the PlantCV citation `gehan2017`,
+  one-class rule, three checks, paired resamples, seed 20261217, exploratory).
+  The reference-point section says the 26 rules are a secondary analysis.
+- Results: new subsection "The class prior and the distance measure account
+  for most of the difference", Table `tab:rules` (one-factor steps) and
+  Fig. `fig:rules` (`fig_decision_rules.pdf`, drawn by
+  `manuscript_figures.fig_decision_rules` from `decision_rule_drift.csv`).
+- Discussion: "Why the classifiers differ" now reports the measured mechanism
+  instead of "consistent with"; a new paragraph says lower drift response is
+  not accuracy (rules with higher M1 severity respond more, Spearman rho 0.68
+  over 27 distinct rules; the prior could bias later severities downwards).
+  "Recommendations for acquisition" became "... and analysis". Limitations:
+  post hoc, same data, prior from the training shares.
+- Additional file 3 (ZIP): `decision_rule_definitions.csv`,
+  `decision_rule_drift.csv`, `decision_rule_contrasts.csv`.
+- `build_manuscript.py`: `values_rules()` fills the `RS_*` values and stops
+  the build if any claim of the text changes (signs, tray counts, rankings,
+  overlap with the mixture, rho > 0.5, checks below 0.5 points), and checks
+  that the three anchor rules still reproduce `mdc95.csv`.
+
+No published number of the seven classifiers changed.
+
+## Blind point ratings: first two returns and deviations (2026-12-21)
+
+**Status.** `answers_Gissel_main.zip` (rated 2026-12-18) and
+`answers_Victor_main.zip` (practice 2026-12-17, evaluation 2026-12-21) pass
+`29_point_validation.py --check` and are stored in `grid_points/returns/`.
+Pending: Sebastian's main return and Victor's repeat, which opens on
+2026-12-28 at 15:16 local time. No evaluation label, class frequency or
+agreement figure has been shown to anyone. The checks printed only
+completeness, order, timing and display metadata.
+
+| Evaluation, 900 points | GD | VB |
+|---|---|---|
+| Active time (min) | 39.4 | 28.4 |
+| Median time per point (s) | 1.46 | 1.36 |
+| Points under 1 s | 147 | 154 |
+| Points with a changed answer | 10 | 7 |
+| Zoom (half-width, px) | 48 on every point | 120 on every point |
+
+**Deviations from the guide and events to disclose.**
+1. *Practice discussion.* The guide asked for a discussion of the practice
+   photographs by all three before the evaluation. VB told GD that the
+   practice was understood and that GD could go on to the 900 points
+   (statement of VB, 2026-12-21). GD started the evaluation 7 min after
+   submitting the practice. SV was not part of that exchange.
+2. *Schedule and pace.* The guide planned two photographs per day. GD and VB
+   each rated the six on one day. VB gave GD no instruction on pace. The guide sets a
+   maximum of about half a minute per point and no minimum.
+3. *Practice agreement.* VB and GD gave the same answer on 80 of the 120
+   practice points (66.7 %, Cohen's kappa 0.57, unweighted; 96.3 % when
+   weighted by stratum area). 16 of the 40 disagreements were between
+   chlorotic and necrotic.
+4. *Feedback during the evaluation.* While reviewing GD's return, the AI
+   assistant told VB the figures of point 3 when VB had submitted one of the
+   six evaluation photographs. They did not say who gave which answer and
+   contained nothing on evaluation points. They may have influenced VB's
+   other five photographs.
+5. *Displays.* VB opened plant_05 M4 and plant_07 M4 on an external monitor
+   and the other four photographs on the laptop screen. GD used one display.
+6. *Roles.* VB is analyst, coordinator and rater. GD corrected the training
+   masks of trays 1-4.
+7. *Prior exposure.* VB states that neither GD nor VB had seen masks or
+   results of trays 5-8 (2026-12-21). For VB the repository says otherwise in
+   part: `fig1_sessions.png` of the manuscript draft of 2026-12-10 (commit
+   `f65d001`) showed the automatic classes of tray 6 in the four sessions.
+   Its M2 and M4 photographs belong to the evaluation. VB states that he did not see that figure (2026-12-21). The Methods report
+   the statements of VB and GD for masks and class maps of the six evaluation
+   photographs; SV is still to be asked.
+
+**Decision.** Every submitted rating stays in, the written rule does not
+change and nobody repeats the main pass. The analysis plan of script 29 is
+unchanged. Points 1-7 are to be reported with the results.
+
+**Manuscript.** Methods now state the pace rule, the roles of the annotators
+and the displays; Limitations state that the reference and the training labels
+share the class definition; the Cd paragraph says that the solution was poured
+onto the soil of the treated bags. Active times and practice agreement stay
+out of the text until all returns are in, because SV is also an author.
+
+**Literature.** The open searches were repeated up to 2026-12-21 and the
+broader queries J and K were run in OpenAlex for the first time. No closer
+study was found. `omarov2026` was added to the Background. See
+`docs/paper/literature/README.md`. No reported number changed.
+
+**Author answers (2026-12-21) entered in the manuscript.**
+- The displays used by each annotator are not reported; the Methods state the
+  instruction of the guide (same computer, fixed brightness, no display
+  filters). The log above keeps the record.
+- Plant care: the nursery staff watered the seedlings following their routine,
+  and the trays were not moved between M3 and M4 (Methods and Discussion).
+- Nursery: Asociacion Winak, a farmers' association in Archidona
+  (Acknowledgements and plant-material statement; official name to confirm).
+- Funding: official title of PIM-24-01 from the project proposal, translated.
+- Roles: JR directs PIM-24-01; PV and EV co-direct it; CR belongs to the
+  chemistry team (her contribution to this study is still to be stated).
+- Background: the sentence on controlled light now follows the studies it
+  describes, and "Here we isolate" became impersonal.
+- Still open: the volume of Cd solution per bag. The answer given was the
+  nominal concentration of each tray (0 to 3 mg/L), which the text already
+  reports; the volume in mL is not recorded anywhere in the repository.
+
+**Further author answers (2026-12-22).**
+- Affiliations: VB, GD, SV and EV under the Department of Mechanical
+  Engineering, LUAS-EPN and ATA-EPN; CR and JR under the Department of Food
+  Science and Biotechnology (EPN); PV under EAVISE, PSI, ESAT, KU Leuven,
+  Sint-Katelijne-Waver. GD and SV follow "the others" in the author's answer.
+- The volume of Cd solution per bag was not recorded; the text does not
+  mention it. The nursery is described in general terms; Winak is thanked.
+- No author has a competing interest. AI use: Claude Code (framework and
+  manuscript) and Codex; VB chose the example patches of the guide.
+- CR set up the seedling experiment, arranged seedlings and watering with
+  the nursery, and contributed to the methodological and bibliographic
+  justification.
+- The trays stood in a shed; the greenhouse beside it held guayusa.
+- The whole template is now impersonal (26 first-person sentences
+  rewritten). No number changed.
+
+**Further author answers (2026-12-22, second set).**
+- GD and SV belong to the Department of Informatics and Computer Science
+  (LUAS-EPN and ATA-EPN), as M. Aguirre in the earlier LUAS papers. The
+  affiliations are numbered 1 Mechanical Engineering, 2 Informatics, 3 Food
+  Science and Biotechnology, 4 KU Leuven.
+- The AI statement stays as written: the AI drafted the English text from the
+  authors' plan, code and tables (VB's decision).
+- VB took the photographs, with the help of CR. The funder (EPN) had no role
+  in the study. No one else is thanked.
+- The plant-material statement no longer says "no permit was required": the
+  author confirmed that a permit for the plant material existed (2026-12-22)
+  and asked to keep the statement as it stands.
+- VB asked on 2026-12-22 whether the repeat could be done before 2026-12-28.
+  The guide, the manuscript and `29_point_validation.py` require at least seven
+  days after the last main submission (2026-12-21 20:16 UTC), so the repeat
+  stays at 2026-12-28 15:16 local time or later.
+
+**Accuracy table wired to script 29 (2026-12-22).** `build_manuscript.py`
+now fills the seven rows of Table `tab:accuracy` from the pooled rows of
+`point_accuracy.csv` (`values_points()`); until that file exists every cell
+stays a red dash. Tested on a synthetic table outside the project; no rating
+table was written. The prose of the Results, Discussion and Conclusions is
+not pre-written: it depends on the scored values.
+
+**Abstract rewritten as one paragraph (2026-12-22, author's review).** No
+Background/Results/Conclusions headings; connected sentences; 349 words
+without the red mark. The contribution and its difference from earlier work
+(comparisons under changing light or synthetic perturbations) are stated in
+the last sentences. The claim stays narrow ("unlike earlier comparisons")
+because the Scopus and Web of Science searches are still open. One red mark
+remains, for the point-rating results. No number changed.
+
+**Abstract shortened to leave room for the rating results (2026-12-22).** The
+journal's guideline pages now redirect to Springer Link and could not be read
+by the tools. Secondary evidence only: search excerpts of the journal's
+Software and Database pages give a 350-word limit and Background/Results/
+Conclusions headings; of 60 research articles of 2026 in Europe PMC, 31 have a
+single unlabelled block, 27 use Background/Results/Conclusions, the median is
+260 words and 5 exceed 350. The abstract stays one paragraph, shortened to
+leave about 45 words for the point-rating results. The sentence on floor gains
+and healthy pixels was dropped (the result stays in the Results section).
+
+### Abstract rewritten in plainer words (2026-12-22)
+
+At VB's request the result sentences of the abstract were rewritten so that a
+reader outside colour science can follow them; no number changed and the
+median floor shift was kept (VB). The abstract now states that each photograph
+was recoloured with floor-derived channel gains and that, with the same leaf
+pixels, mask and classifier, any change in the damaged fraction comes from
+colour alone; it gives the slopes as percentage points of damage per CIELAB
+unit of colour change in graded tests; it phrases the 95th percentile as "in
+95 % of the floor-derived recolourings, the change stayed within ..."; it says
+the gap held when any session or tray was left out (the 12 joint omissions);
+and it describes the two decision-rule components as the centroids ignoring
+how common each class is and using plain Euclidean distance. "On a ladder" was
+dropped (it stays in Methods). The body is 319 words; the red mark for the
+rating results now reserves 30 words, for a total of at most 350.
+
+The Plant Methods general guideline page (pasted by VB) does not state the
+abstract structure; that rule sits in the article-type pages, still unread.
+
+### Methods explained in plainer words, four new figures (2026-12-22)
+
+VB asked that every point clarified in the discussion of the abstract also be
+clear in the body of the manuscript. The abstract was accepted as it stands and
+was not touched. No reported number, threshold or seed changed; the new figures
+read existing tables of `pipeline/outputs/rgb_drift/tables/`.
+
+- Observed and simulated change are now defined in Background, in the Overview
+  and next to the equation of kappa: a simulated change recolours ONE photograph,
+  so it contains colour alone; an observed change compares two dates and may
+  include the plants. `diag_problem` shows both side by side.
+- Drift sensitivity: formula of the slope through zero, 2240 responses, a worked
+  example, and `fig_slope`.
+- Q95: why every gain goes to every photograph, what the percentile is, what a
+  range of a group means, how to read it and why it is not a threshold, and
+  `fig_percentile` (3072 changes of HGB; cumulative curves of the seven).
+- Class prior and distance measure defined before the decomposition, with
+  `fig_prior_distance` (four a*-b* rules drawn from the saved parameters). The
+  text says that the prior is an assumed class frequency, not a weight given to
+  the labels, that equal priors are not wrong in themselves, and that none of the
+  seven classifiers uses a shared covariance.
+- The 12 omission analyses (4 sessions + 8 trays) are explained and drawn in
+  `fig_omissions`.
+- Results: average change for a shift of 10 units, and the largest of the 3072
+  simulated changes of HGB (9.1 points) against the M1-to-M4 rises (above it in
+  the five Nacional trays, below it in the three CCN 51 trays).
+  `build_manuscript.py` stops if that split, or M4 having the largest mean floor
+  shift, no longer holds.
+- "Published classifiers" became "the seven classifiers".
+
+`fig_percentile` shows changes in severity per photograph, not classes, so the
+blind point ratings are not affected.
+
+### References updated (2026-12-22)
+
+VB asked for recent sources wherever an old one is not the reference study of its
+topic, and for relevant papers of Plant Methods. Every new source was checked
+against its abstract or full text for the sentence it supports.
+
+- Replaced: parker1995 -> bock2022 (sentence reworded to what the review states);
+  baryla2001 (oilseed rape) -> shaari2024 (chlorosis and necrosis under Cd) and
+  fernandezpaz2021 (chlorophyll of CCN 51 scions under Cd); weir2005 (sports
+  medicine) -> mcgrath2024 (plant phenotyping); SAM 2 preprint -> ICLR 2025.
+- Added from Plant Methods: paauw2024, mcdonald2022, wang2023, elliott2022,
+  lee2024. The last two support a new sentence on colour cards in Background.
+- Added: schuhl2026 (PlantCV v4) next to gehan2017, which introduced the naive
+  Bayes classifier. Its text was checked in the bioRxiv version only.
+- Removed: sunoj2018, which was never cited.
+- Kept although old, because they define the method used: horvitz1952, cohen1960,
+  fleiss1971, finlayson1994, iec1999, platt2000, williams2001, field2007. Kept as
+  the specific source of a statement: loor2012, boza2014, cai2016, araujo2017,
+  sadeghi2017, yu2017.
+- Read and rejected: Delgadillo-Duran et al. 2026 (no chlorosis or chlorophyll).
+
+### Manuscript aligned with the Methodology guidelines of Plant Methods (2026-12-22)
+
+VB supplied the text of the Methodology page of the journal. Changes, by section:
+
+- Abstract: the page asks for separate Background, Results and Conclusions. VB chose
+  one paragraph without headings, in that order, with "The results showed that" and
+  "In conclusion" opening the last two parts. 28 words are kept for the ratings.
+- Background: new subsections on the effect of light, the origin of the ideas and
+  tools, the contribution and the aims; new Table 1 with the closest previous
+  studies, what each left open and the step taken here. The full texts of chopin2018,
+  yu2017, sadeghi2017, ojeda2020, omarov2026, serouart2022, anderegg2023 and
+  elliott2022 were searched for the statements made about them.
+- Methods: new subsection with aim, design and setting; the text and figure on
+  observed and simulated changes moved here from Background, because the example
+  quotes results; brand of the drone given in parentheses; statement that no
+  power calculation was made.
+- Discussion: new subsection comparing the results with previous studies (it had no
+  citations before) and new subsection on practical and operational issues, which
+  absorbs the former recommendations.
+- Conclusions: importance and relevance added. List of abbreviations added.
+- Availability of data: wording of the journal template; the GitHub address is now a
+  numbered reference with an access date still to be filled in.
+
+No result, threshold or figure changed.
+
+
+### Background rewritten after the review by VB (2026-12-22)
+
+- Cd reduced to one source of leaf discolouration among several (fungal disease,
+  drought, flooding, nutrient deficiency). Removed arguello2019, araujo2017 and
+  fernandezpaz2021; added ghosal2018, rosmana2019, baruah2022, dzandu2021, pinto2023.
+- The subsection on light now deals with recorded colour and the colour chart, whose
+  absence is stated as the problem of the study. Added berry2018.
+- "Origin of the ideas and tools" replaced by an introduction to the existing tools
+  (colour classifiers, leaf segmentation, colour change without a chart). Added
+  schott1988 for surfaces of the scene used as a reference; its full text was not
+  read, only its record and a paper that describes the method.
+- Table 1 is introduced before it appears and its last two columns were rewritten
+  with what each study leaves open and what this one does.
+- The section closes with the need for the study, the conditions of use and the three
+  questions. The heading "Aims" was removed; "Aim, design and setting" in Methods is
+  now "Study design and setting".
+- The text no longer implies that concrete is the best reference. It is described as
+  suitable in this series and compared only with the tarpaulin (Methods, Discussion,
+  Limitations). Its stability was assumed, not measured.
+
+No result, threshold or figure changed.
+
+### Kevin Vidal added as second author (2026-12-22)
+
+Added at the request of VB, with the affiliation of VB (Mechanical Engineering,
+LUAS-EPN and ATA-EPN). Contribution as stated by VB: review of the whole study.
+
+### Methods revised for continuity (2026-12-22)
+
+At the request of VB, every subsection now opens by linking to the previous one, and
+every figure and table is introduced with what it shows and placed after that text.
+
+- Order: "Independent reference points" moved after the decomposition, because it
+  refers to the HGB masks, the M1-referenced classifier and the decomposition;
+  "Image quality checks" moved to the end. Both used to interrupt the path from the
+  leaf mask to the classifiers and the drift.
+- New Table 5 (`tab:gains`): the sets of gains, the number of simulated changes per
+  classifier and the measure obtained from each. 448 = 14 common gains x 32 photographs.
+- Training labels: states that the annotator corrected an automatic hue map (as in the
+  docstring of `24_rgb_severity_classifiers.py`) and why it matters.
+- Reference points: the weighting was described twice; now once.
+- Cd kept to one paragraph, as a source of stress.
+
+Checked by script: no value, citation or figure of the former text was lost, and all
+figures and tables are cited in order. No result, threshold or figure changed.
+
+### Masks: text written ahead of the last 17 from GD (2026-12-22)
+
+**Superseded in part by the next section** (training set, "from scratch", red marks, order of the final run).
+
+VB reported that GD is labelling the last photograph of trays 1-4 by hand (tray 3 in M3)
+and correcting the 16 automatic masks of trays 5-8. At the request of VB the manuscript
+and Fig. 1 already describe the final state: 16 masks labelled by hand and 16 automatic
+masks corrected by hand. **Neither the 17 masks nor results computed with them are in
+the repository yet.** All results still use 15 masks of GD and 17 automatic masks.
+
+- `\awaiting{...}` prints in red the text that becomes true on delivery. Four author
+  notes list what is missing. Fig. 1 already shows 16 + 16; the warning is in its caption.
+- State before delivery: the classes of the 9 automatic masks checked (tray 3 M3, trays
+  6-8 in part) were regenerated inside their contours with the saved HGB model and no
+  pixel differed, so those masks hold no manual correction of the classes.
+- "From scratch" is written for the contours only. In the 15 masks already saved, the
+  classes started from the hue map: the report of GD says so, 0.63 % of the pixels differ
+  from the reconstructed map, and three photographs do not differ at all.
+- The training set stays at the same 15 photographs, so no classifier is refitted and
+  trays 5-8 remain held out.
+
+On delivery:
+
+1. Archive the 17 automatic masks before replacing them. The strata and weights of the
+   reference points come from those of trays 5-8 (they must not be redrawn), and
+   `diag_leafmask` uses that of tray 3 in M3 as the output of SAM 2.1.
+2. Do not show the masks of trays 5-8 to VB before the repeat (January 2027).
+3. Check format, classes, size and that each mask differs from the automatic one.
+4. Recompute severity, drift, omissions and decomposition: the contour of 17 photographs
+   changes, and so do the M1 class means of trays 5-8 for the M1-referenced classifier.
+5. Ask GD when the correction of trays 5-8 started (ratings received 2026-12-21).
+6. Remove `\awaiting` and the notes, and redraw `fig_label_masks` (label "automatic").
+
+### Methods, second review by VB: 19 observations (2026-12-22)
+
+Decisions of VB:
+
+- The text describes one **final run**, made after the delayed repeat of VB, the ratings
+  of the third annotator and the masks of GD: 16 masks labelled by hand (all used for
+  training) and 16 automatic masks corrected by hand. The macro `\awaiting` was removed;
+  one author note at the start of Results says that every value still comes from the run
+  with 15 + 17 masks, and `build_manuscript.py` prints a warning while that is so.
+- The reference points are described in the past tense.
+- Labels and ratings are described without naming who made them; the roles are only in
+  Authors' contributions.
+- VB states that in the photographs labelled by hand both contour and classes were made
+  from scratch, and the text says so. **This does not match the files**: report of GD,
+  0.63 % of pixels different from the hue map and three masks identical to it. An author
+  note marks it. The comparison with the hue map stays in the text, stated in general.
+- Weather: overcast in M1, sunny in M2-M4 (field record of VB). "Cloudy" in M3 is only
+  the light source estimated by the camera; Fig. 4 now shows the weather.
+
+New analysis, `pipeline/31_floor_region_check.py` (stage F, about 10 min). VB asked
+whether the same point of the floor is compared between sessions. It is not:
+
+- The region is the upper floor strip in 26 photographs and the lower one in 6 (M1).
+- The floor texture (SIFT + RANSAC) matches between consecutive photographs of a session
+  in 28 of 28 pairs and between sessions in 0 of 48.
+- Upper against lower strip of one photograph: median 2.4 dE (maximum 6.2).
+- The same piece of floor, other tray of the session: median 2.3 dE (maximum 10.8). This
+  is light and camera, not concrete.
+- Q95 with the gains of the upper or of the lower strip alone moves by at most 0.8 points;
+  the gap between the groups is 3.3 and 3.7 points.
+
+It is in Methods (Neutral reference, Internal sensitivity checks), Results and Limitations.
+No earlier result or threshold changed.
+
+Other changes: the example of tray 2 moved from Methods to Results; Fig. 2 redrawn
+without measured values; Fig. 7 shows the photograph instead of the hue map; Fig. 9 marks
+the limit between healthy and damaged and the healthy colours beyond it (regions now hold
+90 % of the sample, before 80 %); Fig. 10 says what decode and encode do; reasons and
+references for the segmentation model (grinsztajn2022, li2023, ma2024, sklab2025) and
+lowe2004 for the texture. The paragraph on the development scores of the automatic
+contour was removed: no such score is reported and every automatic mask is corrected.
+
+Final run, in this order (replaces the list of the previous section):
+
+1. Wait for the repeat of VB (the third set of ratings arrived on 2026-12-22). Until then
+   do not show the masks of trays 5-8 to VB.
+2. Archive the 17 automatic masks. The strata and weights of the reference points come
+   from those of trays 5-8 and must not be redrawn.
+3. Check the 17 new masks (format, classes, size, difference from the automatic ones) and
+   compare the 16 of trays 1-4 with the hue map, to settle "from scratch".
+4. Add tray 3 in M3 to `development_masks()` of script 24 and retrain with 16. The
+   automatic masks that GD corrected came from models trained with 15: if the contour
+   model is not retrained **before** the correction, the text must say 15 there.
+5. `diag_leafmask` takes the mask of tray 3 in M3 as the output of SAM; change its example
+   or read the archived mask.
+6. Run stage F, `29_point_validation.py` and the full build with figures; then revise the
+   values written by hand (3.716 points, "five") and the sentences that depend on them.
+
+## Blind point ratings: third main return (2026-12-22)
+
+SV sent `answers_Basti_main.rar`, the whole `grid_points` folder of the kit instead of the
+ZIP of the launcher (SHA-256 starts `90ee7d0fbbdd`). Its 16 answer files were copied byte
+for byte into `returns/answers_Sebastian_main.zip` (`03ed98e5ca08`), with the names the
+launcher uses. `29_point_validation.py --check` verifies the three main returns. Guide
+rules, example patches and point sets in the archive are those of the kit sent to SV.
+**Only the repeat of VB is missing.** No evaluation label, class frequency or agreement
+figure was printed or shown.
+
+- Practice on 2026-12-18 (16:19-16:26), evaluation on 2026-12-22 (20:00-20:32), local time:
+  120 + 900 points, all answered, one display (1920 x 1200), zoom of 48 px on every point.
+- Evaluation: 25.6 min active, median 1.08 s per point, 389 points under 1 s (GD 147, VB
+  154), 25 points with a changed answer. The guide sets no minimum, so nothing is excluded.
+- The six photographs were rated on one day; the guide planned two per day. The same holds
+  for GD and VB.
+- The comparison of the practice with the corrected masks (`feedback`) was written at
+  20:32:59, after the last evaluation photograph, so it could not influence the ratings.
+  SV did not discuss the practice photographs with anyone (relayed by VB, 2026-12-22), so
+  the joint discussion planned in the guide did not take place with SV.
+- In plant_08 M4 one point was answered after a later one. No effect.
+- Prior exposure: SV had not seen masks or class maps before rating (relayed by VB,
+  2026-12-22). With the statements of VB and GD, the sentence in Methods covers the three
+  annotators. Only the date on which GD began to correct trays 5-8 is still to confirm.
+
+Script 29 now writes `point_rating_times.csv` (time only, no answers) once the three main
+returns are verified, and the build fills the active times in "Labelling pipelines". They
+were kept out until now because SV is also an author. Accuracy and agreement still wait for
+the repeat. In the manuscript the red notes that described the third set of ratings as
+pending are gone. `answers_*.rar` is ignored by git, as the ZIP files are.
+
+## Italics and Fig. 2 (2026-12-23)
+
+VB asked for no italics inside the text. The three terms in italics (observed change,
+simulated change, colour drift) are now upright and the 25 italic labels that opened
+paragraphs were removed; seven opening sentences were reworded to name their topic. Only
+the scientific names keep italics (*Theobroma cacao*, *Ilex guayusa*, *Phytophthora
+palmivora*, *Arabidopsis*). In Fig. 2 the gains are written as a fraction instead of with
+a division sign. No number changed.
+
+**SAM moved to the Background (2026-12-23).** At VB's request, the general text on SAM
+and on ensembles of trees (`grinsztajn2022`, `li2023`, `sklab2025`) moved from "Leaf mask"
+in Methods to the segmentation paragraph of the Background. Methods keeps the role of
+each model and the settings used. "Phone photographs, cropped" left the caption of Fig. 3.
+
+**AI declaration shortened (2026-12-23).** VB passed the wording suggested by a coauthor
+(the usual "During the preparation of this work..." declaration). The two paragraphs at
+the end of Methods became one with that form. It stays in Methods because Springer Nature
+asks for the use of language models to be documented there. It keeps the tools (Claude
+Opus 5.6 added), the uses, the two analyses proposed by the tool and the statement on
+images. The final sentence on review and responsibility is no longer red: it has to be
+true for every author at submission, together with the approval of the final version.
+The references still have to be checked against the originals by the authors.
+
+**AI declaration, final wording by VB (2026-12-23).** The paragraph now has only the two
+sentences given by VB, naming Claude (Anthropic), without version, and Codex. Removed from the text and kept here:
+earlier work used Claude Opus 5, Sonnet 5.5 and Opus 5.5 (see the commit trailers); the
+paired comparison of the classifiers and the decomposition of the rules were proposed by
+the tool; it also helped with the literature search and the annotator guide; no image was
+created or altered with generative AI.
+
+## American English (2026-12-23)
+
+VB asked for American English only in the manuscript. The text was in British spelling. The
+text, tables, captions, diagrams and figure labels were converted (color, labeled, analyzed,
+gray, catalog, center, toward, -ize), with dates as "July 6" and double quotation marks.
+Checked against the en_US dictionary of MiKTeX. Left as they are: titles of cited works, the
+heading "Acknowledgements" (name of the section in the journal), the single quotation marks
+of the cultivar name `CCN 51', and file and column names of the project. No number changed.
+The code comments and the other documents of the repository were not converted. New text in
+the manuscript has to be written in American English.

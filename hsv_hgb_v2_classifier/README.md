@@ -21,10 +21,12 @@ for the drift analysis of the Plant Methods paper; they never write here.
    illumination correction, hysteresis and leave-one-plant-out
    thresholds. `leaf_autolabel_sam.py` then refines that mask with
    **SAM 2.1 Hiera B+**. The image encoder stays frozen; the prompt
-   encoder and mask decoder were fine-tuned on the corrected masks. On
-   the 15 corrected photos (leave-one-plant-out), the contour IoU is
-   0.954 with v3 alone and 0.975 with tuned SAM (boundary F 0.75 →
-   0.89).
+   encoder and mask decoder were fine-tuned on the corrected masks.
+   Historical contour scores used pooled threshold tuning and training
+   prompts with information from the outer tray. They cannot establish
+   held-out performance. The revised trainer excludes the outer tray from
+   both steps and records fold thresholds in `cv_evaluation/summary.json`.
+   The archived weights and masks predate that change.
 2. **Colour classifier (HGB v2).** A per-pixel HistGradientBoosting
    classifier works on the smoothed plant crop. It uses 9 features: H, S,
    V, L, a, b and normalised r, g, b. It is trained on Gissel's corrected
@@ -183,9 +185,13 @@ of the RGB severity paper. Three annotators answer one question per point
 (healthy, chlorotic, necrotic, uncertain, not leaf) on the same photos,
 independently. No mask or classifier output is ever loaded in its window.
 
+For this study distribute the personal ZIPs described in the
+[coordinator instructions](../docs/paper/README.md). Keep the existing
+point files frozen. The commands below document the underlying utility.
+
 ```
 py grid_point_labeler.py generate --set calibration        # once (done)
-py grid_point_labeler.py generate --set heldout            # once (done; list to confirm)
+py grid_point_labeler.py generate --set heldout            # once (done)
 py grid_point_labeler.py annotate --annotator NAME --set calibration
 py grid_point_labeler.py calibrate --annotator NAME        # feedback vs the corrected masks
 py grid_point_labeler.py annotate --annotator NAME --set heldout
@@ -197,10 +203,10 @@ py grid_point_labeler.py atlas                  # example sheets from grid_point
 
 The agreed class rule is `grid_points/criteria.md` (F1 in the window shows it with
 the example sheets). The annotator guide for the team is
-`docs/paper/planning/annotator_guide.template.html`, printed by `docs/paper/planning/build_pdfs.py`.
+`docs/paper/planning/annotator_guide.pdf`, packaged by `docs/paper/planning/build_rater_kits.py`.
 
-- **Which photos**: `grid_points/heldout_images.txt` (boxes 5-8; a proposal
-  until Victor confirms it) and `grid_points/calibration_images.txt` (boxes
+- **Which photos**: `grid_points/heldout_images.txt` (boxes 5-8)
+  and `grid_points/calibration_images.txt` (boxes
   1-4). `generate` can rebuild a set only until somebody labels it.
 - **Points**: a 10 px grid with a random offset. Nodes are drawn from five
   strata of the reference mask (green, yellow, brown, background within

@@ -63,6 +63,7 @@ CLASSIFIER_MASKS = CLASSIFIER / "outputs" / "masks"       # 3-class masks of all
 CLASSIFIER_COLOR_MODEL = CLASSIFIER / "models" / "hsv_hgb_v2_color_classifier.joblib"
 CLASSIFIER_ANNOTATOR = "Gissel"
 CLASSIFIER_GRID = CLASSIFIER / "grid_points"              # blind grid-point labels (grid_point_labeler.py)
+RATING_RETURNS = CLASSIFIER_GRID / "returns"             # private answers_<name>_<session>.zip files
 
 # --- output ---
 OUTPUTS = BASE / "outputs"
@@ -146,8 +147,9 @@ def diagnostics():
 
 def rgb_drift(sub=None):
     """
-    outputs/rgb_drift/ -- scripts 24-26 (RGB severity classifiers, colour
-    drift sensitivity and MDC95, paired comparison). `sub` accepts "tables" or "figures".
+    outputs/rgb_drift/ -- scripts 24-30 (RGB severity classifiers, colour
+    drift sensitivity and MDC95, paired comparison, image checks, robustness,
+    point ratings, decision-rule analysis). `sub` accepts "tables" or "figures".
     """
     p = OUTPUTS / "rgb_drift"
     if sub:

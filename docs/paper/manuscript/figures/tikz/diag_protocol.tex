@@ -2,16 +2,10 @@
 \begin{document}
 \begin{tikzpicture}[every node/.append style={align=center}]
   \tikzset{st/.style={box=cblue, text width=3.35cm, minimum height=2.15cm}}
-  \node[st] (a) at (0,0) {\textbf{1. Photograph}\\keep a neutral surface or grey card in every image};
-  \node[st, right=6mm of a] (b) {\textbf{2. Measure drift}\\[3pt]$\mathbf{g}=\dfrac{\text{floor, session }b}{\text{floor, session }a}$\\[3pt]in linear light};
-  \node[st, right=6mm of b] (c) {\textbf{3. Apply it}\\to the leaf pixels of your own images and classify them again};
-  \node[st, right=6mm of c] (d) {\textbf{4. Summarise}\\$\MDC$ = 95th percentile of $|\kappa|$};
+  \node[st] (a) at (0,0) {\textbf{Select a reference}\\Identify a visible surface with stable material properties};
+  \node[st, right=6mm of a] (b) {\textbf{Estimate gains}\\[3pt]$\mathbf{g}=\dfrac{\text{reference in session }b}{\text{reference in session }a}$\\[3pt]in linear light};
+  \node[st, right=6mm of b] (c) {\textbf{Simulate shifts}\\Apply gains to the same leaf pixels and score them again};
+  \node[st, right=6mm of c] (d) {\textbf{Summarize responses}\\Report $\Qdrift$, the 95th percentile of $|\kappa|$, and the scenarios used};
   \foreach \x/\y in {a/b,b/c,c/d} \draw[flow] (\x) -- (\y);
-  \node[draw=corange!80!black, fill=corange!10, diamond, aspect=2.5, line width=0.6pt, inner sep=1pt, below=9mm of c] (q) {$|\Delta S|>\MDC$\,?};
-  \draw[flow] (d.south) |- node[pos=0.28, right, align=left, small] {observed change\\between two sessions} (q.east);
-  \node[box=cgreen, text width=5.1cm, below=9mm of q, xshift=2.9cm] (y) {\textbf{Larger than drift can explain}\\check the leaf mask and leaf movement, then interpret the plant};
-  \node[box=rule, text width=5.1cm, below=9mm of q, xshift=-5.1cm] (n) {\textbf{Cannot be told apart from drift}\\report it with the $\MDC$, do not interpret it};
-  \draw[flow] (q.south) -- ++(0,-0.4) -| node[pos=0.25, above] {yes} (y.north);
-  \draw[flow] (q.west) -| node[pos=0.25, above] {no} (n.north);
 \end{tikzpicture}
 \end{document}

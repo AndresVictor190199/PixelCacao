@@ -1,0 +1,12 @@
+% Standalone proposal. Add the cited new keys from additional_references.bib before use.
+% Abstract replacement for "This part is rarely reported."
+We tested how much the estimated percentage of visibly damaged leaf area changes when the same leaf pixels are assigned different colours using gains derived from the scene.
+
+% Introduction. Replace the paragraph beginning "Calibration is not always possible."
+Archived image series may lack a colour chart. In wheat, illumination affects estimates of canopy cover, and segmentation methods differ in their sensitivity to these changes~\cite{yu2017,sadeghi2017}. In \textit{Arabidopsis}, changing scanner brightness, contrast and background altered estimates of mite damage across analysis methods~\cite{ojeda2020}. Recent work has also compared lesion segmentation under simulated changes in illumination~\cite{omarov2026}. For repeated photographs of a canopy, a practical question remains. How much would the estimated fraction of visibly damaged tissue change if the same leaf pixels were rendered with the range of colour shifts observed on a reference surface across sessions?
+
+% Replace the opening of the study aims. Retain the separate objectives on human ratings as planned work.
+We used the concrete floor visible in 32 photographs of eight cacao trays to derive candidate changes in red, green and blue channel gains across four sessions. We applied each gain vector to the same sampled pixels within each photograph and compared the resulting changes in severity, in percentage points, across seven fixed colour classifiers. This paired analysis characterises sensitivity to the simulated colour changes. It cannot identify the cause of an observed change between photographs.
+
+% Optional discussion sentence.
+A change in the estimated damaged fraction can arise from a shift in the colour decision boundary even when the sampled tissue is unchanged. The size of this shift depends on the classifier, pixel distribution and gain scenarios. Its upper percentiles describe the scenarios evaluated here and require independent repeatability data before they can be interpreted as thresholds for biological change.

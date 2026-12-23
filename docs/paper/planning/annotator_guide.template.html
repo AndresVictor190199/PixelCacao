@@ -13,37 +13,26 @@
 .rule td:first-child { width: 4%; font-weight: 600; color: var(--blue); }
 .rule td:nth-child(2) { width: 19%; font-weight: 600; }
 .atlas .sheet { break-inside: avoid; margin-bottom: 6px; }
-.atlas img { width: 80%; display: block; margin: 0 auto; border: 1px solid var(--rule); }
+.atlas img { width: 78%; display: block; margin: 0 auto; border: 1px solid var(--rule); }
 pre { background: var(--soft); border-radius: 4px; padding: 6px 9px; font-size: 8.6pt; margin: 4px 0 8px;
   white-space: pre-wrap; break-inside: avoid; }
 </style>
 </head><body>
 
-<h1>Grid-point labelling guide for annotators</h1>
-<div class="meta"><span class="chip">Dec 9, 2026</span>
-<span>For the meeting of Victor, Gissel and Sebastian before labelling starts &middot; Plant Methods paper</span></div>
-
-<p class="lead">Each of us answers one question per point: <i>what is the tissue under this pixel?</i> We do it alone, on
-the same points, with no mask and no classifier output on screen. Our answers become the reference for the accuracy
-test of the paper. How often we agree is itself one of the paper's results.</p>
-
-<div class="box info">
-<h3>What we label, and what we do not</h3>
-<ul>
-<li><b>Not all 32 photos.</b> We label <b>points</b>, not whole masks, on <b>8 photos</b>:
-  <ul>
-  <li><b>Calibration</b>: 2 photos of boxes 1&ndash;4 (plant_01 M4 and plant_04 M2), <b>60 points each</b>. This is practice,
-  and it is compared with Gissel's corrected masks.</li>
-  <li><b>Held-out</b>: the 6 confirmed photos (plant_05, 06, 07 and 08 at M4, plant_06 M2, plant_08 M3), <b>150 points each</b>,
-  900 in total. These are the real reference.</li>
-  </ul></li>
-<li>The existing 15 corrected masks are <b>not</b> relabelled.</li>
-<li>Later, Victor relabels the held-out set once more (at least a week later) to measure repeatability.</li>
-<li>Expected time: about 15&ndash;20 min for calibration, and 1.5&ndash;2.5 h for the held-out set, spread over two or more sittings.</li>
-</ul>
-</div>
-
-<h2>The rule: decide in this order</h2>
+<h1>Independent RGB point ratings</h1>
+<div class="meta"><span class="chip">PixelCacao</span> Victor, Gissel and Sebastian &middot; Field photographs of cacao seedlings</div>
+<p class="lead">Each person rates the same target pixels in their own random order. Judge the visible tissue inside the small square using the surrounding leaf for context. Each class describes appearance.</p>
+<h2>Schedule for each annotator</h2>
+<table>
+<tr><th>When</th><th>Assignment</th><th>Time to reserve</th></tr>
+<tr><td>Day 1</td><td>Meet to review the rules, example sheets and software. Practise independently on two photographs, 60 points each.</td><td>45 min together, then 15&ndash;20 min alone</td></tr>
+<tr><td>Day 2</td><td>Discuss practice cases only. Agree on a single written rule. Victor confirms the final version to everyone before scoring begins.</td><td>20&ndash;30 min together</td></tr>
+<tr><td>Days 3&ndash;5</td><td>Rate six evaluation photographs independently. Finish two per day in the order displayed, 150 points per photo.</td><td>30&ndash;50 min per day</td></tr>
+<tr><td>Day 6</td><td>Check that all eight photographs are submitted. Export your answers and return the private archive.</td><td>10 min</td></tr>
+<tr><td>Victor only</td><td>Repeat all six evaluation photographs in a fresh order at least seven full days after the last main submission. Avoid reviewing previous answers.</td><td>90&ndash;150 min total</td></tr>
+</table>
+<div class="box info"><b>Everyone completes 120 practice and 900 evaluation points.</b> Practice is excluded from scoring. Only Victor supplies an additional 900 repeat ratings. Keep the blind assessment closed until all three sets and the repeat are locked.</div>
+<h2 class="pagebreak">Decision rule</h2>
 <p>Label the <b>single pixel inside the small square</b>. Judge its colour against the healthy green <b>of the same leaf in
 the same photo</b>, never against other photos, because the light changes between sessions. The first answer that fits is the label.</p>
 <table class="rule">
@@ -79,54 +68,30 @@ shadow (a shadow keeps the same green, only darker), and the normally paler midr
 Just brighter or sunlit is healthy.</li>
 </ul>
 </div>
-<p class="small"><b>Why the pale/dull rule is this one.</b> Chlorotic tissue is alive: it has lost chlorophyll and shows its yellow
-pigments. Once tissue dies and dries, the yellow fades and turns brown, so washed-out or brownish tissue is counted as dead. In
-the training masks, 80 % of what was first painted yellow was this kind of dull tissue, which is why it needs a written rule.
-A fourth &ldquo;dull&rdquo; class was considered and rejected: it would break the three-class comparison of the paper.
-The example sheets at the end show every case, including the look-alikes.</p>
-
-<h2>Meeting agenda (about 75 minutes)</h2>
-<table>
-<tr><th style="width:6%" class="num">Min</th><th style="width:28%">Item</th><th>What happens</th></tr>
-<tr><td class="num">5</td><td>Why we label points</td><td>The reference for the accuracy test; why independence matters; our agreement is a result.</td></tr>
-<tr><td class="num">15</td><td>The rule</td><td>Read the order of decisions and the three hard calls together (this page).</td></tr>
-<tr><td class="num">10</td><td>Example sheets</td><td>Go through the look-alikes sheet, then the others. If anyone would answer a patch
-differently, discuss it now and change the patch or the wording.</td></tr>
-<tr><td class="num">10</td><td>Tool demo</td><td>Open the calibration set on the projector: keys, zoom, marker, pause, F1, submit.</td></tr>
-<tr><td class="num">15</td><td>Set up each laptop</td><td>Install, open the window once, close it (see Setup).</td></tr>
-<tr><td class="num">10</td><td>Logistics</td><td>Deadlines, where to sit, what not to discuss (see Rules).</td></tr>
-<tr><td class="num">10</td><td>Decision</td><td>Everyone confirms the rule. After calibration it is <b>frozen</b>; any later change would mean relabelling.</td></tr>
-</table>
-
-<h2>Setup (once per computer)</h2>
+<h2 class="pagebreak">Set up your private copy</h2>
 <ol class="steps">
-<li>Install Python 3.10 or newer from python.org (tick &ldquo;Add to PATH&rdquo;).</li>
-<li>Open PowerShell and install the three packages the tool needs:
-<pre>py -m pip install numpy opencv-python PySide6==6.11.2</pre></li>
-<li>Go to the tool's folder on the shared drive (on Victor's PC it is <code>Z:\Giss\PixelCacao_hsv_hgb_v2</code>):
-<pre>cd "Z:\Giss\PixelCacao_hsv_hgb_v2\hsv_hgb_v2_classifier"</pre></li>
-<li>Use your name <b>exactly the same way every time</b>: <code>Gissel</code>, <code>Sebastian</code> or <code>Victor</code>. The name is
-the folder your answers go to; capital letters matter.</li>
-<li>Screen: turn off Night light / f.lux / &ldquo;eye comfort&rdquo; modes, set a normal brightness and do not change it while labelling.
-Avoid sunlight on the screen. Use the same computer for all sittings.</li>
+<li>Extract the entire ZIP to a writable local folder. Use your own named copy throughout. Keep the original folder structure and run only one window at a time.</li>
+<li>On Windows install Python 3.14 (64-bit) with the Python launcher. Open PowerShell in the extracted folder. Run these commands once.
+<pre>py -3.14 -m venv .venv
+.&#92;.venv&#92;Scripts&#92;python.exe -m pip install -r requirements.txt</pre></li>
+<li>Use the same computer throughout. Turn off Night light, adaptive colour and other display filters. Keep brightness fixed and avoid sunlight on the screen.</li>
 </ol>
-
-<h2>How to label, step by step</h2>
-<h3>Step 1: calibration (right after the meeting, alone)</h3>
-<pre>py grid_point_labeler.py annotate --annotator Sebastian --set calibration</pre>
-<p>Label the 120 points, submit both photos, then see how your answers compare with Gissel's corrected masks:</p>
-<pre>py grid_point_labeler.py calibrate --annotator Sebastian</pre>
-<p>It prints a table (rows: mask, columns: your answer) and the agreement. Then the <b>three of us meet once, briefly</b>:
-we look at the calibration points where we differ from the masks, and if the rule was unclear we fix the wording in
-<code>grid_points/criteria.md</code> <i>now</i>. Calibration photos come from boxes 1&ndash;4, so discussing them is allowed.
-Disagreeing with the mask is not automatically wrong: the masks were painted before this rule existed (for example, dull khaki
-tissue was often painted yellow).</p>
-
-<h3>Step 2: the held-out set (alone, by Dec 15)</h3>
-<pre>py grid_point_labeler.py annotate --annotator Sebastian --set heldout</pre>
-<p>Six photos, 150 points each. Each of us gets the photos and the points in a different random order. You can stop at any time:
-close the window, and when you reopen it you continue where you stopped. Every answer is saved at once.</p>
-
+<h2>Run each stage</h2>
+<p>From this same folder use the assigned launcher. Each package supplies its own name. Closing and reopening a stage resumes the first unfinished photo.</p>
+<table>
+<tr><th>Action</th><th>PowerShell command</th></tr>
+<tr><td>Start or resume practice</td><td><code>.&#92;.venv&#92;Scripts&#92;python.exe rate.py practice</code></td></tr>
+<tr><td>Compare completed practice with previous corrections</td><td><code>.&#92;.venv&#92;Scripts&#92;python.exe rate.py feedback</code></td></tr>
+<tr><td>Start or resume evaluation after the group agrees</td><td><code>.&#92;.venv&#92;Scripts&#92;python.exe rate.py main</code></td></tr>
+<tr><td>Check progress and active time</td><td><code>.&#92;.venv&#92;Scripts&#92;python.exe rate.py status</code></td></tr>
+<tr><td>Repeat after the delay, Victor only</td><td><code>.&#92;.venv&#92;Scripts&#92;python.exe rate.py repeat</code></td></tr>
+<tr><td>Prepare your completed answers for return</td><td><code>.&#92;.venv&#92;Scripts&#92;python.exe rate.py export</code></td></tr>
+</table>
+<div class="box ok"><b>Return only the generated answers ZIP.</b> Send it privately to the study coordinator using the agreed project channel. Keep your local copy until receipt is confirmed. Victor exports again after his repeat. Export includes CSV and JSON files for every completed photo. It is a local operation.</div>
+<h3>Before starting the evaluation</h3>
+<p>The feedback table compares practice responses with earlier masks. A disagreement can reflect the previous labelling rule. Discuss only the two practice photographs, agree on wording and use the same final instructions. If the wording changes, obtain the updated criteria before starting.</p>
+<p>The commands use a local environment with NumPy, OpenCV and PySide6. All eight images and the atlas are included. After setup, rating works offline on CPU.</p>
+<h2 class="pagebreak">Working in the labeller</h2>
 <h3>The window</h3>
 <table>
 <tr><th style="width:30%">Part of the window</th><th>What it does</th></tr>
@@ -159,30 +124,17 @@ close the window, and when you reopen it you continue where you stopped. Every a
 <div class="box stop">
 <h3>Rules while labelling the held-out set</h3>
 <ul>
-<li><b>Alone.</b> Do not talk about specific held-out points with anyone until all three of us have submitted every photo. General
+<li><b>Alone.</b> Keep specific held-out points private until the coordinator closes the repeat. General
 questions about the rule go to Victor, who answers all three of us in writing.</li>
 <li><b>Nothing else on screen.</b> Do not open the masks, the <code>grid_points/design/</code> folder, the classifier outputs or another annotator's folder.</li>
 <li><b>Each point on its own.</b> The points are placed more often on rare colours (yellow, brown) on purpose, so that every class gets
 enough points. Do not let that change your answers: there is no expected number of any class.</li>
 <li>No brightness, contrast or night-light changes during a sitting. Take a break with <span class="key">P</span> about every 30 minutes.</li>
-<li><b>After submitting</b>, a photo is locked. If you notice a mistake, add a note; your answer stays as it was:
-<pre>py grid_point_labeler.py comment --annotator Sebastian --set heldout --image DJI_20260804114346_0006_D --text "p042 was a stem"</pre></li>
-</ul>
-</div>
-
-<h3>Checking progress</h3>
-<pre>py grid_point_labeler.py status</pre>
-<p>It shows, for everybody, how many points are answered, which photos are submitted and the active minutes, never the answers.</p>
-
-<h2>What happens with our answers</h2>
-<ul>
-<li>When all three of us have submitted, the accuracy script compares the answers. It reports our agreement (Fleiss' &kappa; and pairwise
-Cohen's &kappa;), takes the majority answer of each point as the reference, and scores the seven classifiers against it.
-Uncertain points are left out, and their share is reported.</li>
-<li>&ldquo;Not leaf&rdquo; answers measure how good the leaf mask is on plants it never saw.</li>
-<li>The time per point is part of the labelling-cost comparison of the paper.</li>
-</ul>
-
+<li><b>After submitting</b>, a photo is locked. Record any mistake separately with its photo and point ID and tell the coordinator privately. Preserve the submitted files.</li>
+<li>Wait for confirmation that the repeat has ended before viewing any overlays, automatic predictions or other people's responses.</li>
+</ul></div>
+<h2>Quality and support</h2>
+<p>The coordinator will align the three answers by photograph and point ID. The analysis reports agreement, uncertain and unresolved responses, and comparison with classifiers. The repeat assesses consistency over time. Use the timer honestly, and pause for breaks or interruptions.</p>
 <h2>Common problems</h2>
 <table>
 <tr><th style="width:34%">Problem</th><th>What to do</th></tr>
@@ -193,10 +145,10 @@ Uncertain points are left out, and their share is reported.</li>
 <tr><td>The keys type into the comment box</td><td>Press <span class="key">Esc</span>.</td></tr>
 <tr><td>The photo is hidden</td><td>The window paused itself when it lost focus: press <span class="key">P</span>.</td></tr>
 <tr><td>&ldquo;N points still have no answer&rdquo;</td><td>Use <span class="key">&rarr;</span> to find them; the counter shows how many are answered.</td></tr>
-<tr><td>I typed my name differently</td><td>Close the window and tell Victor before going on: the answers went to another folder.</td></tr>
+<tr><td>My assigned name is incorrect</td><td>Close the window and ask Victor for your own package before continuing.</td></tr>
 </table>
 
-<h2>Example sheets</h2>
+<h2 class="pagebreak">Example sheets</h2>
 <p>All patches come from boxes 1&ndash;4, never from a calibration or held-out photo. In each pair, the left image is what the window
 shows (the pixel is in the small square) and the right image is a wider view of the same place. The caption gives the answer under the rule.</p>
 <div class="atlas">

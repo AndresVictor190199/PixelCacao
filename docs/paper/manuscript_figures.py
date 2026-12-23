@@ -94,20 +94,15 @@ def records():
 def withheld():
     """(plant, session) of the held-out photos while their blind labels are not finished.
 
-    Finished = all of them submitted by three annotators in the main session, and
-    the intra-rater repeat started and submitted too (it must also be blind).
+    Unlock only after verifying the three complete returns and the delayed repeat.
     """
-    def states(session):
-        out = {}
-        for j in (GRID / "annotations" / "heldout" / session).glob("*/*.json"):
-            out.setdefault(j.parent.name, []).append(json.loads(j.read_text(encoding="utf-8"))["status"] == "submitted")
-        return out
     lines = [l.split() for l in (GRID / "heldout_images.txt").read_text(encoding="utf-8").splitlines()
              if l.strip() and not l.startswith("#")]
     held = {(p, S24.SESSIONS[v]) for p, v in lines}
-    complete = [a for a, s in states("main").items() if sum(s) >= len(held)]
-    repeat = [x for s in states("repeat").values() for x in s]
-    return set() if len(complete) >= 3 and repeat and all(repeat) else held
+    if len(list(paths.RATING_RETURNS.glob("answers_*.zip"))) < 4:
+        return held
+    validation = _import(paths.BASE / "29_point_validation.py", "s29")
+    return set() if validation.collect(paths.RATING_RETURNS) is not None else held
 
 
 def check_not_withheld(plant, session):
@@ -173,7 +168,7 @@ def write_asset(name, rgb):
 
 
 def save(plt, fig, name):
-    fig.savefig(FIGS / name, **(JPG if name.endswith(".jpg") else {}))
+    fig.savefig(FIGS / name, **(JPG if name.endswith(".jpg") else {"dpi": 400}))
     plt.close(fig)
 
 
@@ -194,6 +189,9 @@ def assets(recs, t, clf):
         lab = np.float32([[[c.neutral_L, c.neutral_a, c.neutral_b]]])
         rgb = np.round(cv2.cvtColor(lab, cv2.COLOR_Lab2RGB)[0, 0] * 255).astype(int)
         swatch[k] = ",".join(str(int(v)) for v in rgb)
+    img, _, _ = S24.load_capture(recs[(EX_TRAY, EX_A)])
+    _, g = gains_of(t, kind="measured_pair", plant=EX_TRAY, pair_or_session=f"{EX_A}->{EX_B}")
+    write_asset("problem_sim.jpg", small(drift(img, g), 900))
     write_asset("setup_photo.jpg", small(S24.load_capture(recs[("plant_02", "M1")])[0], 1500))
 
     check_not_withheld(DRIFT_TRAY, DRIFT_A)
@@ -227,7 +225,8 @@ def fig_sessions(plt, recs):
             neutral, _ = S25.reference_masks(img, mask > 0)
             tile = small(img, 800)
             nm = cv2.resize(neutral.astype(np.uint8), tile.shape[1::-1], interpolation=cv2.INTER_AREA)
-            axes[i, j].imshow(outline(tile, nm, (255, 255, 255), 4, close=9))
+            halo = outline(tile, nm, (20, 20, 20), 9, close=9)
+            axes[i, j].imshow(outline(halo, nm, (255, 255, 255), 4, close=9))
             bare(axes[i, j])
             if i == 0:
                 axes[i, j].set_title(s, fontsize=10)
@@ -297,19 +296,16 @@ LABEL_EXAMPLE = ("plant_02", "M4")
 
 
 def fig_mask_labels(plt, recs):
-    """The three stages of one training label, on one tray: hue rule, annotator's correction, chroma rule."""
-    CU = S24.CU
+    """One training label: the photograph, the classes as labelled and the classes after the chroma rule."""
     fig, axes = plt.subplots(1, 3, figsize=(6.9, 1.98))
     fig.subplots_adjust(left=0.004, right=0.996, top=0.89, bottom=0.01, wspace=0.03)
-    img, mask, col = S24.load_capture(recs[LABEL_EXAMPLE])               # corrected by the annotator
-    y0, y1, x0, x1 = col["box"]
-    rule = np.zeros(mask.shape, np.uint8)
-    rule[y0:y1, x0:x1] = CU.classify_hue_ranges(col)
+    img, mask, col = S24.load_capture(recs[LABEL_EXAMPLE])               # labelled by the annotator
     final = refined(mask, col)
-    ya, yb, xa, xb = densest((rule != mask).astype(np.float32), 900, 1200)
-    for ax, lab, l, s in zip(axes, (rule, mask, final), "abc",
-                             ("Hue rule (start)", "Corrected by the annotator", "After the chroma rule")):
-        ax.imshow(class_map(img[ya:yb, xa:xb], lab[ya:yb, xa:xb]))
+    ya, yb, xa, xb = densest((mask != final).astype(np.float32), 900, 1200)
+    for ax, lab, l, s in zip(axes, (None, mask, final), "abc",
+                             ("Photograph", "Classes as labeled", "After the chroma rule")):
+        view = img[ya:yb, xa:xb]
+        ax.imshow(view if lab is None else class_map(view, lab[ya:yb, xa:xb]))
         letter(ax, l, s)
         bare(ax)
     save(plt, fig, "fig_mask_labels.jpg")
@@ -413,7 +409,7 @@ def fig_decision_regions(plt, clf, train):
     from matplotlib.colors import to_rgb
     lab = S24.lab_cie(train["rgb"])
     L0 = float(np.median(lab[:, 0]))
-    a, b = np.meshgrid(np.linspace(-50, 32, 329), np.linspace(-8, 70, 313))
+    a, b = np.meshgrid(np.linspace(-50, 32, 657), np.linspace(-8, 70, 625))
     grid = np.stack([np.full_like(a, L0), a, b], -1).astype(np.float32)
     rgb = cv2.cvtColor(grid, cv2.COLOR_Lab2RGB)
     back = cv2.cvtColor(np.clip(rgb, 0, 1), cv2.COLOR_RGB2Lab)
@@ -422,39 +418,68 @@ def fig_decision_regions(plt, clf, train):
     hist = {c: cv2.GaussianBlur(np.histogram2d(lab[train["y"] == c][:, 2], lab[train["y"] == c][:, 1],
                                                bins=(156, 164), range=((-8, 70), (-50, 32)))[0], (0, 0), 2)
             for c in CLASS_RGB}
-    ax_a, ax_b = np.linspace(-50, 32, 164), np.linspace(-8, 70, 156)
+    ax_a, ax_b = np.arange(-49.75, 32, 0.5), np.arange(-7.75, 70, 0.5)
 
     def mass(h, q):                                                      # density level that encloses a share q
         v = np.sort(h.ravel())[::-1]
         return v[np.searchsorted(np.cumsum(v), q * v.sum())]
 
-    order = ("gaussian_mixture", "rbf_svm", "hgb_v2", "hsv_hue_rule", "ycbcr_centroid", "cielab_centroid", "m1_centroid")
-    fig, axes = plt.subplots(2, 4, figsize=(6.9, 4.1), sharex=True, sharey=True, constrained_layout=True)
-    for ax, m, l in zip(axes.ravel(), (None,) + order, "abcdefgh"):
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Patch
+    level = {c: mass(hist[c], 0.9) for c in CLASS_RGB}
+    grid_h = cv2.remap(hist[S24.GREEN].astype(np.float32), ((a + 49.75) * 2).astype(np.float32),
+                       ((b + 7.75) * 2).astype(np.float32), cv2.INTER_LINEAR)
+    healthy = grid_h > level[S24.GREEN]                                  # where 90 % of the healthy pixels lie
+    fig = plt.figure(figsize=(6.9, 4.35))
+    gs = fig.add_gridspec(2, 6, left=0.06, right=0.995, top=0.885, bottom=0.10, wspace=0.10, hspace=0.46,
+                          width_ratios=(1.75, 0.27, 1, 1, 1, 1))
+    key = fig.add_subplot(gs[:, 0])
+    rows = (("hsv_hue_rule", "gaussian_mixture", "rbf_svm", "hgb_v2"), ("ycbcr_centroid", "cielab_centroid", "m1_centroid"))
+    panels = [(key, None, "a")] + [(fig.add_subplot(gs[i, 2 + j]), m, "bcdefgh"[4 * i + j])
+                                   for i, r in enumerate(rows) for j, m in enumerate(r)]
+    for ax, m, l in panels:
         ax.set_facecolor("#eeeeee")
-        if m:
+        if m is None:
+            for c, col in CLASS_RGB.items():
+                ax.contourf(ax_a, ax_b, hist[c], levels=[level[c], hist[c].max()], colors=[to_rgb(np.array(col) / 255)], alpha=0.75)
+                ax.contour(ax_a, ax_b, hist[c], levels=[level[c]], colors=["#444444"], linewidths=0.8)
+        else:
             cls = clf.predict(m, px, "plant_01").reshape(a.shape)
             show = np.full(a.shape + (3,), 238, np.uint8)
             for c, col in CLASS_RGB.items():
-                show[(cls == c) & ok] = np.round(np.array(col) * 0.62 + 255 * 0.38)
+                show[(cls == c) & ok] = np.round(np.array(col) * 0.5 + 255 * 0.5)
             ax.imshow(show, origin="lower", extent=(-50, 32, -8, 70), aspect="auto", interpolation="nearest")
-        for c, col in CLASS_RGB.items():
-            dark = {S24.GREEN: "#14532d", S24.YELLOW: "#7a6000", S24.BROWN: "#4a1d05"}[c]
-            if m is None:
-                ax.contourf(ax_a, ax_b, hist[c], levels=[mass(hist[c], 0.8), hist[c].max()], colors=[to_rgb(np.array(col) / 255)],
-                            alpha=0.75)
-            ax.contour(ax_a, ax_b, hist[c], levels=[mass(hist[c], 0.8)], colors=[dark if m is None else "black"],
-                       linewidths=0.9)
-        letter(ax, l, "Training pixels" if m is None else {"m1_centroid": "M1-referenced"}.get(m, NAME[m]))
-        ax.title.set_fontsize(8.8)
+            lost = (healthy & ok & (cls != S24.GREEN)).astype(float)      # healthy colours on the damaged side
+            if lost.any():
+                ax.contourf(a, b, lost, levels=[0.5, 1.5], colors="none", hatches=["/////"])
+            limit = np.where(ok, (cls == S24.GREEN).astype(float), np.nan)
+            ax.contour(a, b, limit, levels=[0.5], colors=["black"], linewidths=1.7)
+            ax.contour(ax_a, ax_b, hist[S24.GREEN], levels=[level[S24.GREEN]], colors=["#0b3d1a"], linewidths=0.9, linestyles="dashed")
+        name = "Labeled colors" if m is None else {"m1_centroid": "M1-referenced"}.get(m, NAME[m])
+        ax.set_title(name, fontsize=8, loc="right" if m else "center", pad=4)
+        ax.text(0.0, 1.03, l, fontweight="bold", fontsize=9, transform=ax.transAxes, va="bottom")
         ax.set_xlim(-50, 32), ax.set_ylim(-8, 70)
         ax.set_xticks([-40, -20, 0, 20])
-    for x, y, s in ((-31, 14, "Healthy"), (-24, 61, "Chlorotic"), (3, 22, "Necrotic")):
-        axes[0, 0].text(x, y, s, fontsize=8, ha="center")
-    for ax in axes[1]:
-        ax.set_xlabel(r"$a^*$")
-    for ax in axes[:, 0]:
-        ax.set_ylabel(r"$b^*$")
+        ax.set_yticks([0, 20, 40, 60])
+        ax.tick_params(labelsize=7)
+        if m and l not in "bf":
+            ax.set_yticklabels([])
+    for x, y, s in ((-25, 33, "healthy"), (-7, 50, "chlorotic"), (4, 22, "necrotic")):
+        key.text(x, y, s, fontsize=8, ha="center", va="center")
+    key.set_xlabel("$a^*$   (green to red)", fontsize=8)
+    key.set_ylabel("$b^*$   (blue to yellow)", fontsize=8, labelpad=1)
+    for ax, m, l in panels[1:]:
+        if l in "fgh":
+            ax.set_xlabel(r"$a^*$", fontsize=8, labelpad=1)
+    for i, s in enumerate(("First group", "Centroid group")):
+        q = panels[1 + 4 * i][0].get_position()
+        fig.text(q.x0, q.y1 + 0.058, s, fontsize=8.8, fontweight="bold", color=S25.INK)
+    q = gs[1, 5].get_position(fig)
+    fig.legend(handles=[Line2D([], [], color="black", lw=1.7, label="limit between\nhealthy and\ndamaged"),
+                        Line2D([], [], color="#0b3d1a", lw=0.9, ls="--", label="colors labeled\nhealthy (a)"),
+                        Patch(fc="white", ec="black", lw=0.4, hatch="/////", label="labeled healthy,\nclassified as\ndamaged")],
+               loc="center left", bbox_to_anchor=(q.x0 - 0.002, (q.y0 + q.y1) / 2), frameon=False, fontsize=7,
+               handlelength=1.4, handletextpad=0.5, labelspacing=1.1, borderpad=0, borderaxespad=0)
     save(plt, fig, "fig_decision_regions.pdf")
     return L0
 
@@ -492,8 +517,8 @@ def fig_drift_grid(plt, recs, t, clf):
     grey = cv2.cvtColor(cv2.cvtColor(crop, cv2.COLOR_RGB2GRAY), cv2.COLOR_GRAY2RGB)
     grey = (0.6 * grey + 0.4 * 255).astype(np.uint8)
 
-    dirs = (("session_M2", "From M1\ntowards M2"), ("session_M3", "From M1\ntowards M3"),
-            ("session_M4", "From M1\ntowards M4"), ("blue-yellow", "Bluer (−)\nto yellower (+)"),
+    dirs = (("session_M2", "From M1\ntoward M2"), ("session_M3", "From M1\ntoward M3"),
+            ("session_M4", "From M1\ntoward M4"), ("blue-yellow", "Bluer (−)\nto yellower (+)"),
             ("green-magenta", "Magenta (−)\nto greener (+)"), ("exposure", "Darker (−)\nto brighter (+)"))
     fig, axes = plt.subplots(6, 3, figsize=(6.9, 7.1))
     fig.subplots_adjust(left=0.135, right=0.998, top=0.95, bottom=0.032, wspace=0.025, hspace=0.04)
@@ -575,8 +600,8 @@ def fig_floor_colour(plt, t):
 def fig_motivation(plt, t):
     caps = t["capture_colour_drift"]
     fig, axes = plt.subplots(1, 2, figsize=(6.9, 3.2), sharey=True, constrained_layout=True)
-    for ax, col, lab, l in ((axes[0], "neutral_dE_vs_M1", "Colour shift of concrete floor (ΔE*ab)", "a"),
-                            (axes[1], "tarp_dE_vs_M1", "Colour shift of blue tarpaulin (ΔE*ab)", "b")):
+    for ax, col, lab, l in ((axes[0], "neutral_dE_vs_M1", "Color shift of concrete floor (ΔE*ab)", "a"),
+                            (axes[1], "tarp_dE_vs_M1", "Color shift of blue tarpaulin (ΔE*ab)", "b")):
         S25._style(ax)
         for s in SESSIONS[1:]:
             q = caps[caps.session == s]
@@ -586,7 +611,7 @@ def fig_motivation(plt, t):
         ax.set_xlim(0, 15)
         ax.set_ylim(0, 18.5)
         letter(ax, l)
-    axes[0].set_ylabel("Colour shift of healthy leaf (ΔE*ab)")
+    axes[0].set_ylabel("Color shift of healthy leaf (ΔE*ab)")
     h, l = axes[0].get_legend_handles_labels()
     fig.legend(h, l, loc="outside lower center", ncol=3, frameon=False, fontsize=9)
     save(plt, fig, "fig_motivation.pdf")
@@ -594,7 +619,7 @@ def fig_motivation(plt, t):
 
 def fig_curves(plt, t):
     med = t["median_kappa"]
-    panels = (("session_M2", "Towards M2"), ("session_M3", "Towards M3"), ("session_M4", "Towards M4"),
+    panels = (("session_M2", "Toward M2"), ("session_M3", "Toward M3"), ("session_M4", "Toward M4"),
               ("blue-yellow", "Blue (−) to yellow (+)"), ("green-magenta", "Magenta (−) to green (+)"),
               ("exposure", "Darker (−) to brighter (+)"))
     fig, axes = plt.subplots(2, 3, figsize=(6.9, 5.2), sharex=True, sharey=True, constrained_layout=True)
@@ -614,7 +639,7 @@ def fig_curves(plt, t):
     for ax in axes[:, 0]:
         ax.set_ylabel("Change in severity (points)")
     for ax in axes[1]:
-        ax.set_xlabel("Shift of neutral reference (ΔE*ab)", fontsize=8)
+        ax.set_xlabel("Nominal floor-reference shift (ΔE*ab)", fontsize=8)
     h, l = axes[0, 0].get_legend_handles_labels()
     o = [l.index(NAME[m]) for m in LOW + HIGH]
     fig.legend([h[i] for i in o], [l[i] for i in o], loc="outside lower center", ncol=4, frameon=False, fontsize=8)
@@ -632,7 +657,7 @@ def fig_canopy_classes(plt, recs, t, clf):
     ya, yb, xa, xb = window(col["box"], img.shape, aspect=1.3, pad=1.02)
     order = ("gaussian_mixture", "rbf_svm", "hgb_v2", "hsv_hue_rule", "ycbcr_centroid", "cielab_centroid", "m1_centroid")
     fig, axes = plt.subplots(4, 4, figsize=(6.9, 6.1))
-    fig.subplots_adjust(left=0.035, right=0.998, top=0.965, bottom=0.004, wspace=0.03, hspace=0.17)
+    fig.subplots_adjust(left=0.035, right=0.998, top=0.965, bottom=0.06, wspace=0.03, hspace=0.17)
     k = 3                                                         # one pixel in nine is enough for the display
     for half, (gg, word) in enumerate(((np.ones(3), "as taken"), (g, "with the drift"))):
         crop = drift(col["crop"], gg)[::k, ::k]
@@ -655,11 +680,202 @@ def fig_canopy_classes(plt, recs, t, clf):
         axes[2 * half, 0].text(-0.06, 1.06, "ab"[half], fontweight="bold", fontsize=10, transform=axes[2 * half, 0].transAxes)
     for ax in axes.ravel():
         bare(ax)
+    from matplotlib.patches import Patch
+    handles = [Patch(facecolor=np.array(CLASS_RGB[c]) / 255, edgecolor="#555555", label=name)
+               for c, name in ((S24.GREEN, "Healthy"), (S24.YELLOW, "Chlorotic"), (S24.BROWN, "Necrotic"))]
+    fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False, fontsize=9)
     save(plt, fig, "fig_canopy_classes.jpg")
 
 
+def fig_slope(plt, t):
+    """How the drift sensitivity beta is obtained: |kappa| of the 70 chromatic controlled gains against their shift."""
+    L, sens = t["drift_severity_long"], t["drift_sensitivity"].set_index("method")
+    L = L[(L.kind == "controlled") & (L.family != "exposure")]
+    x = np.array([0, 15.0])
+    fig, axes = plt.subplots(1, 3, figsize=(6.9, 3.15), sharex=True, constrained_layout=True,
+                             gridspec_kw=dict(width_ratios=(1, 1, 1.05)))
+    jitter = np.random.default_rng(0)                                     # display only
+    for ax, m, l in zip(axes, ("hgb_v2", "cielab_centroid"), "ab"):
+        S25._style(ax)
+        d, b, col = L[L.method == m], sens.beta_chromatic[m], S25.COLORS[m]
+        ax.scatter(d.reference_dE + jitter.uniform(-0.45, 0.45, len(d)), d.kappa.abs(), s=3, color=col, alpha=0.22,
+                   lw=0, rasterized=True, label="One photograph, one gain")
+        mean = d.kappa.abs().groupby(d.delta).mean()
+        ax.plot(mean.index, mean.values, "o", ms=4.6, mfc="white", mec=S25.INK, mew=1.0, zorder=4, label="Mean at each shift")
+        ax.plot(x, b * x, color=S25.INK, lw=1.4, zorder=3, label="Line through zero")
+        ax.text(0.04, 0.97, f"slope β = {b:.2f}\n10 units of shift:\n{10 * b:.1f} points", transform=ax.transAxes, va="top",
+                fontsize=8, color=S25.INK, bbox=dict(fc="white", ec="none", alpha=0.85, pad=1.5))
+        ax.set_ylim(0, 24.5)
+        letter(ax, l, NAME[m])
+    axes[0].set_ylabel("Absolute change in severity,\n" + r"$|\kappa|$ (percentage points)")
+    h, n = axes[0].get_legend_handles_labels()
+    ax = axes[2]
+    S25._style(ax)
+    for m in HIGH + LOW:
+        b = sens.beta_chromatic[m]
+        ax.plot(x, b * x, color=S25.COLORS[m], lw=1.6, ls="-" if m in LOW else (0, (5, 2)))
+        ax.plot(14, b * 14, S25.MARKERS[m], color=S25.COLORS[m], ms=5, mec="white", mew=0.6, zorder=4)
+    for g, name, x0, y0, ha in ((LOW, "First group", 14.8, 0.2, "right"), (HIGH, "Centroids", 0.6, 5.5, "left")):
+        b = sens.beta_chromatic[list(g)]
+        ax.text(x0, y0, f"{name}\nβ = {b.min():.2f}–{b.max():.2f}", fontsize=8, color=S25.INK, va="bottom", ha=ha)
+    ax.set_ylim(0, 7)
+    letter(ax, "c", "All seven classifiers")
+    for ax in axes:
+        ax.set_xlim(0, 15)
+        ax.set_xticks([0, 2, 4, 6, 8, 10, 12, 14])
+        ax.set_xlabel("Shift of the floor color (ΔE*ab)", fontsize=8.3)
+    from matplotlib.lines import Line2D
+    for m in LOW + HIGH:
+        h.append(Line2D([], [], color=S25.COLORS[m], lw=1.4, ls="-" if m in LOW else (0, (3, 1.5)), marker=S25.MARKERS[m], ms=5,
+                        mec="white", mew=0.5))
+        n.append({"m1_centroid": "M1-referenced"}.get(m, NAME[m]))
+    leg = fig.legend(h, n, loc="outside lower center", ncol=4, frameon=False, fontsize=7.8, columnspacing=1.4)
+    leg.legend_handles[0].set_alpha(0.8)
+    leg.legend_handles[0].set_sizes([14])
+    save(plt, fig, "fig_slope.pdf")
+
+
+def fig_percentile(plt, t):
+    """How Q95 is obtained: every floor-derived gain on every photograph, then the 95th percentile of |kappa|."""
+    from matplotlib.colors import LinearSegmentedColormap
+    L, mdc = t["drift_severity_long"], t["mdc95"].set_index("method").mdc95
+    L = L[L.kind == "measured_pair"].assign(k=lambda d: d.kappa.abs())
+    origin = t["drift_perturbations"].set_index("id").plant
+    M = L[L.method == "hgb_v2"].pivot(index=["session", "plant"], columns="perturbation_id", values="k").sort_index()
+    M = M[sorted(M.columns, key=lambda i: (origin[i], i))]
+    if M.shape != (32, 96) or M.isna().any().any():
+        raise ValueError(f"Expected 32 photographs x 96 gains, found {M.shape}")
+    fig, axes = plt.subplots(1, 2, figsize=(6.9, 3.35), constrained_layout=True, gridspec_kw=dict(width_ratios=(1.12, 1)))
+    ax = axes[0]
+    im = ax.imshow(M.to_numpy(), aspect="auto", interpolation="nearest", rasterized=True,
+                   cmap=LinearSegmentedColormap.from_list("b", ["#f3f7fd", "#257de0", "#0b2545"]))
+    for y in (8, 16, 24):
+        ax.axhline(y - 0.5, color="white", lw=1.6)
+    for x in range(12, 96, 12):
+        ax.axvline(x - 0.5, color="white", lw=0.9)
+    ax.set_yticks([3.5, 11.5, 19.5, 27.5], SESSIONS)
+    ax.set_xticks(np.arange(8) * 12 + 5.5, [str(i) for i in range(1, 9)])
+    ax.tick_params(length=0)
+    ax.set_ylabel("32 photographs, by session")
+    ax.set_xlabel("96 floor-derived gains, by tray of origin")
+    bar = fig.colorbar(im, ax=ax, location="bottom", shrink=0.75, aspect=28, pad=0.02)
+    bar.set_label(r"$|\kappa|$ (percentage points)", fontsize=8.3)
+    bar.outline.set_linewidth(0.4)
+    letter(ax, "a", "HGB: 32 × 96 = 3072 changes")
+    ax.title.set_fontsize(9)
+
+    ax = axes[1]
+    S25._style(ax)
+    ax.axhline(95, color=S25.INK, lw=0.9, ls=(0, (4, 2)))
+    for g, text in ((LOW, "first\ngroup"), (HIGH, "centroids")):
+        q = mdc[list(g)]
+        ax.axvspan(q.min(), q.max(), ymax=95 / 104, color="#dcdcdc", alpha=0.6, lw=0, zorder=0)
+        ax.text(q.mean() if g is HIGH else (q.min() + q.max()) / 2, 3, f"{q.min():.1f}–{q.max():.1f}\n{text}", ha="center",
+                va="bottom", fontsize=7.6, color=S25.INK)
+    for m in LOW + HIGH:
+        k = np.sort(L[L.method == m].k.to_numpy())
+        ax.plot(k, 100 * np.arange(1, len(k) + 1) / len(k), color=S25.COLORS[m], lw=1.4, ls="-" if m in LOW else (0, (5, 2)))
+        ax.plot(mdc[m], 95, S25.MARKERS[m], color=S25.COLORS[m], ms=5.4, mec="white", mew=0.6, zorder=5,
+                label={"m1_centroid": "M1-referenced"}.get(m, NAME[m]))
+    ax.text(18.3, 93.2, "95 %", ha="right", va="top", fontsize=8, color=S25.INK)
+    ax.set_xlim(0, 18.5)
+    ax.set_ylim(0, 104)
+    ax.set_yticks([0, 25, 50, 75, 100])
+    ax.set_xticks([0, 3, 6, 9, 12, 15, 18])
+    ax.set_xlabel(r"$|\kappa|$ (percentage points)")
+    ax.set_ylabel("Simulated changes up to this size (%)")
+    ax.legend(frameon=False, fontsize=7.6, loc="lower right", bbox_to_anchor=(1.02, 0.17), handletextpad=0.2, labelspacing=0.35)
+    letter(ax, "b", "Reading the percentile")
+    ax.title.set_fontsize(9)
+    save(plt, fig, "fig_percentile.pdf")
+
+
+def fig_prior_distance(plt, t, train):
+    """Four a*-b* rules of script 30, drawn from their saved parameters: distance x class prior."""
+    d = t["decision_rule_definitions"]
+    vec = lambda rule, par: np.array([float(x) for x in str(d[(d.rule == rule) & (d.parameter == par)]["value"].iloc[0]).split(",")])
+    classes = ((S24.GREEN, "healthy"), (S24.YELLOW, "chlorotic"), (S24.BROWN, "necrotic"))
+    mean = {c: vec("ab_centroid_flat", f"mean {n}") for c, n in classes}
+    cov = {"centroid": np.eye(2) * vec("ab_centroid_flat", "pooled variance per axis")[0],
+           "lda": vec("ab_lda_*", "pooled covariance (row-major)").reshape(2, 2)}
+    prior = {"flat": {c: 0.0 for c, _ in classes}, "prior": {c: vec("(all prior)", f"log prior {n}")[0] for c, n in classes}}
+    xr, yr = (-50, 32), (-8, 70)
+    a, b = np.meshgrid(np.linspace(*xr, 657), np.linspace(*yr, 625))
+    lab = S24.lab_cie(train["rgb"])
+    hist = {c: cv2.GaussianBlur(np.histogram2d(lab[train["y"] == c][:, 2], lab[train["y"] == c][:, 1], bins=(156, 164),
+                                               range=(yr, xr))[0], (0, 0), 2) for c, _ in classes}
+
+    def score(c, model, p):
+        v = np.stack([a, b], -1) - mean[c]
+        return -0.5 * np.einsum("...i,ij,...j", v, np.linalg.inv(cov[model]), v) + prior[p][c]
+
+    def level(h, q=0.8):
+        v = np.sort(h.ravel())[::-1]
+        return v[np.searchsorted(np.cumsum(v), q * v.sum())]
+
+    fig, axes = plt.subplots(1, 4, figsize=(6.9, 2.75), sharex=True, sharey=True, constrained_layout=True)
+    first = None
+    angle = np.linspace(0, 2 * np.pi, 200)
+    for ax, (model, p, title), l in zip(axes, (("centroid", "flat", "Euclidean,\nequal priors"), ("centroid", "prior", "Euclidean,\nclass prior"),
+                                              ("lda", "flat", "Shared covariance,\nequal priors"), ("lda", "prior", "Shared covariance,\nclass prior")), "abcd"):
+        s = np.stack([score(c, model, p) for c, _ in classes])
+        win = s.argmax(0)
+        show = np.zeros(a.shape + (3,), np.uint8)
+        for i, (c, _) in enumerate(classes):
+            show[win == i] = np.round(np.array(CLASS_RGB[c]) * 0.62 + 255 * 0.38)
+        ax.imshow(show, origin="lower", extent=(*xr, *yr), aspect="auto", interpolation="nearest", rasterized=True)
+        for c, _ in classes:
+            ax.contour(np.arange(-49.75, 32, 0.5), np.arange(-7.75, 70, 0.5), hist[c], levels=[level(hist[c])], colors="black", linewidths=0.8)
+            ax.plot(*mean[c], "o", ms=3.6, color="black")
+        edge = s[0] - s[1:].max(0)                                        # zero on the healthy-damaged boundary
+        if first is None:
+            first = edge
+        else:
+            ax.contour(a, b, first, levels=[0], colors="#0b3fb5", linewidths=1.3, linestyles="--")
+        ring = mean[S24.GREEN][:, None] + np.linalg.cholesky(cov[model]) @ np.stack([np.cos(angle), np.sin(angle)])
+        ax.plot(*ring, color="white", lw=1.5)
+        ax.set_title(l, loc="left", fontweight="bold", fontsize=10)
+        ax.set_title(title, fontsize=8.4)
+        ax.set_xlim(*xr), ax.set_ylim(*yr)
+        ax.set_xticks([-40, -20, 0, 20])
+        ax.set_xlabel(r"$a^*$")
+    axes[0].set_ylabel(r"$b^*$")
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Patch
+    fig.legend(handles=[Patch(fc=np.array(CLASS_RGB[c]) / 255 * 0.62 + 0.38, ec="#555555", label=n.capitalize()) for c, n in classes]
+               + [Line2D([], [], color="black", lw=0.9, label="80 % of labeled pixels"),
+                  Line2D([], [], color="#0b3fb5", lw=1.3, ls="--", label="Healthy limit of a")],
+               loc="outside lower center", ncol=5, frameon=False, fontsize=7.8, handlelength=1.6, columnspacing=1.3)
+    save(plt, fig, "fig_prior_distance.pdf")
+
+
+def fig_omissions(plt, t):
+    """Q95 of the seven classifiers with all data and in the 12 analyses that omit one session or one tray (script 28)."""
+    e = t["rgb_exclusions"].query("scope == 'both' and factor in ('baseline', 'session', 'plant')")
+    rows = [("none", "All data")] + [(s, f"Without {s}") for s in SESSIONS] + [(f"plant_{i:02d}", f"Without tray {i}") for i in range(1, 9)]
+    q = e.pivot(index="value", columns="method", values="q95_pp")
+    fig, ax = plt.subplots(figsize=(6.9, 3.9), constrained_layout=True)
+    S25._style(ax)
+    ax.grid(False, axis="y")
+    for y, (key, _) in enumerate(rows):
+        lo, hi = q.loc[key, list(LOW)].max(), q.loc[key, list(HIGH)].min()
+        ax.barh(y, hi - lo, left=lo, height=0.62, color="#e3e3e3", lw=0, zorder=1, label="Gap between groups" if y == 12 else None)
+        ax.text((lo + hi) / 2, y, f"{hi - lo:.1f}", ha="center", va="center", fontsize=7.8, color=S25.INK, zorder=2)
+        for m in LOW + HIGH:
+            ax.plot(q.loc[key, m], y, S25.MARKERS[m], color=S25.COLORS[m], ms=5.6, mec="white", mew=0.6, zorder=3,
+                    label={"m1_centroid": "M1-referenced"}.get(m, NAME[m]) if y == 0 else None)
+    for y in (0.5, 4.5):
+        ax.axhline(y, color=S25.INK2, lw=0.6)
+    ax.set_yticks(range(len(rows)), [n for _, n in rows])
+    ax.set_ylim(len(rows) - 0.4, -0.6)
+    ax.set_xlim(0, 12)
+    ax.set_xlabel(r"$Q_{95}$ (percentage points)")
+    fig.legend(*ax.get_legend_handles_labels(), loc="outside lower center", ncol=4, frameon=False, fontsize=8, handletextpad=0.2)
+    save(plt, fig, "fig_omissions.pdf")
+
+
 def fig_comparison(plt, t):
-    """Script 26: MDC95 tray by tray, and the paired differences."""
+    """Simulation percentiles by tray and paired classifier differences from script 26."""
     tm, mdc = t["classifier_tray_mdc95"], t["mdc95"].set_index("method")
     order = list(dict.fromkeys(tm.method))
     plants = sorted(tm.plant.unique())
@@ -668,11 +884,69 @@ def fig_comparison(plt, t):
     short = NAME | {"m1_centroid": "M1-referenced"}
     fig, axes = plt.subplots(1, 2, figsize=(6.9, 3.55), constrained_layout=True)
     S26.draw_trays(axes[0], order, plants, per, mdc.mdc95, ci, short)
-    S26.draw_matrix(axes[1], order, t["classifier_paired_differences"].to_dict("records"), short, fs=8)
-    axes[0].set_ylabel(r"$\mathrm{MDC}_{95}$ (severity points)")
+    S26.draw_matrix(axes[1], order, t["classifier_paired_differences"].to_dict("records"), short, fs=8.5)
+    axes[0].set_ylabel(r"$Q_{95}$ (percentage points)")
     axes[0].legend(*[x[:1] for x in axes[0].get_legend_handles_labels()], frameon=False, fontsize=8, loc="upper left")
     letter(axes[0], "a"), letter(axes[1], "b")
     save(plt, fig, "fig_comparison.pdf")
+
+
+def fig_decision_rules(plt, t):
+    """Decomposition of the decision rules (script 30): Q95 of the 16 factorial rules, and Q95 against M1 severity."""
+    d = t["decision_rule_drift"].set_index("rule")
+    models = (("centroid", "Nearest centroid"), ("lda", "Shared covariance"), ("qda", "Class covariances"),
+              ("gmm", "Three-component\nmixture"))
+    series = ((("lab", "flat"), "L*a*b*, equal priors"), (("ab", "flat"), "a*b*, equal priors"),
+              (("lab", "prior"), r"L*a*b*, prior$^{0.7}$"), (("ab", "prior"), r"a*b*, prior$^{0.7}$"))
+    colour = {"flat": "#f47230", "prior": "#257de0"}
+    marker = {"lab": "o", "ab": "D"}
+    anchors = set(d.same_as_published.dropna().index)
+    fig, axes = plt.subplots(1, 2, figsize=(6.9, 3.4), constrained_layout=True, gridspec_kw=dict(width_ratios=(1, 1.05)))
+
+    ax = axes[0]
+    S25._style(ax)
+    for j, ((space, prior), label) in enumerate(series):
+        for i, (m, _) in enumerate(models):
+            rule = f"{space}_{m}_{prior}"
+            r, y = d.loc[rule], i + (j - 1.5) * 0.19
+            ax.plot([r.q95_ci_low, r.q95_ci_high], [y, y], color=colour[prior], lw=1.6, solid_capstyle="round")
+            ax.plot(r.q95, y, marker[space], color=colour[prior], ms=5.5, mec="white", mew=0.8, zorder=3,
+                    label=label if i == 0 else None)
+            if rule in anchors:
+                ax.plot(r.q95, y, "o", ms=10, mfc="none", mec=S25.INK, mew=0.7, zorder=4)
+    ax.set_yticks(range(len(models)), [n for _, n in models])
+    ax.invert_yaxis()
+    ax.set_xlim(0, 11)
+    ax.set_xlabel(r"$Q_{95}$ (percentage points)")
+    ax.legend(frameon=False, fontsize=7.5, loc="center right", handletextpad=0.3, borderaxespad=0.2)
+    letter(ax, "a")
+
+    ax = axes[1]
+    S25._style(ax)
+    distinct = d[(d.family != "check") & ~d.index.isin(d.same_as_published.dropna())]
+    published = [m for m in S24.METHODS if m in distinct.index or m in set(d.same_as_published.dropna())]
+    twin = {p: r for r, p in d.same_as_published.dropna().items()}
+    for group, rules, style in (("Factorial rules", distinct.index[distinct.family == "factorial"], dict(c="#9a9a9a", marker="o")),
+                                ("Other new rules", distinct.index[distinct.family == "other"], dict(c=S25.INK, marker="s"))):
+        rules = [r for r in rules if r not in twin.values()]
+        ax.scatter(distinct.loc[rules, "severity_M1_median"], distinct.loc[rules, "q95"], s=22, edgecolor="white",
+                   linewidth=0.6, zorder=3, label=group, **style)
+    for m in published:
+        r = d.loc[twin.get(m, m)]
+        ax.scatter(r.severity_M1_median, r.q95, s=34, c=S25.COLORS[m], marker=S25.MARKERS[m], edgecolor="white",
+                   linewidth=0.6, zorder=4, label=NAME[m] if m != "m1_centroid" else "M1-referenced")
+    for rule, text, dx, dy in (("ab_lda_prior", r"a*b*, shared cov., prior$^{0.7}$", 5, -10),
+                               ("one_class_a05", "one-class, 5 %", 6, -2), ("m1_qda_flat", "M1, class cov.", 6, -3),
+                               ("nb_hsv_flat", "naive Bayes HSV", 6, -3)):
+        ax.annotate(text, (d.loc[rule, "severity_M1_median"], d.loc[rule, "q95"]), xytext=(dx, dy),
+                    textcoords="offset points", fontsize=7, color=S25.INK2)
+    ax.set_xlim(0, 31)
+    ax.set_ylim(0, 10.5)
+    ax.set_xlabel("Median severity in M1 (%)")
+    ax.set_ylabel(r"$Q_{95}$ (percentage points)")
+    ax.legend(frameon=False, fontsize=7, loc="lower right", handletextpad=0.2, borderaxespad=0.2, labelspacing=0.35)
+    letter(ax, "b")
+    save(plt, fig, "fig_decision_rules.pdf")
 
 
 def fig_trajectories(plt, t):
@@ -716,9 +990,14 @@ def make_all(t):
     fig_drift_grid(plt, recs, t, clf)
     fig_floor_colour(plt, t)
     fig_motivation(plt, t)
+    fig_slope(plt, t)
+    fig_percentile(plt, t)
+    fig_prior_distance(plt, t, train)
     fig_curves(plt, t)
     fig_canopy_classes(plt, recs, t, clf)
     fig_comparison(plt, t)
+    fig_decision_rules(plt, t)
+    fig_omissions(plt, t)
     fig_trajectories(plt, t)
     sw = assets(recs, t, clf)
     leafmask_assets(recs)

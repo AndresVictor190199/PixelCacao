@@ -62,9 +62,11 @@ cd pipeline
 python run_all.py
 ```
 
-For the RGB paper alone (scripts 24-26), `python run_all.py --stage F` is
-enough and needs none of the raw data, only the local folders of
-`hsv_hgb_v2_classifier/`.
+For the RGB paper alone (scripts 24-29), `python run_all.py --stage F`
+uses the local folders of `hsv_hgb_v2_classifier/`. Use scikit-learn 1.8.0
+for the archived HGB model. Script 28 produces the exclusion and transfer
+tables. Script 29 defers scoring until all four private returns pass
+verification. See the [coordinator instructions](paper/README.md).
 
 `run_all.py` runs the steps below as separate processes, in dependency
 order, and appends the duration of each to `pipeline/outputs/run_log.txt`.

@@ -43,14 +43,14 @@
     \draw[mute] (l1.east) -- (-0.42,4.78);
     \node[anchor=east] (l2) at (-1.95,3.35) {ladder}; \draw[mute] (l2.east) -- (-0.98,3.1);
     \node[anchor=east, align=right] (l3) at (-1.95,1.55) {tray with\\bagged seedlings}; \draw[mute] (l3.east) -- (-0.72,0.95);
-    \node[anchor=north] at (0,-0.42) {blue tarpaulin on a grey concrete floor};
+    \node[anchor=north] at (0,-0.42) {blue tarpaulin on a gray concrete floor};
     \node[small, anchor=north] at (0,-0.78) {(not to scale)};
   \end{scope}
   % ---------------------------------------------------------------- b: photograph
   \begin{scope}[shift={(8.55,2.45)}]
     \node[pic] (P) {\includegraphics[width=6.5cm]{../assets/setup_photo.jpg}};
     \node at (-3.35,2.9) {\panel{b}};
-    \tikzset{tag/.style={fill=white, fill opacity=0.88, text opacity=1, inner sep=2pt, font=\scriptsize}}
+    \tikzset{tag/.style={fill=white, fill opacity=0.88, text opacity=1, inner sep=2pt, font=\small}}
     \node[tag] at (0.1,2.13) {concrete floor = neutral reference};
     \node[tag] at (2.0,-0.95) {blue tarpaulin};
     \node[tag] (t) at (-2.0,-1.35) {tray}; \draw[white, line width=1pt] (t.north) -- (-0.98,-0.6);
@@ -61,11 +61,11 @@
   \begin{scope}[shift={(-3.2,-2.25)}]
     \node at (-0.35,0.35) {\panel{c}};
     \draw[flow] (0.2,0) -- (15.1,0);
-    % 0.5 cm per day, day 0 = 6 July 2026
-    \foreach \d/\n/\t/\l/\c in {0/M1/6 July/daylight/Cd applied,8/M2/14 July/daylight/Cd applied,14/M3/20 July/cloudy/Cd applied,29/M4/4 August/daylight/no Cd; plants collected} {
+    % 0.5 cm per day, day 0 = July 6, 2026
+    \foreach \d/\n/\t/\l/\c in {0/M1/July 6/overcast/application day,8/M2/July 14/sunny/application day,14/M3/July 20/sunny/application day,29/M4/August 4/sunny/plants collected} {
       \fill[cblue] ({0.6+\d*0.46},0) circle (2.6pt);
       \node[anchor=south] at ({0.6+\d*0.46},0.1) {\textbf{\n}};
-      \node[anchor=north, align=center] at ({0.6+\d*0.46},-0.1) {\t\\[-1pt]{\scriptsize\color{mute}\l}\\[-2pt]{\scriptsize\color{mute}\c}};
+      \node[anchor=north, align=center] at ({0.6+\d*0.46},-0.1) {\t\\[-1pt]{\small\color{mute}\l}\\[-2pt]{\small\color{mute}\c}};
     }
     \foreach \a/\b/\t in {0/8/8 days,8/14/6 days,14/29/15 days} \node[small, anchor=south] at ({0.6+(\a+\b)*0.23},0.02) {\t};
   \end{scope}

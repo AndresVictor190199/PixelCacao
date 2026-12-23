@@ -17,7 +17,8 @@ How SAM learns:
     purpose so that SAM learns to correct errors.
   - Target: the manual mask (BCE + Dice).
 
-Evaluation: leave-one-plant-out cross-validation. For each plant SAM is
+Evaluation: nested leave-one-tray-out cross-validation. The inner folds
+supply SAM training prompts and tune thresholds. For each outer tray SAM is
 tuned without its photos and these are compared on them:
   v3 | untuned SAM 2 (same prompts) | tuned SAM 2
 with IoU, precision, recall and boundary F (border within <= 3 px of the manual one).
@@ -163,25 +164,37 @@ def prob_to_logits(p):
 
 def v3_oof(items, workers):
     """v3 probability for each labelled photo, from a model that did not see its plant."""
+    if len({it["file"] for it in items}) != len(items):
+        raise ValueError("Duplicate labelled filenames would overwrite fold records")
+    if len({it["plant"] for it in items}) < 3:
+        raise ValueError("Nested validation needs at least three labelled trays")
     samples = {}
     for name, out in h._run_pool(h._sample_job, list(enumerate(items)), workers):
-        if isinstance(out, tuple):
-            samples[name] = out
-        else:
-            print(f"    [!] {name}: {out}")
-    items = [it for it in items if it["file"] in samples]
-    plants = sorted({it["plant"] for it in items})
-    res = {}
-    for plant in plants:
-        m = h.fit_model([samples[it["file"]] for it in items if it["plant"] != plant])
-        for it in items:
-            if it["plant"] != plant:
-                continue
-            img, gt_full, small, gt_small = h.load_pair_small(it["path"], it["manual_mask"])
-            valid = h.valid_area(small)
-            pr, guide, _ = h.predict_prob(m, small, valid)
-            res[it["file"]] = dict(item=it, img=img, gt=gt_full, small=small, gt_small=gt_small,
-                                   valid=valid, pr=pr, guide=guide)
+        if not isinstance(out, tuple):
+            raise ValueError(f"Could not sample {name}: {out}")
+        samples[name] = out
+    records = {}
+    for it in items:
+        img, gt, small, gt_small = h.load_pair_small(it["path"], it["manual_mask"])
+        records[it["file"]] = dict(item=it, img=img, gt=gt, small=small,
+                                   gt_small=gt_small, valid=h.valid_area(small))
+    return crossfit(records, samples), samples
+
+
+def crossfit(records, samples):
+    """Only records in this partition may contribute samples to a fit."""
+    out = {}
+    for plant in sorted({r["item"]["plant"] for r in records.values()}):
+        model = h.fit_model([samples[name] for name, r in records.items()
+                             if r["item"]["plant"] != plant])
+        for name, r in records.items():
+            if r["item"]["plant"] == plant:
+                pr, guide, _ = h.predict_prob(model, r["small"], r["valid"])
+                out[name] = dict(r, pr=pr, guide=guide)
+    return out
+
+
+def calibrate(res):
     # v3 hysteresis thresholds (same as leaf_autolabel_v3)
     best, best_score = (h.C.DEFAULT_HIGH, h.C.DEFAULT_LOW), -1
     for th, tl in h.grid():
@@ -192,11 +205,26 @@ def v3_oof(items, workers):
         sc = tp / max(tp + fp + fn, 1)
         if sc > best_score:
             best, best_score = (th, tl), sc
+    return best
+
+
+def full_prompt(r):
+    return dict(r, pr_full=cv2.resize(r["pr"], r["img"].shape[1::-1],
+                                      interpolation=cv2.INTER_LINEAR))
+
+
+def nested_fold(res, samples, plant):
+    # The outer probabilities were computed without this tray. Recompute
+    # every training prompt without either the outer or its own inner tray.
+    inner = crossfit({k: r for k, r in res.items() if r["item"]["plant"] != plant}, samples)
+    thresholds = calibrate(inner)
+    train = [full_prompt(r) for r in inner.values()]
+    test = []
     for r in res.values():
-        r["v3"] = v3_full_mask(r["pr"], r["guide"], r["valid"], r["img"].shape[:2], best)
-        r["pr_full"] = cv2.resize(r["pr"], (r["img"].shape[1], r["img"].shape[0]),
-                                  interpolation=cv2.INTER_LINEAR)
-    return res, samples, best
+        if r["item"]["plant"] == plant:
+            coarse = v3_full_mask(r["pr"], r["guide"], r["valid"], r["img"].shape[:2], thresholds)
+            test.append(dict(full_prompt(r), v3=coarse))
+    return train, test, thresholds
 
 
 def v3_full_mask(pr, guide, valid, hw, thr):
@@ -423,21 +451,19 @@ def command_train(args):
     print(f"[*] {len(items)} hand-labelled photos (read only)")
 
     print("[*] Step 1/3: out-of-fold coarse v3 mask...")
-    res, samples, thr = v3_oof(items, args.jobs)
-    print(f"    v3 thresholds {thr[0]:.2f}/{thr[1]:.2f}")
+    res, samples = v3_oof(items, args.jobs)
     plants = sorted({r["item"]["plant"] for r in res.values()})
 
     eval_dir = os.path.join(args.output, "cv_evaluation")
     pdir = os.path.join(eval_dir, "panels")
     os.makedirs(pdir, exist_ok=True)
-    print(f"[*] Step 2/3: leave-one-plant-out cross-validation ({len(plants)} folds, "
+    print(f"[*] Step 2/3: nested leave-one-tray-out cross-validation ({len(plants)} folds, "
           f"{args.steps} steps each)...")
     base = build_sam(device).eval()
     totals = {k: np.zeros(7, np.int64) for k in ("v3", "sam_untuned", "sam_tuned")}
-    rows = []
+    rows, fold_thresholds = [], {}
     for plant in plants:
-        train = [r for r in res.values() if r["item"]["plant"] != plant]
-        test = [r for r in res.values() if r["item"]["plant"] == plant]
+        train, test, fold_thresholds[plant] = nested_fold(res, samples, plant)
         model = train_sam(train, device, args.steps, log_prefix=f"[{plant}] ").eval()
         for r in test:
             vfull = cv2.resize(r["valid"].astype(np.uint8), r["gt"].shape[::-1],
@@ -463,9 +489,10 @@ def command_train(args):
                   f"untuned SAM {row['iou_sam_untuned']:.3f} | tuned SAM {row['iou_sam_tuned']:.3f} "
                   f"|| boundary F {row['f_boundary_v3']:.3f} / {row['f_boundary_sam_untuned']:.3f} / "
                   f"{row['f_boundary_sam_tuned']:.3f}", flush=True)
-        del model
+        del model, train, test
         torch.cuda.empty_cache()
 
+    thr = calibrate(res)  # Production only, after all outer predictions are scored.
     summary = {k: summarize(v) for k, v in totals.items()}
     print(f"\n=== Per-plant cross-validation ({len(rows)} photos, full resolution) ===")
     for k, s in summary.items():
@@ -477,12 +504,13 @@ def command_train(args):
         w.writerows(rows)
     with open(os.path.join(eval_dir, "summary.json"), "w") as f:
         json.dump({"methods": summary, "photos": len(rows), "steps": args.steps,
-                   "v3_thresholds": thr}, f, indent=2)
+                   "protocol": "nested_leave_one_tray_out", "pooling": "pixel_counts",
+                   "outer_thresholds_high_low": fold_thresholds, "final_thresholds_high_low": thr}, f, indent=2)
 
     print("[*] Step 3/3: final v3 and SAM with all the labelled photos...")
     v3_model = h.fit_model(list(samples.values()))
     v3_model["t_high"], v3_model["t_low"] = thr
-    model = train_sam(list(res.values()), device, args.steps, log_prefix="[final] ")
+    model = train_sam([full_prompt(r) for r in res.values()], device, args.steps, log_prefix="[final] ")
     import joblib
     joblib.dump(v3_model, os.path.join(args.output, h.C.MODEL_FILENAME), compress=3)
     torch.save({"sam_mask_decoder": model.sam_mask_decoder.state_dict(),

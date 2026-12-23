@@ -39,7 +39,10 @@ STAGES
   E. Deliverables   figures of the extended abstract.
   F. RGB paper      the seven per-pixel severity classifiers (24) -> colour-drift
                     sensitivity and MDC95 (25) -> paired comparison of the classifiers
-                    (26, reads only the tables of 25). 24 and 25 READ the photos, 3-class
+                    (26), one-factor decision-rule analysis (30), image
+                    diagnostics (27), sensitivity checks (28) and
+                    independent point ratings when complete (29).
+                    Scripts 24, 25, 27 and 30 READ the photos, 3-class
                     masks and HGB v2 model of hsv_hgb_v2_classifier/ (produced
                     there by `python autolabel_color_hsv_v2.py all`, not by this
                     runner) and need no cube, mask npz or GPU.
@@ -103,7 +106,12 @@ def build_steps():
 
     steps += [("F", "24_rgb_severity_classifiers.py", []),
               ("F", "25_drift_sensitivity_mdc.py", []),
-              ("F", "26_classifier_comparison.py", [])]
+              ("F", "26_classifier_comparison.py", []),
+              ("F", "30_decision_rule_analysis.py", []),
+              ("F", "27_image_quality.py", []),
+              ("F", "28_rgb_robustness.py", []),
+              ("F", "31_floor_region_check.py", []),
+              ("F", "29_point_validation.py", [])]
     return steps
 
 

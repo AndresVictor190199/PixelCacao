@@ -1,0 +1,41 @@
+factor,cell,rule_a,rule_b,beta_a,beta_b,beta_diff,beta_diff_ci_low,beta_diff_ci_high,beta_trays_b_higher,beta_exposure_a,beta_exposure_b,beta_exposure_diff,beta_exposure_diff_ci_low,beta_exposure_diff_ci_high,beta_exposure_trays_b_higher,q95_a,q95_b,q95_diff,q95_diff_ci_low,q95_diff_ci_high,q95_trays_b_higher
+prior,"CIELAB, nearest centroid",lab_centroid_flat,lab_centroid_prior,0.3829,0.2248,-0.1581,-0.2016,-0.1053,0,0.5733,0.198,-0.3753,-0.4514,-0.2659,0,8.2918,3.5235,-4.7683,-5.3526,-3.933,0
+prior,"CIELAB, shared covariance (LDA)",lab_lda_flat,lab_lda_prior,0.2435,0.1446,-0.0989,-0.1158,-0.0833,0,0.0835,0.0326,-0.0509,-0.0705,-0.0352,0,4.6545,1.98,-2.6745,-3.3905,-1.905,0
+prior,"CIELAB, class covariance (QDA)",lab_qda_flat,lab_qda_prior,0.2562,0.1705,-0.0857,-0.1045,-0.067,0,0.0594,0.0461,-0.0134,-0.0294,-0.0012,2,4.6272,2.9022,-1.725,-2.4822,-0.8393,1
+prior,"CIELAB, 3-component mixture",lab_gmm_flat,lab_gmm_prior,0.2753,0.1613,-0.114,-0.1377,-0.0912,0,0.0552,0.0249,-0.0302,-0.0505,-0.0165,0,4.8695,2.67,-2.1995,-2.8886,-1.2383,1
+prior,"a*b*, nearest centroid",ab_centroid_flat,ab_centroid_prior,0.3473,0.2295,-0.1178,-0.1545,-0.0751,1,0.205,0.1402,-0.0648,-0.0951,-0.0161,1,5.6195,2.2172,-3.4022,-4.6474,-2.0023,0
+prior,"a*b*, shared covariance (LDA)",ab_lda_flat,ab_lda_prior,0.2599,0.1353,-0.1247,-0.151,-0.1007,0,0.0595,0.0515,-0.008,-0.0218,0.0064,3,4.04,1.63,-2.41,-2.9457,-1.7199,0
+prior,"a*b*, class covariance (QDA)",ab_qda_flat,ab_qda_prior,0.2808,0.1551,-0.1257,-0.1531,-0.1013,0,0.094,0.0513,-0.0427,-0.0586,-0.0272,0,4.125,2.1822,-1.9428,-2.3728,-1.2082,1
+prior,"a*b*, 3-component mixture",ab_gmm_flat,ab_gmm_prior,0.2897,0.179,-0.1107,-0.1359,-0.0875,0,0.0613,0.0369,-0.0244,-0.0405,-0.0085,1,4.4545,3.0622,-1.3922,-1.982,-0.5034,1
+lightness L* added,"nearest centroid, equal priors",ab_centroid_flat,lab_centroid_flat,0.3473,0.3829,0.0355,0.0201,0.0507,7,0.205,0.5733,0.3683,0.2846,0.4383,8,5.6195,8.2918,2.6723,1.959,3.3523,8
+lightness L* added,"shared covariance (LDA), equal priors",ab_lda_flat,lab_lda_flat,0.2599,0.2435,-0.0165,-0.0308,-0.0021,2,0.0595,0.0835,0.024,-0.0009,0.0541,6,4.04,4.6545,0.6145,0.1122,1.075,7
+lightness L* added,"class covariance (QDA), equal priors",ab_qda_flat,lab_qda_flat,0.2808,0.2562,-0.0246,-0.0417,-0.0082,2,0.094,0.0594,-0.0346,-0.0634,0.0012,2,4.125,4.6272,0.5023,0.0544,0.925,6
+lightness L* added,"3-component mixture, equal priors",ab_gmm_flat,lab_gmm_flat,0.2897,0.2753,-0.0145,-0.0306,0.0025,2,0.0613,0.0552,-0.0061,-0.0274,0.0168,3,4.4545,4.8695,0.415,-0.0328,0.8546,5
+lightness L* added,"nearest centroid, prior^0.7",ab_centroid_prior,lab_centroid_prior,0.2295,0.2248,-0.0047,-0.0158,0.0093,3,0.1402,0.198,0.0578,0.0306,0.0906,8,2.2172,3.5235,1.3062,0.5276,2.1322,7
+lightness L* added,"shared covariance (LDA), prior^0.7",ab_lda_prior,lab_lda_prior,0.1353,0.1446,0.0093,0.0055,0.0132,8,0.0515,0.0326,-0.0189,-0.0309,-0.0086,1,1.63,1.98,0.35,0.1416,0.576,7
+lightness L* added,"class covariance (QDA), prior^0.7",ab_qda_prior,lab_qda_prior,0.1551,0.1705,0.0153,0.0071,0.0237,7,0.0513,0.0461,-0.0053,-0.0196,0.0111,3,2.1822,2.9022,0.72,0.4022,0.84,8
+lightness L* added,"3-component mixture, prior^0.7",ab_gmm_prior,lab_gmm_prior,0.179,0.1613,-0.0178,-0.0266,-0.0097,0,0.0369,0.0249,-0.012,-0.0161,-0.0081,0,3.0622,2.67,-0.3922,-0.5797,-0.11,1
+class model centroid -> lda,"CIELAB, equal priors",lab_centroid_flat,lab_lda_flat,0.3829,0.2435,-0.1394,-0.1707,-0.1084,0,0.5733,0.0835,-0.4897,-0.5577,-0.3949,0,8.2918,4.6545,-3.6373,-4.52,-2.6044,0
+class model lda -> qda,"CIELAB, equal priors",lab_lda_flat,lab_qda_flat,0.2435,0.2562,0.0127,0.006,0.0198,7,0.0835,0.0594,-0.0241,-0.0352,-0.0124,1,4.6545,4.6272,-0.0272,-0.3188,0.2278,3
+class model qda -> gmm,"CIELAB, equal priors",lab_qda_flat,lab_gmm_flat,0.2562,0.2753,0.0191,0.014,0.0247,8,0.0594,0.0552,-0.0042,-0.0219,0.0098,5,4.6272,4.8695,0.2423,0.0932,0.3933,8
+class model centroid -> lda,"CIELAB, prior^0.7",lab_centroid_prior,lab_lda_prior,0.2248,0.1446,-0.0802,-0.0998,-0.0576,0,0.198,0.0326,-0.1654,-0.1972,-0.1373,0,3.5235,1.98,-1.5435,-2.1346,-1.0445,1
+class model lda -> qda,"CIELAB, prior^0.7",lab_lda_prior,lab_qda_prior,0.1446,0.1705,0.0259,0.0197,0.0319,8,0.0326,0.0461,0.0134,0.0051,0.0217,7,1.98,2.9022,0.9222,0.3721,1.165,8
+class model qda -> gmm,"CIELAB, prior^0.7",lab_qda_prior,lab_gmm_prior,0.1705,0.1613,-0.0092,-0.0166,-0.0011,1,0.0461,0.0249,-0.0211,-0.0362,-0.0097,0,2.9022,2.67,-0.2322,-0.32,0.03,2
+class model centroid -> lda,"a*b*, equal priors",ab_centroid_flat,ab_lda_flat,0.3473,0.2599,-0.0874,-0.1172,-0.0596,0,0.205,0.0595,-0.1455,-0.1725,-0.1174,0,5.6195,4.04,-1.5795,-2.238,-0.975,0
+class model lda -> qda,"a*b*, equal priors",ab_lda_flat,ab_qda_flat,0.2599,0.2808,0.0208,0.0151,0.0276,8,0.0595,0.094,0.0345,0.025,0.045,8,4.04,4.125,0.085,-0.1013,0.2833,4
+class model qda -> gmm,"a*b*, equal priors",ab_qda_flat,ab_gmm_flat,0.2808,0.2897,0.0089,0.006,0.012,8,0.094,0.0613,-0.0328,-0.0407,-0.0241,0,4.125,4.4545,0.3295,0.2182,0.4343,8
+class model centroid -> lda,"a*b*, prior^0.7",ab_centroid_prior,ab_lda_prior,0.2295,0.1353,-0.0942,-0.1166,-0.0725,0,0.1402,0.0515,-0.0887,-0.1097,-0.0735,0,2.2172,1.63,-0.5873,-1.0651,-0.2293,1
+class model lda -> qda,"a*b*, prior^0.7",ab_lda_prior,ab_qda_prior,0.1353,0.1551,0.0198,0.0101,0.032,8,0.0515,0.0513,-0.0002,-0.0055,0.0051,4,1.63,2.1822,0.5522,0.0655,1.172,6
+class model qda -> gmm,"a*b*, prior^0.7",ab_qda_prior,ab_gmm_prior,0.1551,0.179,0.0239,0.0148,0.0342,8,0.0513,0.0369,-0.0144,-0.0214,-0.007,1,2.1822,3.0622,0.88,0.4395,1.1283,8
+M1 rule centroid -> QDA,"M1-referenced, equal priors",m1_centroid_flat,m1_qda_flat,0.446,0.2941,-0.1519,-0.1925,-0.1129,0,0.7056,0.1141,-0.5915,-0.6982,-0.4897,0,9.6385,4.2872,-5.3512,-7.0718,-3.2812,0
+prior,M1-referenced QDA,m1_qda_flat,m1_qda_prior,0.2941,0.2415,-0.0526,-0.0662,-0.0413,0,0.1141,0.093,-0.0211,-0.0459,0.0021,4,4.2872,3.525,-0.7622,-1.335,-0.365,1
+prior,naive Bayes HSV,nb_hsv_flat,nb_hsv_prior,0.2458,0.1625,-0.0834,-0.1012,-0.069,0,0.1695,0.0788,-0.0907,-0.1061,-0.0765,0,5.2267,3.7173,-1.5095,-2.24,-0.9961,1
+one-class alpha 1 % -> 5 %,healthy mixture,one_class_a01,one_class_a05,0.1573,0.2855,0.1281,0.1036,0.1505,8,0.2062,0.4869,0.2807,0.2485,0.3147,8,3.9972,7.3922,3.395,2.8449,4.2635,8
+check,circular hue,hsv_hue_rule,hue_rule_circular,0.2041,0.2005,-0.0036,-0.0059,-0.0018,0,0.0039,0.0038,-0.0,-0.0001,0.0,1,4.1617,4.1,-0.0617,-0.143,-0.005,0
+check,5 mixture components,gaussian_mixture,lab_gmm5_prior,0.1613,0.1631,0.0018,-0.0022,0.0058,4,0.0249,0.0179,-0.0071,-0.0101,-0.0044,0,2.67,2.9523,0.2823,0.0623,0.4995,7
+check,1000 Nystroem components,rbf_svm,rbf_svm_n1000,0.172,nan,nan,nan,nan,nan,0.01,nan,nan,nan,nan,nan,3.4822,3.4973,0.015,-0.0628,0.045,4
+prior,mean of 8 factorial cells,,,nan,nan,-0.1169,-0.135,-0.095,0,nan,nan,-0.0762,-0.0941,-0.0516,0,nan,nan,-2.5643,-3.0411,-2.0084,0
+lightness L* added,mean of 8 factorial cells,,,nan,nan,-0.0022,-0.0095,0.0064,2,nan,nan,0.0467,0.0268,0.07,8,nan,nan,0.7735,0.4986,1.031,8
+class model centroid -> lda,mean of 4 factorial cells,,,nan,nan,-0.1003,-0.1163,-0.0859,0,nan,nan,-0.2223,-0.2481,-0.1987,0,nan,nan,-1.8369,-2.193,-1.4869,0
+class model lda -> qda,mean of 4 factorial cells,,,nan,nan,0.0198,0.0145,0.0249,8,nan,nan,0.0059,0.0037,0.0081,7,nan,nan,0.3831,0.1237,0.5808,7
+class model qda -> gmm,mean of 4 factorial cells,,,nan,nan,0.0107,0.0057,0.0163,8,nan,nan,-0.0181,-0.0249,-0.0124,0,nan,nan,0.3049,0.1558,0.4452,8

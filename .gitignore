@@ -47,5 +47,8 @@ __pycache__/
 
 # Archives and local editor / Claude Code state
 *.zip
+answers_*.rar
+!/docs/paper/manuscript/additional/Additional_file_2.zip
+!/docs/paper/manuscript/additional/Additional_file_3.zip
 .claude/
 .vscode/

@@ -139,7 +139,7 @@ def draw_matrix(ax, order, pairs, names, fs=8):
                                                                     edgecolor="#cccccc", lw=0.6))
             ax.text(j, i - 0.12, f"{r['mdc95_diff']:+.1f}".replace("-", "−"), ha="center", va="center", fontsize=fs,
                     color=S25.INK)
-            ax.text(j, i + 0.24, f"{r['mdc95_trays_higher']}/8", ha="center", va="center", fontsize=fs - 1.8,
+            ax.text(j, i + 0.24, f"{r['mdc95_trays_higher']}/8", ha="center", va="center", fontsize=fs - 0.5,
                     color=S25.INK if resolved else S25.INK2)
     ax.set_xlim(-0.5, n - 1.5)
     ax.set_ylim(n - 0.5, 0.5)

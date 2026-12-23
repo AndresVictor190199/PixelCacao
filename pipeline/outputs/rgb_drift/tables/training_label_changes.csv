@@ -1,4 +1,4 @@
-plant,session,photo,leaf_px,px_changed_by_annotator,px_changed_by_chroma_rule,severity_hue_rule,severity_annotator,severity_refined
+plant,session,photo,leaf_px,px_reconstructed_vs_saved,px_changed_by_chroma_rule,severity_reconstructed,severity_saved,severity_refined
 plant_01,M1,DJI_20260706123639_0002_D.JPG,3298900,4080,95006,8.79,8.79,8.79
 plant_01,M2,DJI_20260714112850_0003_D.JPG,2437125,23933,91385,12.41,13.34,13.34
 plant_01,M3,DJI_20260720110349_0002_D.JPG,2095340,0,61534,11.65,11.65,11.65

@@ -1,0 +1,422 @@
+search,source,uid,year,doi,title,has_abstract
+H1,Europe PMC,PPR:PPR851739,2024,10.1101/2024.05.10.593608,Towards high throughput in-field detection and quantification of wheat foliar diseases with deep learning,True
+H1,Europe PMC,AGR:IND608321593,2024,10.1007/s11119-023-10026-8,Growth monitoring of field-grown onion and garlic by CIE L*a*b* color space and region-based crop segmentation of UAV RGB images,True
+H1,Europe PMC,PPR:PPR586210,2022,10.1101/2022.12.19.520984,Using UAV-Imagery for Leaf Segmentation in Diseased Plants via Mask-Based Data Augmentation and Extension of Leaf-based Phenotyping Parameters,True
+H1,Europe PMC,MED:38786568,2024,10.3390/jimaging10050114,A New Dataset and Comparative Study for Aphid Cluster Detection and Segmentation in Sorghum Fields.,True
+H1,Europe PMC,MED:32854637,2020,10.1186/s12870-020-02584-0,Saving time maintaining reliability: a new method for quantification of Tetranychus urticae damage in Arabidopsis whole rosettes.,True
+H1,Europe PMC,MED:37571726,2023,10.3390/s23156942,The NWRD Dataset: An Open-Source Annotated Segmentation Dataset of Diseased Wheat Crop.,True
+H1,Europe PMC,MED:32903526,2020,10.3389/fpls.2020.01233,Phenotypic Variation of <i>Botrytis cinerea</i> Isolates Is Influenced by Spectral Light Quality.,True
+H1,Europe PMC,MED:18466990,2008,10.1016/j.mimet.2008.03.008,Quantifying fungal infection of plant leaves by digital image analysis using Scion Image software.,True
+H1,Europe PMC,MED:18943631,2007,10.1094/phyto-97-8-0916,A Quantitative Assay Using Mycelial Fragments to Assess Virulence of Mycosphaerella fijiensis.,True
+H1,Europe PMC,AGR:IND44648742,2003,10.1016/s1537-5110(03)00098-9,Fall Armyworm Damaged Maize Plant Identification using Digital Images,True
+H1,Europe PMC,AGR:IND500695276,2013,10.1016/j.compag.2013.07.002,Multiple view image analysis of freefalling U.S. wheat grains for damage assessment,True
+H2,Europe PMC,AGR:IND608793109,2025,,Towards high throughput in-field detection and quantification of wheat foliar diseases using deep learning,True
+H2,Europe PMC,AGR:IND609043174,2025,,Accurate recognition and segmentation of northern corn leaf blight in drone RGB Images: A CycleGAN-augmented YOLOv5-Mobile-Seg lightweight network approach,True
+H2,Europe PMC,MED:40083639,2025,10.1016/j.dib.2025.111394,Towards precision agriculture: A dataset for early detection of corn leaf pests.,True
+H2,Europe PMC,MED:41110995,2025,10.1111/ppl.70588,GreenLeafVI: A FIJI Plugin for High-Throughput Analysis of Leaf Chlorophyll Content.,True
+H2,Europe PMC,PPR:PPR1055862,2025,10.1101/2025.07.24.666635,GreenLeafVI: A FIJI plugin for high-throughput analysis of leaf chlorophyll content,True
+H2,Europe PMC,MED:40648020,2025,10.3390/plants14132011,Deep Learning Models for Detection and Severity Assessment of Cercospora Leaf Spot (&lt;i&gt;Cercospora capsici&lt;/i&gt;) in Chili Peppers Under Natural Conditions.,True
+H2,Europe PMC,PPR:PPR1031253,2025,10.20944/preprints202506.0146.v1,Deep Learning Models for Detection and Severity Assessment of Cercospora Leaf Spot in Chili Peppers Under Natural Environment,True
+H2,Europe PMC,MED:40894513,2025,10.3389/fpls.2025.1625154,Full-time sequence assessment of okra seedling vigor under salt stress based on leaf area and leaf growth rate estimation using the YOLOv11-HSECal instance segmentation model.,True
+A1,Europe PMC,MED:38140474,2023,10.3390/plants12244147,"Side Lighting of Red, Blue and Green Spectral Combinations Altered the Growth, Yield and Quality of Lettuce (<i>Lactuca sativa</i> L. cv. ""Yidali"") in Plant Factory.",True
+A1,Europe PMC,PPR:PPR851739,2024,10.1101/2024.05.10.593608,Towards high throughput in-field detection and quantification of wheat foliar diseases with deep learning,True
+A1,Europe PMC,PPR:PPR896344,2024,10.20944/preprints202408.0999.v1,Visualizing Plant Responses: Novel Insights Possible through Affordable Imaging Techniques in the Greenhouse,True
+A1,Europe PMC,PPR:PPR586210,2022,10.1101/2022.12.19.520984,Using UAV-Imagery for Leaf Segmentation in Diseased Plants via Mask-Based Data Augmentation and Extension of Leaf-based Phenotyping Parameters,True
+A1,Europe PMC,AGR:IND607324156,2021,,"Digital image analysis estimates of biomass, carbon, and nitrogen uptake of winter cereal cover crops",True
+A1,Europe PMC,AGR:IND607833858,2022,10.1016/j.compag.2022.107211,Applying convolutional neural networks for detecting wheat stripe rust transmission centers under complex field conditions using RGB-based high spatial resolution images from UAVs,True
+A1,Europe PMC,PPR:PPR644113,2023,10.1101/2023.04.11.536485,Color traits of soybean conventional and trangenic cultivars are affected by glyphosate concentrations using digital imaging,True
+A1,Europe PMC,MED:33014634,2020,10.1002/aps3.11390,The Plant Pathology Challenge 2020 data set to classify foliar disease of apples.,True
+A1,Europe PMC,MED:33313567,2020,10.34133/2020/9452123,Scoring Cercospora Leaf Spot on Sugar Beet: Comparison of UGV and UAV Phenotyping Systems.,True
+A1,Europe PMC,MED:32903526,2020,10.3389/fpls.2020.01233,Phenotypic Variation of <i>Botrytis cinerea</i> Isolates Is Influenced by Spectral Light Quality.,True
+A1,Europe PMC,AGR:IND605255233,2016,10.1016/j.compag.2016.01.020,Optimal color space selection method for plant/soil segmentation in agriculture,True
+A1,Europe PMC,AGR:IND44681065,2012,10.1016/j.agrformet.2011.09.009,Digital repeat photography for phenological research in forest ecosystems,True
+A1,Europe PMC,MED:18943631,2007,10.1094/phyto-97-8-0916,A Quantitative Assay Using Mycelial Fragments to Assess Virulence of Mycosphaerella fijiensis.,True
+A2,Europe PMC,MED:43145839,2026,10.5423/ppj.oa.05.2026.0072,A High-Throughput Deep Learning Pipeline for Dual-Scale Quantification of Rice Blast Symptoms from Standardized Scanner Images.,True
+A2,Europe PMC,MED:42990968,2026,10.1016/j.dib.2026.113337,FieldMaizeLeaf-8: A real-field early vegetative maize leaf stress image dataset from Bangladesh.,True
+A2,Europe PMC,PPR:PPR1273348,2026,10.21203/rs.3.rs-8819059/v1,A Novel Multi Class Real World Fruit and Leaf Disease Image Dataset for Crop Health Analysis,True
+A2,Europe PMC,MED:42500478,2026,10.3389/fpls.2026.1843877,SPVD-field: a task-oriented multi-task visual dataset for sweet potato virus disease under real field conditions.,True
+A2,Europe PMC,PPR:PPR1171589,2026,10.21203/rs.3.rs-9207865/v1,A Comprehensive Image Dataset of Fruit and Leaf Diseases Across Six Horticultural Crops for Deep Learning Applications,True
+A2,Europe PMC,AGR:IND608793109,2025,,Towards high throughput in-field detection and quantification of wheat foliar diseases using deep learning,True
+A2,Europe PMC,MED:41110995,2025,10.1111/ppl.70588,GreenLeafVI: A FIJI Plugin for High-Throughput Analysis of Leaf Chlorophyll Content.,True
+A2,Europe PMC,PPR:PPR1055862,2025,10.1101/2025.07.24.666635,GreenLeafVI: A FIJI plugin for high-throughput analysis of leaf chlorophyll content,True
+A2,Europe PMC,PPR:PPR1031253,2025,10.20944/preprints202506.0146.v1,Deep Learning Models for Detection and Severity Assessment of Cercospora Leaf Spot in Chili Peppers Under Natural Environment,True
+A2,Europe PMC,MED:40648020,2025,10.3390/plants14132011,Deep Learning Models for Detection and Severity Assessment of Cercospora Leaf Spot (&lt;i&gt;Cercospora capsici&lt;/i&gt;) in Chili Peppers Under Natural Conditions.,True
+A2,Europe PMC,AGR:IND609489650,2026,,Foundation Model‐Assisted Segmentation Enables Robust Field‐Based Severity Estimation: A Case‐Study of Coffee Leaf Rust,True
+A2,Europe PMC,MED:41174145,2025,10.1038/s41598-025-22117-9,IoT integrated CNN framework for automated detection and quantification of rice and potato crop diseases.,True
+E,Europe PMC,MED:41416182,2025,10.1016/j.plaphe.2025.100099,Global rice multiclass segmentation dataset (RiceSEG): comprehensive and diverse high-resolution RGB-annotated images for the development and benchmarking of rice segmentation algorithms.,True
+E,Europe PMC,AGR:IND608321593,2024,10.1007/s11119-023-10026-8,Growth monitoring of field-grown onion and garlic by CIE L*a*b* color space and region-based crop segmentation of UAV RGB images,True
+E,Europe PMC,AGR:IND609389664,2026,,Simulation-to-Reality transfer learning with UAV-based imagery for forest inventory attribute prediction,True
+E,Europe PMC,AGR:IND607659981,2022,10.1016/j.compag.2022.106727,Automated variety trial plot growth and flowering detection for maize and soybean using machine vision,True
+E,Europe PMC,AGR:IND608016202,2023,,Extracting vegetation information from high dynamic range images with shadows: A comparison between deep learning and threshold methods,True
+E,Europe PMC,MED:28344634,2017,10.1186/s13007-017-0168-4,An image analysis pipeline for automated classification of imaging light conditions and for quantification of wheat canopy cover time series in field phenotyping.,True
+E,Europe PMC,MED:29201134,2017,10.1186/s13007-017-0253-8,Multi-feature machine learning model for automatic segmentation of green fractional vegetation cover for high-throughput field phenotyping.,True
+E,Europe PMC,AGR:IND44877364,2012,10.1007/s11119-011-9246-1,Application of day and night digital photographs for estimating maize biophysical characteristics,True
+F,Europe PMC,PPR:PPR1363860,2026,10.20944/preprints202611.1132.v1,Lightweight Pixel-Wise Lesion Segmentation and Severity Estimation of Tobacco Leaf Disease from Close-Up Images: A Group-Aware Benchmark with Robustness Analysis,True
+F,Europe PMC,PPR:PPR1017986,2025,10.1101/2025.05.07.652206,<i>LLS-SevEst - Late leaf spot severity estimator</i>  . A machine learning approach to assessing  <i>Nothopassalora personata</i>  in peanut,True
+F,Europe PMC,MED:42469609,2026,10.1186/s12870-026-09444-3,Comprehensive plant disease classification and severity estimation for sustainable farming via automatic segmentation and multi-scale feature fusion.,True
+F,Europe PMC,MED:43114881,2026,10.1094/pdis-06-26-1261-re,Quantitative Imaging Reveals &lt;i&gt;In Planta&lt;/i&gt; Efficacy of Porphyrin-Based Photodynamic Antibacterials Against &lt;i&gt;Pseudomonas syringae&lt;/i&gt; in Tomato Plants.,True
+F,Europe PMC,MED:43065195,2026,10.1080/10934529.2026.2751694,A predictive intelligence and AI-driven irrigation optimization framework for enhancing crop yield in precision agriculture.,True
+F,Europe PMC,AGR:IND606606351,2019,10.1007/s11119-018-09623-9,Multispectral radiometric monitoring of bacterial blight of coffee,True
+F,Europe PMC,MED:18466990,2008,10.1016/j.mimet.2008.03.008,Quantifying fungal infection of plant leaves by digital image analysis using Scion Image software.,True
+G,Europe PMC,MED:40364753,2025,10.1111/pce.15610,Light Limitation and Foliar Pathogenic Infection Impact Phloem Anatomy and Function in Pinus radiata D. Don.,True
+G,Europe PMC,MED:27348807,2016,10.1371/journal.pone.0157102,Quantifying the Onset and Progression of Plant Senescence by Color Image Analysis for High Throughput Applications.,True
+D,Europe PMC,MED:42571440,2026,10.1016/j.plaphe.2026.100262,LUF-net: A physically informed color calibration method for UAV RGB images based on exposure and irradiance information.,True
+D,Europe PMC,AGR:IND609281173,2025,,High-throughput wheat seedling phenotyping via UAV-based semantic segmentation and ground sample distance driven pixel-to-area mapping,True
+D,Europe PMC,MED:39267072,2024,10.1186/s13007-024-01268-2,GRABSEEDS: extraction of plant organ traits through image analysis.,True
+D,Europe PMC,PPR:PPR896344,2024,10.20944/preprints202408.0999.v1,Visualizing Plant Responses: Novel Insights Possible through Affordable Imaging Techniques in the Greenhouse,True
+D,Europe PMC,MED:37964366,2023,10.1186/s13007-023-01103-0,"Free and open-source software for object detection, size, and colour determination for use in plant phenotyping.",True
+D,Europe PMC,MED:33263916,2021,10.1007/978-1-0716-1201-9_18,Light Drones for Basic In-Field Phenotyping and Precision Farming Applications: RGB Tools Based on Image Analysis.,True
+D,Europe PMC,PPR:PPR614339,2023,10.21203/rs.3.rs-2546630/v1,"Free and open-source software for object detection, size, and colour determination for use in plant phenotyping",True
+D,Europe PMC,MED:29849745,2018,10.1186/s13007-018-0308-5,Land-based crop phenotyping by image analysis: consistent canopy characterization from inconsistent field illumination.,True
+H1,OpenAlex,https://openalex.org/W3080387087,2020,10.1186/s12870-020-02584-0,Saving time maintaining reliability: a new method for quantification of Tetranychus urticae damage in Arabidopsis whole rosettes,True
+H1,OpenAlex,https://openalex.org/W4391656706,2024,10.1016/j.atech.2024.100410,Assessment of paddy leaves disease severity level using image processing technique,True
+H1,OpenAlex,https://openalex.org/W1964010216,2008,10.1016/j.mimet.2008.03.008,Quantifying fungal infection of plant leaves by digital image analysis using Scion Image software,False
+H1,OpenAlex,https://openalex.org/W3184166866,2021,10.1007/s40858-021-00448-y,RGB-based phenotyping of foliar disease severity under controlled conditions,True
+H1,OpenAlex,https://openalex.org/W2092446877,2003,10.1016/s1537-5110(03)00098-9,Fall Armyworm Damaged Maize Plant Identification using Digital Images,False
+H1,OpenAlex,https://openalex.org/W4293242854,2022,10.17762/msea.v71i3s2.346,Soft Computing and Image Processing for Detection and Analysis of Plant Infections,True
+H1,OpenAlex,https://openalex.org/W2997781111,2018,10.33440/j.ijpaa.20190202.51,Improved G-K fuzzy clustering segmentation algorithm for rice damaged-spots infested by Rice Leaf Roller,True
+H1,OpenAlex,https://openalex.org/W7234127891,2018,,"Deep Learning-Based Plant Leaf Disease Detection: A Review of Image Processing, Convolutional Neural Networks, Transfer Learning and Field Applications",True
+H1,OpenAlex,https://openalex.org/W2017518434,2013,10.1016/j.compag.2013.07.002,Multiple view image analysis of freefalling U.S. wheat grains for damage assessment,False
+H1,OpenAlex,https://openalex.org/W4238662231,2018,10.32474/ciacr.2018.05.000214,Determination of Sugar Beet Leaf Spot Disease Level (Cercospora Beticola Sacc.) with Image Processing Technique by Using Drone,True
+H1,OpenAlex,https://openalex.org/W4401371554,2024,10.9756/bijaip/v14i1/bij24010,Automated Detection of Plant Diseases and Pests Using Advanced Image Processing and Neural Networks,True
+H1,OpenAlex,https://openalex.org/W4405240215,2024,10.13031/aea.16080,Diagnostic Method for the Disease Severity of Powdery Mildew in Pepper Leaves Based on Feature Transfer Learning Model,True
+H1,OpenAlex,https://openalex.org/W3095477039,2020,10.1007/978-3-030-62015-8_7,"Search for Damage of the Citrus Miner to the Lemon Leaf, Implementing Artificial Vision Techniques",False
+H1,OpenAlex,https://openalex.org/W2184522598,2013,,Automated Identification of Plant Species from Images of Leaves and Flowers used in the Diagnosis of Arthritis,True
+H1,OpenAlex,https://openalex.org/W2805668621,2018,10.1007/978-981-10-8660-1_55,Optimizing Rice Plant Diseases Recognition in Image Processing and Decision Tree Based Model,False
+H1,OpenAlex,https://openalex.org/W2560397974,2016,10.1016/j.eaef.2016.12.001,Monitoring harvested paddy during combine harvesting using a machine vision-Double lighting system,False
+H1,OpenAlex,https://openalex.org/W4391328033,2024,10.1007/978-3-031-51579-8_33,Combining Digital Image Processing and Machine Learning is Useful for the Early Detection of Salinity and Drought Stresses in Cucumber,False
+H1,OpenAlex,https://openalex.org/W4318819636,2023,10.3390/agriengineering5010018,Using Deep Neural Networks to Evaluate Leafminer Fly Attacks on Tomato Plants,True
+H1,OpenAlex,https://openalex.org/W4396733110,2024,10.3390/jimaging10050114,A New Dataset and Comparative Study for Aphid Cluster Detection and Segmentation in Sorghum Fields,True
+H1,OpenAlex,https://openalex.org/W2948493734,2015,,Feasibility study of diagnosis of some pest-ridden and diseased applesUsing digital image processing,True
+H1,OpenAlex,https://openalex.org/W4385578134,2023,10.3390/s23156942,The NWRD Dataset: An Open-Source Annotated Segmentation Dataset of Diseased Wheat Crop,True
+H1,OpenAlex,https://openalex.org/W3118321269,2021,10.1109/wacv48630.2021.00201,Automatic Quantification of Plant Disease from Field Image Data Using Deep Learning,True
+H1,OpenAlex,https://openalex.org/W7199662443,2024,,A simple algorithm outperforms a machine learning approach for quantifying spittlebug damage in tropical grasses,True
+H1,OpenAlex,https://openalex.org/W4376149110,2023,10.1007/s11119-023-10026-8,Growth monitoring of field-grown onion and garlic by CIE L*a*b* color space and region-based crop segmentation of UAV RGB images,False
+H1,OpenAlex,https://openalex.org/W4391782841,2024,10.1007/978-981-99-9704-6_15,A Novel Fusion Study on Disease Detection in Cotton Plants Using Embedded Approaches of Neural Networks,False
+H1,OpenAlex,https://openalex.org/W4409703637,2023,10.55170/1997-3225-2024-9-4-47-54,HYPERSPECTRAL METHOD FOR ASSESSING THE CONDITION OF PROTECTED SOIL PLANTS,True
+H1,OpenAlex,https://openalex.org/W3186633892,2021,10.1109/icras52289.2021.9476659,Agroindustrial Plant for the Classification of Hass Avocados in Real-Time with ResNet-18 Architecture,True
+H1,OpenAlex,https://openalex.org/W7171612545,2023,10.5281/zenodo.21672927,NUST Wheat Rust Disease Dataset: High Resolution Annotated Multileaf Images for Wheat Stripe Rust Semantic Segmentation,True
+H1,OpenAlex,https://openalex.org/W2061675551,2012,10.1117/12.921419,"Development of a single-channel, three-view imaging system with classification model for defect and damage assessment of freefalling cereal grains",True
+H1,OpenAlex,https://openalex.org/W4391362809,2024,10.3390/agronomy14020306,Supporting Screening of New Plant Protection Products through a Multispectral Photogrammetric Approach Integrated with AI,True
+H1,OpenAlex,https://openalex.org/W3013513741,2020,10.1007/978-981-15-2414-1_58,Industrial Automation: Case Study—Vision Based Live Object Monitoring System,False
+H1,OpenAlex,https://openalex.org/W2020853108,2007,10.1094/phyto-97-8-0916,A Quantitative Assay Using Mycelial Fragments to Assess Virulence of Mycosphaerella fijiensis,True
+H1,OpenAlex,https://openalex.org/W2884552351,2018,10.1109/lra.2018.2856999,Robotics for Sugarcane Cultivation: Analysis of Billet Quality using Computer Vision,True
+H1,OpenAlex,https://openalex.org/W4403991208,2024,10.23977/jipta.2024.070112,PCA-Based Method for Extracting Outer Crop Row Lines,True
+H1,OpenAlex,https://openalex.org/W3048452083,2020,10.3389/fpls.2020.01233,Phenotypic Variation of Botrytis cinerea Isolates Is Influenced by Spectral Light Quality,True
+H1,OpenAlex,https://openalex.org/W3001184358,2019,10.1115/imece2019-12282,Laser Ablation Tomography for 3D Tissue Imaging and Analysis,True
+H1,OpenAlex,https://openalex.org/W4283587898,2022,10.1115/1.4054882,Laser Ablation Tomography for Rapid Three-Dimensional Tissue Imaging and Analysis,True
+H1,OpenAlex,https://openalex.org/W4366278485,2023,10.3390/agriculture13040889,An Intelligent and Precise Agriculture Model in Sustainable Cities Based on Visualized Symptoms,True
+H1,OpenAlex,https://openalex.org/W4391262231,2024,10.3389/fpls.2024.1369791,Editorial: Artificial intelligence-of-things (AIoT) in precision agriculture,True
+H1,OpenAlex,https://openalex.org/W2968403136,2019,10.1049/el.2019.2375,Precision agriculture at the NPL: Associate Editor Mira Naftaly spotlight on precision agriculture and agritech,True
+H1,OpenAlex,https://openalex.org/W2979859050,2018,,"Desarrollo de algoritmos matemáticos para detectar la presencia de bacterias, hongos y plagas, utilizando sistemas de procesamiento de imágenes.",True
+H1,OpenAlex,https://openalex.org/W4225158350,2022,10.1093/af/vfac020,Automation in the fish industry,True
+H1,OpenAlex,https://openalex.org/W2783171635,2018,10.1093/biosci/bix136,The Frontiers of Artificial Intelligence,True
+H1,OpenAlex,https://openalex.org/W2031198605,2009,10.1063/1.3293418,Focus on photonics and biomedical optics,True
+H1,OpenAlex,https://openalex.org/W4310437743,2022,10.7554/elife.80980.sa2,Author response: Defocus Corrected Large Area Cryo-EM (DeCo-LACE) for label-free detection of molecules across entire cell sections,True
+H1,OpenAlex,https://openalex.org/W4313145617,2022,10.7554/elife.80980.sa1,Decision letter: Defocus Corrected Large Area Cryo-EM (DeCo-LACE) for label-free detection of molecules across entire cell sections,True
+H1,OpenAlex,https://openalex.org/W4313187124,2022,10.7554/elife.80980.sa0,Editor's evaluation: Defocus Corrected Large Area Cryo-EM (DeCo-LACE) for label-free detection of molecules across entire cell sections,True
+H1,OpenAlex,https://openalex.org/W4322721822,2023,10.1002/pip.3675,Photovoltaics literature survey (no. 182),True
+H1,OpenAlex,https://openalex.org/W2571224766,2017,10.1063/pt.3.3434,"Focus on biotechnologies, biomedical optics, and microscopy",True
+H2,OpenAlex,https://openalex.org/W4417332749,2025,10.31274/cc-20251215-91,METHODOLOGICAL DEVELOPMENT OF 3D MODEL DATASETS FOR ASSESSING FROGEYE LEAF SPOT SEVERITY IN SOYBEANS,True
+H2,OpenAlex,https://openalex.org/W7117534422,2025,10.5281/zenodo.18090524,Datasets for SALMA: A Machine Learning Tool for Precise Leaf Morphology Measurements of Small Leaves,True
+H2,OpenAlex,https://openalex.org/W4414494646,2025,10.1094/php-06-25-0165-sc,Assessment of Frogeye Leaf Spot Severity in Soybeans Using 3D Imaging Techniques,True
+H2,OpenAlex,https://openalex.org/W4407209600,2025,10.1016/j.compag.2024.109854,Towards high throughput in-field detection and quantification of wheat foliar diseases using deep learning,True
+H2,OpenAlex,https://openalex.org/W4414675211,2025,10.1016/j.eswa.2025.129838,Multi-fruit leaf disease detection and severity assessment using catch fish optimized deep learning model,False
+H2,OpenAlex,https://openalex.org/W4411845124,2025,10.3390/plants14132011,Deep Learning Models for Detection and Severity Assessment of Cercospora Leaf Spot (Cercospora capsici) in Chili Peppers Under Natural Conditions,True
+H2,OpenAlex,https://openalex.org/W4413972168,2025,10.3389/fpls.2025.1625154,Full-time sequence assessment of okra seedling vigor under salt stress based on leaf area and leaf growth rate estimation using the YOLOv11-HSECal instance segmentation model,True
+H2,OpenAlex,https://openalex.org/W4409785710,2025,10.1016/j.compag.2025.110433,Accurate recognition and segmentation of northern corn leaf blight in drone RGB Images: A CycleGAN-augmented YOLOv5-Mobile-Seg lightweight network approach,False
+H2,OpenAlex,https://openalex.org/W7117408433,2025,10.5281/zenodo.18066358,A Deep Learning Approach for Diagnosing Nutrient Deficiencies in Okra Leaves,True
+H2,OpenAlex,https://openalex.org/W4407588917,2025,10.1016/j.dib.2025.111394,Towards precision agriculture: A dataset for early detection of corn leaf pests,True
+H2,OpenAlex,https://openalex.org/W4415708704,2025,10.1109/icesc65114.2025.11212356,AgroChromaBot: Smart Leaf Color-Sensing Robot for Selective Intelligent Pest Management,True
+H2,OpenAlex,https://openalex.org/W4411055202,2025,10.1109/access.2025.3576990,PlantHealthNet: Transformer-Enhanced Hybrid Models for Disease Diagnosis and Severity Estimation in Agriculture,True
+H2,OpenAlex,https://openalex.org/W4415356400,2025,10.1111/ppl.70588,GreenLeafVI: A FIJI Plugin for High‐Throughput Analysis of Leaf Chlorophyll Content,True
+H2,OpenAlex,https://openalex.org/W7108702103,2025,10.5281/zenodo.17343473,"Grapevine Leaves RGB Images of Disease Symptons (Esca, Downy Mildew, Powdery Mildew, and Erineum Mite)",True
+H2,OpenAlex,https://openalex.org/W7107873213,2025,10.17632/f9nxr6745y,Standardized litchi leaf disease image dataset for deep learning applications,True
+H2,OpenAlex,https://openalex.org/W7108698360,2025,10.17632/69s3nh72rr,Sugarcane Disease Image Dataset,True
+H2,OpenAlex,https://openalex.org/W7138871326,2025,10.64091/aticl.2025.000227,Designing a Sustainable Agriculture Platform for Farm Monitoring and Peach Detection Using Advanced Artificial Intelligence Techniques,True
+H2,OpenAlex,https://openalex.org/W4417200296,2025,10.17148/ijarcce.2025.141244,A REVIEW ON A CNN-POWERED MOBILE APPLICATION FOR AUTOMATED CROP DISEASE CLASSIFICATION,True
+H3,OpenAlex,https://openalex.org/W7160381248,2026,10.64026/jssf/2026001,Adaptive K-Means Clustering with Multi Color Space Fusion for Robust Leaf Disease Segmentation and Severity Quantification,True
+H3,OpenAlex,https://openalex.org/W7167480323,2026,10.1109/icbir69932.2026.11584887,Detection of Pomelo Leaf Miner's Eggs Using Image Processing Technique,True
+H3,OpenAlex,https://openalex.org/W7224837732,2026,10.1109/acroset70960.2026.11742390,EfficientNetV2-Driven Disease Segmentation for Grape Leaves Using the AgroVision Field-Acquired Dataset,True
+H3,OpenAlex,https://openalex.org/W7242374832,2026,10.5281/zenodo.24757060,GuavaLeafAtlas: An image dataset for guava leaf disease and pest damage classification in Bangladesh,True
+H3,OpenAlex,https://openalex.org/W7136933286,2026,10.22214/ijraset.2026.78153,Deep Learning Approach for Cotton Plant Disease Identification and Severity Evaluation,True
+H3,OpenAlex,https://openalex.org/W7239406239,2026,10.1109/iccgiv71058.2026.11794652,PSO-Optimized Excess-Green Segmentation with Joint RGB-Threshold Optimization for Soybean Frogeye Leaf Spot Assessment,True
+H3,OpenAlex,https://openalex.org/W7140191521,2026,10.1109/icauc68182.2026.11441273,Deep Computer Vision and Transfer Learning Approach for Multi-Class Mango Leaf Disease Detection and Segmentation,True
+H3,OpenAlex,https://openalex.org/W7167012022,2026,10.1109/ccge67142.2026.11581458,A Lightweight Two-Stage Semantic Segmentation Pipeline for Pitahaya Plant Disease Quantification,True
+H3,OpenAlex,https://openalex.org/W7214661102,2026,10.1007/978-1-0716-5492-7_15,Structural Characterization of Cereal Grains Using Image Processing,False
+H3,OpenAlex,https://openalex.org/W7203706091,2026,10.1016/j.rsci.2026.08.006,RiceDPD-YOLO: An Illumination-Robust Detector for PTZ-Based Automatic Monitoring of Disease- and Pest-Induced Damage in Rice Canopies,True
+H3,OpenAlex,https://openalex.org/W7167787643,2026,10.1016/j.atech.2026.102372,Frequency-aware attention and adaptive routing kolmogorov-Arnold networks for fine-grained pear leaf disease segmentation,True
+H3,OpenAlex,https://openalex.org/W4417483765,2026,10.1142/s1756973726400159,Adaptive Dual-Stage Feature Segmentation and Hierarchical Residual Attention Network for Accurate Corn and Soyabean Leaf Disease Prediction,True
+H3,OpenAlex,https://openalex.org/W7214077605,2026,10.1109/access.2026.3735347,PLUNet: A Vision Sensor-Driven Plant Lesion Segmentation Network Integrating Global Context and Boundary-Ambiguity Refinement,True
+H3,OpenAlex,https://openalex.org/W7162472416,2026,10.21227/83vs-0b86,"""Eight-category leaf disease dataset""",True
+H3,OpenAlex,https://openalex.org/W7168151939,2026,10.17632/jwc8k4997r,TeaLeaf-4: A curated tea leaf image dataset for classification of four leaf conditions,True
+H3,OpenAlex,https://openalex.org/W7162800499,2026,10.17632/w7ytz3twjv,BLADE: Banana Leaf Agricultural Disease Evaluation,True
+H3,OpenAlex,https://openalex.org/W7224660433,2026,10.34219/2078-8320-2026-16-4-46-53,SOFTWARE AND ALGORITHMIC SUPPORT FOR AUTOMATED PHYTOSANITARY MONITORING OF GRAPE LEAVES,True
+H3,OpenAlex,https://openalex.org/W7165549889,2026,10.17632/5v7kwmk5t7,Bangladesh Bean Leaf and Pod Disease Image Dataset for Multi-Class Classification,True
+H3,OpenAlex,https://openalex.org/W7160979498,2026,10.17632/gc5f8dfgrt,Pineapple Leaf Disease Dataset for Deep Learning-Based Classification and Precision Agriculture,True
+H3,OpenAlex,https://openalex.org/W7161300809,2026,10.1016/j.energy.2026.141281,An image-based damage detection system for sealing surfaces of nuclear power valves,False
+H3,OpenAlex,https://openalex.org/W7221108017,2026,10.1007/s40858-026-00845-1,"Deep learning–based computer vision for rapid and accurate quantitative field assessment of powdery mildew severity: model comparison, validation, and agreement with human raters",True
+H3,OpenAlex,https://openalex.org/W7203954200,2026,10.26898/0370-8799-2026-7-10,Early detection of complex stresses in plants using computer visualization,True
+H3,OpenAlex,https://openalex.org/W7221631532,2026,10.17632/z2f3vdc6nh,Grapevine Bunch Images with Powdery Mildew Severity Labels Collected under Field Conditions,True
+H3,OpenAlex,https://openalex.org/W7237365789,2026,10.1007/s44196-026-01691-4,DeepLeafAnalyzer A Hybrid Deep Learning Framework for ROI Optimized Multi Scale Leaf Disease Detection,True
+H3,OpenAlex,https://openalex.org/W7225017686,2026,10.24321/3117.4752.202605,Plant Disease Detection and Classification Using Deep Learning: A Review,True
+H3,OpenAlex,https://openalex.org/W7161635260,2026,10.3389/fpls.2026.1877895,Editorial: Innovative field diagnostics for real-time plant pathogen detection and management,True
+H3,OpenAlex,https://openalex.org/W7204104650,2026,10.3389/fpls.2026.1924539,Editorial: Plant pest and disease model forecasting: enhancing precise and data-driven agricultural practices,True
+H3,OpenAlex,https://openalex.org/W7237221180,2026,10.22214/ijraset.2026.85698,"Patraraksha AI: An Offline-Enabled, Illumination-Adaptive Yolov8 Framework for Crop Disease Detection and Intelligent Treatment Guidance",True
+H3,OpenAlex,https://openalex.org/W7250266172,2026,10.5281/zenodo.25033803,Deep Learning Based Crop Disease Detection for Precise Agriculture,True
+H3,OpenAlex,https://openalex.org/W7163827432,2026,10.6084/m9.figshare.32598987,Diseases_Recognition_of_Harumanis_Mango_Leaf_Pattern_using_Deep_Learning_Model_Source_Code,True
+H3,OpenAlex,https://openalex.org/W7172012721,2026,10.57760/sciencedb.44706,LitchiPestDisease: A Multi-Illumination Public Dataset for Visual Detection of Litchi Fruit Borer Infestation and Litchi Anthracnose,True
+H3,OpenAlex,https://openalex.org/W7149412854,2026,10.1016/j.patcog.2026.113632,ARNet: A visual reasoning framework for recovering traversable areas under anomalies in agriculture,False
+H3,OpenAlex,https://openalex.org/W7221664488,2026,10.9734/bpi/kitsr/v4/8088,Robotic Harvesting of Fruits and Vegetables: From Machine Vision to Intelligent Manipulation in Commercial Horticulture,True
+H3,OpenAlex,https://openalex.org/W7158175124,2026,10.5281/zenodo.19876425,Crop Disease Detection and Treatment Recommendation: Based on Image Classification System,True
+H3,OpenAlex,https://openalex.org/W7233660328,2026,,MODIFIKASI ARSITEKTUR NECK YOLOV5 MENGGUNAKAN CONVOLUTIONAL BLOCK ATTENTION MODULE (CBAM) UNTUK DETEKSI KEMATANGAN STROBERI FRAGARIA X ANANASSA TRISTAR,True
+H3,OpenAlex,https://openalex.org/W7143582801,2026,,"Research and implementation of robotic, digital and A.I. solutions for the management of agricultural and urban green spaces",True
+I,OpenAlex,https://openalex.org/W7212865183,2026,10.64643/ijirt.208448-459,Crop Disease Detection and Severity Estimation Using Machine Learning,True
+I,OpenAlex,https://openalex.org/W7169865322,2026,10.25258/ijddt.16.67s.29,A Multiscale Feature Fusion Framework for Plant Leaf Disease Segmentation,True
+I,OpenAlex,https://openalex.org/W4414778925,2025,10.21203/rs.3.rs-7768279/v1,Automatic estimation of severity level for late blight in images of celery leaves through the firefly algorithm,True
+I,OpenAlex,https://openalex.org/W4413052610,2025,10.1016/j.atech.2025.101281,Hyperspectral imaging-driven deep learning approach: Asymptomatic stage detection and severity grading of tomato yellow leaf curl disease,True
+I,OpenAlex,https://openalex.org/W4409411810,2025,10.3390/agriculture15080833,CEFW-YOLO: A High-Precision Model for Plant Leaf Disease Detection in Natural Environments,True
+I,OpenAlex,https://openalex.org/W7117312688,2026,10.28978/nesciences.261004,Advancing Real‑Time Plant Disease Detection by Using Lightweight Model for Pigeon Pea Crop,True
+I,OpenAlex,https://openalex.org/W7237358665,2026,10.55640/ijaair-v03i11-09,An Intelligent Image Analysis Approach for Early Detection of Potato Diseases Using Machine Learning,True
+I,OpenAlex,https://openalex.org/W7168393419,2026,10.1109/ichms69701.2026.11602401,Multi-Disease Detection and Severity Grading in Guava Leaves Using Deep Learning:: A Real-Time Framework for Precision Agriculture,True
+I,OpenAlex,https://openalex.org/W7171366143,2026,10.5281/zenodo.21618961,Multi-Class Litchi Fruit Disease Detection Using a Novel Hybrid Deep Learning and Image Processing Framework with Explainable Artificial Intelligence,True
+I,OpenAlex,https://openalex.org/W4415215187,2025,10.1002/cpe.70355,Research on Potato Leaf Disease Recognition Method Based on Convolutional Neural Networks,True
+I,OpenAlex,https://openalex.org/W7242404605,2026,10.1109/prai70962.2026.11808977,Diagnostic Attribute-Guided Feature Fusion for Fine-Grained Apple Leaf Disease Recognition,True
+I,OpenAlex,https://openalex.org/W7136912852,2025,10.66135/ijdsai0304p002,APSE-NET: DEEP LEARNING BASED APPLE LEAF DISEASE DETECTION VIA DEGONET AND GSACMNET,True
+I,OpenAlex,https://openalex.org/W7212180283,2026,10.1007/978-3-032-33581-4_25,A SPADE-Net: Spatial Attention and Adaptive Optimization for Robust Tomato Leaf Disease Classification,False
+I,OpenAlex,https://openalex.org/W7237365789,2026,10.1007/s44196-026-01691-4,DeepLeafAnalyzer A Hybrid Deep Learning Framework for ROI Optimized Multi Scale Leaf Disease Detection,True
+I,OpenAlex,https://openalex.org/W7161564123,2026,10.56726/irjmets98188,Deep Learning–Driven Rice Leaf Blast Detection and Severity Classification Using Attention-Enhanced Convolutional Networks,True
+I,OpenAlex,https://openalex.org/W7133528109,2026,10.1007/s13198-026-03168-1,An attention U-Net–enabled precision agriculture pipeline for turmeric disease detection and mapping,False
+I,OpenAlex,https://openalex.org/W4417151374,2025,10.12732/ijam.v38i12s.1379,A HYBRID DEEP LEARNING FRAMEWORK FOR FRUIT DISEASE DETECTION AND CLASSIFICATION,True
+A1,OpenAlex,https://openalex.org/W3184166866,2021,10.1007/s40858-021-00448-y,RGB-based phenotyping of foliar disease severity under controlled conditions,True
+A1,OpenAlex,https://openalex.org/W4320478861,2023,10.1016/j.engappai.2022.105754,AgriDet: Plant Leaf Disease severity classification using agriculture detection framework,False
+A1,OpenAlex,https://openalex.org/W2012061584,1997,10.1111/j.1439-0434.1997.tb00400.x,Quantitative Assessment of Lesion Characteristics and Disease Severity Using Digital Image Processing,True
+A1,OpenAlex,https://openalex.org/W3140838665,2021,10.1016/j.compag.2021.106093,"Digital image analysis estimates of biomass, carbon, and nitrogen uptake of winter cereal cover crops",False
+A1,OpenAlex,https://openalex.org/W4403809610,2024,10.1016/j.isprsjprs.2024.10.007,Bridging real and simulated data for cross-spatial- resolution vegetation segmentation with application to rice crops,False
+A1,OpenAlex,https://openalex.org/W3019648618,2020,10.1002/aps3.11390,The Plant Pathology Challenge 2020 data set to classify foliar disease of apples,True
+A1,OpenAlex,https://openalex.org/W2300198213,2016,10.1016/j.compag.2016.01.020,Optimal color space selection method for plant/soil segmentation in agriculture,False
+A1,OpenAlex,https://openalex.org/W2999317926,2020,10.1117/1.jei.29.1.013004,Crop leaf disease grade identification based on an improved convolutional neural network,True
+A1,OpenAlex,https://openalex.org/W4388658907,2023,10.1007/s13218-023-00815-8,Data Augmentation for Mask-Based Leaf Segmentation of UAV-Images as a Basis to Extract Leaf-Based Phenotyping Parameters,True
+A1,OpenAlex,https://openalex.org/W2999413202,2019,10.1145/3369318.3369321,Research on the Plant Leaf Disease Region Extraction,True
+A1,OpenAlex,https://openalex.org/W2577156755,2014,,Quantification of the Severity of Brown Leaf Spot Disease in Cassava using Image Analysis,True
+A1,OpenAlex,https://openalex.org/W4405240215,2024,10.13031/aea.16080,Diagnostic Method for the Disease Severity of Powdery Mildew in Pepper Leaves Based on Feature Transfer Learning Model,True
+A1,OpenAlex,https://openalex.org/W4385578134,2023,10.3390/s23156942,The NWRD Dataset: An Open-Source Annotated Segmentation Dataset of Diseased Wheat Crop,True
+A1,OpenAlex,https://openalex.org/W4323318403,2023,10.3390/agriculture13030615,Automated Visual Identification of Foliage Chlorosis in Lettuce Grown in Aquaponic Systems,True
+A1,OpenAlex,https://openalex.org/W4403943025,2024,10.1007/978-981-97-8692-3_24,Apple Leaf Disease Segmentation in the Wild: A Multi-task Collaborative Learning Approach,False
+A1,OpenAlex,https://openalex.org/W4389675256,2023,10.3390/plants12244147,"Side Lighting of Red, Blue and Green Spectral Combinations Altered the Growth, Yield and Quality of Lettuce (Lactuca sativa L. cv. “Yidali”) in Plant Factory",True
+A1,OpenAlex,https://openalex.org/W4400647654,2023,10.1109/hnicem60674.2023.10589025,UV-Based Computer Vision System for Early Detection and Segregation of Mango Anthracnose Disease,True
+A1,OpenAlex,https://openalex.org/W4405821378,2024,10.1007/978-3-031-73477-9_1,Enhancing Maize Crop Health: Deep Learning Approach for Disease Detection and Classification Using Leaf Images,False
+A1,OpenAlex,https://openalex.org/W2051247173,2011,10.1145/1980422.1980454,Segmentation and classification of tobacco seedling diseases,True
+A1,OpenAlex,https://openalex.org/W4322003075,2023,10.5194/egusphere-egu23-12407,Monitoring of plant phenological traits in a mixed Mediterranean forest species based on colour vegetation indices,True
+A1,OpenAlex,https://openalex.org/W4365144080,2023,10.1101/2023.04.11.536485,Color traits of soybean conventional and trangenic cultivars are affected by glyphosate concentrations using digital imaging,True
+A1,OpenAlex,https://openalex.org/W7196930497,1998,10.33915/etd.10364,An evaluation of the relative value of spectral and phenological information for tree crown classification of digital images in the Eastern Deciduous Forest.,True
+A1,OpenAlex,https://openalex.org/W3047428650,2020,10.34133/2020/9452123,Scoring Cercospora Leaf Spot on Sugar Beet: Comparison of UGV and UAV Phenotyping Systems,True
+A1,OpenAlex,https://openalex.org/W4200601838,2021,10.1109/scored53546.2021.9652764,Pre-processing Technique using Colour-based Feature Method to Detect Categories of Leaves Disease,True
+A1,OpenAlex,https://openalex.org/W3206629377,2020,,Three dimensional estimation of vegetation moisture content using dual-wavelength terrestrial laser scanning,True
+A1,OpenAlex,https://openalex.org/W3118321269,2021,10.1109/wacv48630.2021.00201,Automatic Quantification of Plant Disease from Field Image Data Using Deep Learning,True
+A1,OpenAlex,https://openalex.org/W4286664797,2022,10.1016/j.compag.2022.107211,Applying convolutional neural networks for detecting wheat stripe rust transmission centers under complex field conditions using RGB-based high spatial resolution images from UAVs,False
+A1,OpenAlex,https://openalex.org/W4401422269,2024,10.1186/s12859-024-05890-8,Adaptive loss-guided multi-stage residual ASPP for lesion segmentation and disease detection in cucumber under complex backgrounds,True
+A1,OpenAlex,https://openalex.org/W7171612545,2023,10.5281/zenodo.21672927,NUST Wheat Rust Disease Dataset: High Resolution Annotated Multileaf Images for Wheat Stripe Rust Semantic Segmentation,True
+A1,OpenAlex,https://openalex.org/W4409703637,2023,10.55170/1997-3225-2024-9-4-47-54,HYPERSPECTRAL METHOD FOR ASSESSING THE CONDITION OF PROTECTED SOIL PLANTS,True
+A1,OpenAlex,https://openalex.org/W4401371554,2024,10.9756/bijaip/v14i1/bij24010,Automated Detection of Plant Diseases and Pests Using Advanced Image Processing and Neural Networks,True
+A1,OpenAlex,https://openalex.org/W4318819636,2023,10.3390/agriengineering5010018,Using Deep Neural Networks to Evaluate Leafminer Fly Attacks on Tomato Plants,True
+A1,OpenAlex,https://openalex.org/W4391782841,2024,10.1007/978-981-99-9704-6_15,A Novel Fusion Study on Disease Detection in Cotton Plants Using Embedded Approaches of Neural Networks,False
+A1,OpenAlex,https://openalex.org/W2107496924,2014,10.1105/tpc.113.121772,On the Fate of Plastid DNA Molecules during Leaf Development: Response to the Golczyk et al. Commentary,True
+A1,OpenAlex,https://openalex.org/W4404685134,2024,10.33540/2563,Advanced plant disease phenotyping methods to track and quantify lettuce downy mildew,True
+A1,OpenAlex,https://openalex.org/W7239348151,2024,10.5281/zenodo.24455347,FRDI Dataset - Focused Rust Disease Images Dataset,True
+A1,OpenAlex,https://openalex.org/W2038927660,2011,10.1016/j.agrformet.2011.09.009,Digital repeat photography for phenological research in forest ecosystems,False
+A1,OpenAlex,https://openalex.org/W2020853108,2007,10.1094/phyto-97-8-0916,A Quantitative Assay Using Mycelial Fragments to Assess Virulence of Mycosphaerella fijiensis,True
+A1,OpenAlex,https://openalex.org/W4366678166,2022,10.1109/iconics56716.2022.10100392,Performance Enhancement in Agriculture Sector Based on Image Processing,True
+A1,OpenAlex,https://openalex.org/W3048452083,2020,10.3389/fpls.2020.01233,Phenotypic Variation of Botrytis cinerea Isolates Is Influenced by Spectral Light Quality,True
+A1,OpenAlex,https://openalex.org/W2503058087,2016,10.1104/pp.16.00592,The quest for understanding phenotypic variation via integrated approaches in the field environment,True
+A1,OpenAlex,https://openalex.org/W10529164,2011,,"Monitoring Forest Dynamics using Time Series of Satellite Image Data in Queensland, Australia",True
+A1,OpenAlex,https://openalex.org/W2005841912,2006,10.2144/000112291,Live-Cell Assay for Simultaneous Monitoring of Expression and Interaction of Proteins,True
+A2,OpenAlex,https://openalex.org/W7213549646,2026,10.1109/mercon71835.2026.11691349,Machine Learning-Based Chlorosis Detection Using RGB Image Analysis and Electrophysiological Sensing,True
+A2,OpenAlex,https://openalex.org/W7202180428,2026,10.2139/ssrn.7267482,Leaf Severity Calculator: A Digital Phytopathometry Automated Mobile Application for Quantification of Foliar Diseases in Barley using RGB Image Segmentation,False
+A2,OpenAlex,https://openalex.org/W7140191521,2026,10.1109/icauc68182.2026.11441273,Deep Computer Vision and Transfer Learning Approach for Multi-Class Mango Leaf Disease Detection and Segmentation,True
+A2,OpenAlex,https://openalex.org/W4415987436,2025,10.32604/jai.2025.070773,Leveraging Segmentation for Potato Plant Disease Severity Estimation and Classification via CBAM-EfficientNetB0 Transfer Learning,True
+A2,OpenAlex,https://openalex.org/W7239406239,2026,10.1109/iccgiv71058.2026.11794652,PSO-Optimized Excess-Green Segmentation with Joint RGB-Threshold Optimization for Soybean Frogeye Leaf Spot Assessment,True
+A2,OpenAlex,https://openalex.org/W7169865322,2026,10.25258/ijddt.16.67s.29,A Multiscale Feature Fusion Framework for Plant Leaf Disease Segmentation,True
+A2,OpenAlex,https://openalex.org/W4413125290,2025,10.4018/979-8-3373-4207-8.ch011,Enhanced Semantic Segmentation for Identifying Plant Leaf Disease: A Deep Learning Approach,True
+A2,OpenAlex,https://openalex.org/W4409785710,2025,10.1016/j.compag.2025.110433,Accurate recognition and segmentation of northern corn leaf blight in drone RGB Images: A CycleGAN-augmented YOLOv5-Mobile-Seg lightweight network approach,False
+A2,OpenAlex,https://openalex.org/W7161477262,2026,10.21227/5rzy-py31,"""Multi-Crop Leaf Disease Dataset""",True
+A2,OpenAlex,https://openalex.org/W7138928160,2026,10.2139/ssrn.6436496,TransUNet-Based Hybrid CNN–Transformer Architecture for Precise Plant Leaf Disease Segmentation and Classification,False
+A2,OpenAlex,https://openalex.org/W7108702103,2025,10.5281/zenodo.17343473,"Grapevine Leaves RGB Images of Disease Symptons (Esca, Downy Mildew, Powdery Mildew, and Erineum Mite)",True
+A2,OpenAlex,https://openalex.org/W7221798300,2026,10.47328/ufvbbt.2026.186,From standard area diagram-aided human assessment to computer vision–assisted severity estimation: a case study of coffee leaf rust,True
+A2,OpenAlex,https://openalex.org/W7224837732,2026,10.1109/acroset70960.2026.11742390,EfficientNetV2-Driven Disease Segmentation for Grape Leaves Using the AgroVision Field-Acquired Dataset,True
+A2,OpenAlex,https://openalex.org/W7167792180,2026,10.21203/rs.3.rs-8819059/v1,A Novel Multi Class Real World Fruit and Leaf Disease Image Dataset for Crop Health Analysis,True
+A2,OpenAlex,https://openalex.org/W7167012022,2026,10.1109/ccge67142.2026.11581458,A Lightweight Two-Stage Semantic Segmentation Pipeline for Pitahaya Plant Disease Quantification,True
+A2,OpenAlex,https://openalex.org/W7143470154,2026,10.21203/rs.3.rs-9207865/v1,A Comprehensive Image Dataset of Fruit and Leaf Diseases Across Six Horticultural Crops for Deep Learning Applications,True
+A2,OpenAlex,https://openalex.org/W7222884549,2026,10.1038/s41531-026-01577-4,"Computer vision, Parkinson’s disease, and the unfinished work of clinical translation",True
+A2,OpenAlex,https://openalex.org/W4417483765,2026,10.1142/s1756973726400159,Adaptive Dual-Stage Feature Segmentation and Hierarchical Residual Attention Network for Accurate Corn and Soyabean Leaf Disease Prediction,True
+A2,OpenAlex,https://openalex.org/W4407209600,2025,10.1016/j.compag.2024.109854,Towards high throughput in-field detection and quantification of wheat foliar diseases using deep learning,True
+A2,OpenAlex,https://openalex.org/W7235906478,2026,10.1145/3856389.3856426,Foreground Auxiliary Supervision and Dynamic Multi-Scale Fusion for Semantic Segmentation of Corn Leaf Disease Lesions,True
+A2,OpenAlex,https://openalex.org/W7117312688,2026,10.28978/nesciences.261004,Advancing Real‑Time Plant Disease Detection by Using Lightweight Model for Pigeon Pea Crop,True
+A2,OpenAlex,https://openalex.org/W7133237730,2026,10.17632/ng85zg4xm4,A Multi-Class Guava (Psidium guajava L.) Leaf Diseases Dataset for Precision Agriculture and AI-Based Crop Health Monitoring.,True
+A2,OpenAlex,https://openalex.org/W7150899838,2026,10.17632/hmkd6nbngr,Corn Leaf Disease Classification Dataset,True
+A2,OpenAlex,https://openalex.org/W7160711501,2026,10.5281/zenodo.20098281,BanSpot: A Field-Acquired Banana Leaf Image Dataset for Leaf Spot Symptom Identification,True
+A2,OpenAlex,https://openalex.org/W7112199065,2025,,Evaluating the Efficacy of Targeted Pesticide Applications and Machine Learning Integration for Precision Turfgrass Management,True
+A2,OpenAlex,https://openalex.org/W7214077605,2026,10.1109/access.2026.3735347,PLUNet: A Vision Sensor-Driven Plant Lesion Segmentation Network Integrating Global Context and Boundary-Ambiguity Refinement,True
+A2,OpenAlex,https://openalex.org/W7221108017,2026,10.1007/s40858-026-00845-1,"Deep learning–based computer vision for rapid and accurate quantitative field assessment of powdery mildew severity: model comparison, validation, and agreement with human raters",True
+A2,OpenAlex,https://openalex.org/W7162248765,2026,10.1111/ppa.70191,Foundation Model‐Assisted Segmentation Enables Robust Field‐Based Severity Estimation: A Case‐Study of Coffee Leaf Rust,True
+A2,OpenAlex,https://openalex.org/W7126193642,2026,10.5281/zenodo.18430184,Zambia Maize Leaf Dataset,True
+A2,OpenAlex,https://openalex.org/W7224660433,2026,10.34219/2078-8320-2026-16-4-46-53,SOFTWARE AND ALGORITHMIC SUPPORT FOR AUTOMATED PHYTOSANITARY MONITORING OF GRAPE LEAVES,True
+A2,OpenAlex,https://openalex.org/W7237358665,2026,10.55640/ijaair-v03i11-09,An Intelligent Image Analysis Approach for Early Detection of Potato Diseases Using Machine Learning,True
+A2,OpenAlex,https://openalex.org/W7162800499,2026,10.17632/w7ytz3twjv,BLADE: Banana Leaf Agricultural Disease Evaluation,True
+A2,OpenAlex,https://openalex.org/W7225041338,2026,10.22214/ijraset.2026.85468,PhytoSense AR: Augmented-Reality Plant Disease Diagnosis Using a Field-Adapted Vision Transformer and Colour-Based Lesion Segmentation,True
+A2,OpenAlex,https://openalex.org/W4407588917,2025,10.1016/j.dib.2025.111394,Towards precision agriculture: A dataset for early detection of corn leaf pests,True
+A2,OpenAlex,https://openalex.org/W7117408433,2025,10.5281/zenodo.18066358,A Deep Learning Approach for Diagnosing Nutrient Deficiencies in Okra Leaves,True
+A2,OpenAlex,https://openalex.org/W7165549889,2026,10.17632/5v7kwmk5t7,Bangladesh Bean Leaf and Pod Disease Image Dataset for Multi-Class Classification,True
+A2,OpenAlex,https://openalex.org/W7167907553,2026,10.1016/j.compag.2026.112161,Active and incremental learning with RAUNet for advancing soil cover monitoring from mobile digital imaging through deep learning,False
+A2,OpenAlex,https://openalex.org/W4415356400,2025,10.1111/ppl.70588,GreenLeafVI: A FIJI Plugin for High‐Throughput Analysis of Leaf Chlorophyll Content,True
+A2,OpenAlex,https://openalex.org/W7165531284,2026,10.21227/rqsx-fv03,"""Image Dataset of Guajillo Chili leaves for visual classification of fungal, bacterial, and viral symptoms under field conditions""",True
+A2,OpenAlex,https://openalex.org/W7163189120,2026,10.47772/ijriss.2026.100500321,Early Detection of Crop Diseases Using Deep Learning Models,True
+A2,OpenAlex,https://openalex.org/W7204692460,2026,10.1016/j.dib.2026.113337,FieldMaizeLeaf-8: A real-field early vegetative maize leaf stress image dataset from Bangladesh,True
+A2,OpenAlex,https://openalex.org/W7131398388,2025,10.1109/bts-i2c67944.2025.11399512,Lightweight YOLOv8 Model for Detecting Downy Mildew on Golden Alisha Melon Leaves,True
+A2,OpenAlex,https://openalex.org/W7212823608,2026,10.17632/94srbmydkw,"An Annotated Image Dataset of Mango, Lychee, and Jackfruit Leaf Diseases from the Chittagong Hill Tracts of Bangladesh",True
+A2,OpenAlex,https://openalex.org/W4417332749,2025,10.31274/cc-20251215-91,METHODOLOGICAL DEVELOPMENT OF 3D MODEL DATASETS FOR ASSESSING FROGEYE LEAF SPOT SEVERITY IN SOYBEANS,True
+A2,OpenAlex,https://openalex.org/W7124140483,2026,10.17632/82vn9k44ky,"Multi-Fruit Leaf Image Dataset: Guava, Jackfruit, Mango, and Olive",True
+A2,OpenAlex,https://openalex.org/W4414494646,2025,10.1094/php-06-25-0165-sc,Assessment of Frogeye Leaf Spot Severity in Soybeans Using 3D Imaging Techniques,True
+A2,OpenAlex,https://openalex.org/W4415215187,2025,10.1002/cpe.70355,Research on Potato Leaf Disease Recognition Method Based on Convolutional Neural Networks,True
+A2,OpenAlex,https://openalex.org/W7214544757,2026,10.6084/m9.figshare.34005402,"AgroVisionBD: A Primary Image Dataset of Healthy and Diseased Banana, Mango, and Papaya Fruits and Leaves from Bangladesh",True
+A2,OpenAlex,https://openalex.org/W4411845124,2025,10.3390/plants14132011,Deep Learning Models for Detection and Severity Assessment of Cercospora Leaf Spot (Cercospora capsici) in Chili Peppers Under Natural Conditions,True
+A2,OpenAlex,https://openalex.org/W7221841108,2026,,Hierarchical Vision Learning for Plant Disease Recognition Under Variable Field Conditions,True
+A2,OpenAlex,https://openalex.org/W7214482656,2026,10.5281/zenodo.22975150,BIOFUSION-YOLO: AN INTELLIGENT DEEP LEARNING FRAMEWORK FOR MORPHOLOGICAL AND COLOR-BASED DETECTION OF NUTRIENT DEFICIENCIES IN BANANA LEAVES,True
+A2,OpenAlex,https://openalex.org/W7168393419,2026,10.1109/ichms69701.2026.11602401,Multi-Disease Detection and Severity Grading in Guava Leaves Using Deep Learning:: A Real-Time Framework for Precision Agriculture,True
+A2,OpenAlex,https://openalex.org/W7203954200,2026,10.26898/0370-8799-2026-7-10,Early detection of complex stresses in plants using computer visualization,True
+A2,OpenAlex,https://openalex.org/W7203738335,2026,10.17632/7wbstnfpjy,Indoor Plant Disease Image Dataset for Classification,True
+A2,OpenAlex,https://openalex.org/W7242404605,2026,10.1109/prai70962.2026.11808977,Diagnostic Attribute-Guided Feature Fusion for Fine-Grained Apple Leaf Disease Recognition,True
+A2,OpenAlex,https://openalex.org/W4415736530,2025,10.1038/s41598-025-22117-9,IoT integrated CNN framework for automated detection and quantification of rice and potato crop diseases,True
+A2,OpenAlex,https://openalex.org/W7237365789,2026,10.1007/s44196-026-01691-4,DeepLeafAnalyzer A Hybrid Deep Learning Framework for ROI Optimized Multi Scale Leaf Disease Detection,True
+A2,OpenAlex,https://openalex.org/W7136933286,2026,10.22214/ijraset.2026.78153,Deep Learning Approach for Cotton Plant Disease Identification and Severity Evaluation,True
+A2,OpenAlex,https://openalex.org/W7240048174,2026,10.1038/s41598-026-80930-2,Multimodal fusion of visual and lesion features for mobile-based severity assessment of rice bacterial leaf blight,True
+A2,OpenAlex,https://openalex.org/W7213329212,2026,10.3390/agriculture16181975,Small-Lesion and Boundary-Aware Mask2Former for Pixel-Level Segmentation and Severity Assessment of Cucumber Target Spot Disease,True
+A2,OpenAlex,https://openalex.org/W7204104650,2026,10.3389/fpls.2026.1924539,Editorial: Plant pest and disease model forecasting: enhancing precise and data-driven agricultural practices,True
+A2,OpenAlex,https://openalex.org/W7131263289,2026,10.17632/rzh99cj2rj,Sugarcane Diseases,True
+A2,OpenAlex,https://openalex.org/W7108698360,2025,10.17632/69s3nh72rr,Sugarcane Disease Image Dataset,True
+A2,OpenAlex,https://openalex.org/W7213899941,2026,10.1016/j.atech.2026.102586,A practical framework for rice bacterial blight severity classification using 3D multispectral sensing,True
+A2,OpenAlex,https://openalex.org/W7241670354,2026,10.5423/ppj.oa.05.2026.0072,A High-Throughput Deep Learning Pipeline for Dual-Scale Quantification of Rice Blast Symptoms from Standardized Scanner Images,True
+A2,OpenAlex,https://openalex.org/W7165543245,2026,10.17632/sjkptpgv79,RiceLeafDisease-BD5: A Field-Collected Five-Class Image Dataset from Bangladesh,True
+A2,OpenAlex,https://openalex.org/W7167976659,2026,10.3389/fpls.2026.1843877,SPVD-field: a task-oriented multi-task visual dataset for sweet potato virus disease under real field conditions,True
+A2,OpenAlex,https://openalex.org/W7140687244,2026,10.1109/uvs66989.2026.11449832,YOLO-Powered UAV Imaging for Precise Detection of Fungal Infections in Palm Trees,True
+A2,OpenAlex,https://openalex.org/W7133125707,2026,10.21227/hq1q-jp43,"""SPVD-Field: A Multi-source, Multi-task Visual Dataset for Sweet Potato Virus Disease under Real Field Conditions""",True
+A2,OpenAlex,https://openalex.org/W7221631532,2026,10.17632/z2f3vdc6nh,Grapevine Bunch Images with Powdery Mildew Severity Labels Collected under Field Conditions,True
+A2,OpenAlex,https://openalex.org/W7221054375,2026,10.17632/hxwjmhr4r8,Pomegranate Fruit Image Dataset for Disease Detection and Severity Identification,True
+A2,OpenAlex,https://openalex.org/W7109988167,2025,10.5338/kjea.2025.44.43,Analysis of Hydroponic Strawberry (Fragaria spp.) Disease and Pest Using Deep Learning under Artificial-Light Vertical Farm Conditions,True
+A2,OpenAlex,https://openalex.org/W4417151374,2025,10.12732/ijam.v38i12s.1379,A HYBRID DEEP LEARNING FRAMEWORK FOR FRUIT DISEASE DETECTION AND CLASSIFICATION,True
+A2,OpenAlex,https://openalex.org/W7165560642,2026,10.17632/4dyy62bvfp,"Kurdistan Watermelon Disease Classification Image Dataset (Halabja, Penjwin, and Sharazur)",True
+A2,OpenAlex,https://openalex.org/W7134821147,2026,10.3389/fneur.2026.1753259,Beyond pressure: intracranial compliance and retinal biomarkers in idiopathic normal pressure hydrocephalus,True
+E,OpenAlex,https://openalex.org/W2978138816,2019,10.1016/j.isprsjprs.2019.09.017,Improving the estimation of fractional vegetation cover from UAV RGB imagery by colour unmixing,False
+E,OpenAlex,https://openalex.org/W1930970760,2015,10.3390/rs70810425,Extracting the Green Fractional Vegetation Cover from Digital Images Using a Shadow-Resistant Algorithm (SHAR-LABFVC),True
+E,OpenAlex,https://openalex.org/W4309085527,2022,10.34133/2022/9803570,SegVeg: Segmenting RGB Images into Green and Senescent Vegetation by Combining Deep and Shallow Methods,True
+E,OpenAlex,https://openalex.org/W2769625730,2017,10.1186/s13007-017-0253-8,Multi-feature machine learning model for automatic segmentation of green fractional vegetation cover for high-throughput field phenotyping,True
+E,OpenAlex,https://openalex.org/W2601082556,2017,10.1186/s13007-017-0168-4,An image analysis pipeline for automated classification of imaging light conditions and for quantification of wheat canopy cover time series in field phenotyping,True
+E,OpenAlex,https://openalex.org/W3135611371,2021,10.3390/rs13051009,A Fixed-Threshold Method for Estimating Fractional Vegetation Cover of Maize under Different Levels of Water Stress,True
+E,OpenAlex,https://openalex.org/W4210269592,2022,10.1109/jstars.2022.3148282,Improving Fractional Vegetation Cover Estimation With Shadow Effects Using High Dynamic Range Images,True
+E,OpenAlex,https://openalex.org/W2086717801,2013,10.1016/j.isprsjprs.2012.11.008,Remote sensing of seasonal variability of fractional vegetation cover and its object-based spatial pattern analysis over mountain areas,False
+E,OpenAlex,https://openalex.org/W7215011738,2026,,Methodological Framework for Developing a UAV Based Dataset to Validate EO Based Fractional Vegetation Cover Estimates,True
+E,OpenAlex,https://openalex.org/W4417438641,2025,10.1109/access.2025.3644179,PCCSegNet—An Attention-Based Encoder–Decoder Network for Determining Green Canopy Cover in Potato Crops Using Visual Imagery,True
+E,OpenAlex,https://openalex.org/W7136057966,2017,10.6084/m9.figshare.4776004,MOESM1 of An image analysis pipeline for automated classification of imaging light conditions and for quantification of wheat canopy cover time series in field phenotyping,True
+E,OpenAlex,https://openalex.org/W4413744282,2025,10.1016/j.isprsjprs.2025.08.017,An automated method for estimating fractional vegetation cover from camera-based field measurements: Saturation-adaptive threshold for ExG (SATE),False
+E,OpenAlex,https://openalex.org/W4376149110,2023,10.1007/s11119-023-10026-8,Growth monitoring of field-grown onion and garlic by CIE L*a*b* color space and region-based crop segmentation of UAV RGB images,False
+E,OpenAlex,https://openalex.org/W4413996392,2025,10.1016/j.plaphe.2025.100099,Global rice multiclass segmentation dataset (RiceSEG): comprehensive and diverse high-resolution RGB-annotated images for the development and benchmarking of rice segmentation algorithms,True
+E,OpenAlex,https://openalex.org/W2575727706,2013,10.18174/257602,Coupled canopy-atmosphere modelling for radiance-based estimation of vegetation properties,True
+E,OpenAlex,https://openalex.org/W7222954199,2026,10.22541/essoar.15010651/v1,"Segmenting Crop Residue, Canopy, and Soil in Field Images: An Open Dataset and the Stover Tool",True
+E,OpenAlex,https://openalex.org/W2949053121,2019,10.5194/isprs-archives-xlii-2-w13-619-2019,ESTIMATING CROP DENSITY FROM MULTI-SPECTRAL UAV IMAGERY IN MAIZE CROP,True
+E,OpenAlex,https://openalex.org/W4403786267,2024,10.48550/arxiv.2409.15487,AgriNeRF: Neural Radiance Fields for Agriculture in Challenging Lighting Conditions,True
+E,OpenAlex,https://openalex.org/W3134283863,2021,10.1016/j.inpa.2021.02.005,A survey of high resolution image processing techniques for cereal crop growth monitoring,True
+E,OpenAlex,https://openalex.org/W2034746862,2008,10.1080/01431160802226018,Radiometric signature and spatial variability of the vegetation coverage of a boreal forest,True
+E,OpenAlex,https://openalex.org/W3166949741,2019,,Change Detection in Complex Vegetation Communities,True
+E,OpenAlex,https://openalex.org/W7210287474,2026,10.1016/j.compag.2026.112403,Adaptive feature learning and wavelet preservation for forest canopy mapping from UAV imagery,False
+E,OpenAlex,https://openalex.org/W4361256017,2023,10.1016/j.compag.2023.107805,Extracting vegetation information from high dynamic range images with shadows: A comparison between deep learning and threshold methods,False
+E,OpenAlex,https://openalex.org/W7155696826,2025,10.12133/j.smartag.sa202509029,Robust UAV-Based Method for Peanut Plant Height Estimation Using Bare-Soil Invariant Constraints,True
+E,OpenAlex,https://openalex.org/W4210823579,2022,10.1016/j.compag.2022.106727,Automated variety trial plot growth and flowering detection for maize and soybean using machine vision,True
+E,OpenAlex,https://openalex.org/W7135220501,2026,10.5194/egusphere-egu26-3144,Assessing the effect of different ground sampling distances for drone-based mapping of fractional cover: a case study from a vineyard field in Northern Greece,True
+E,OpenAlex,https://openalex.org/W2056399297,2011,10.1007/s11119-011-9246-1,Application of day and night digital photographs for estimating maize biophysical characteristics,False
+E,OpenAlex,https://openalex.org/W7113559843,2025,,Aplicación de las nuevas tecnologías para la gestión del riego de precisión,True
+E,OpenAlex,https://openalex.org/W2137638313,2007,10.2111/05-224r2.1,Spatial Patterns of Pinyon–Juniper Woodland Expansion in Central Nevada,False
+E,OpenAlex,https://openalex.org/W2800578912,2017,,UAS remote sensing efforts for Myrtle rust management,True
+E,OpenAlex,https://openalex.org/W4404364725,2024,10.1007/s10980-024-01983-0,Quantifying rangeland fractional cover in the Northern Great Basin sagebrush steppe communities using high-resolution unoccupied aerial systems (UAS) imagery,True
+E,OpenAlex,https://openalex.org/W7118003346,2026,10.1093/biolinnean/blaf138,The influence of environmental factors on dorsal coloration patterns in a neotropical tree frog,True
+E,OpenAlex,https://openalex.org/W2041061264,2012,10.1109/rsete.2012.6260678,Remote Sensed Mountain Forest FVC and Its Seasonal Variability Analysis,True
+E,OpenAlex,https://openalex.org/W2597724089,2016,10.53846/goediss-5774,Integrating Remote Sensing Techniques into Forest Monitoring: Selected Topics with a Focus on Thermal Remote Sensing,True
+E,OpenAlex,https://openalex.org/W4395090025,2003,10.14264/106470,A methodology for scaling biophysical models,True
+E,OpenAlex,https://openalex.org/W7135413260,2026,10.5194/egusphere-egu26-19442,Estimating urban albedo and emissivity from street view imagery,True
+E,OpenAlex,https://openalex.org/W4417080930,2025,10.1016/j.compag.2025.111262,Simulation-to-Reality transfer learning with UAV-based imagery for forest inventory attribute prediction,False
+E,OpenAlex,https://openalex.org/W2972934384,2017,,"Eastern Redcedar Encroachment Dynamics and Fuel Loading in the North-central Cross Timbers of Oklahoma, Usa.",True
+E,OpenAlex,https://openalex.org/W7128684177,2026,10.48538/lpb-2026-0005,Określenie defoliacji świerka pospolitego na podstawie zobrazowań lotniczych pozyskanych przy pomocy bezzałogowego statku powietrznego,True
+E,OpenAlex,https://openalex.org/W3083927200,2020,10.22034/gp.2020.10794,محاسبه دمای سطح زمین و استخراج جزایر حرارتی با استفاده از تصاویر ماهوارهای لندست8 و الگوریتم پنجره مجزا در شهر ارومیه,True
+E,OpenAlex,https://openalex.org/W4410378378,2025,10.3389/feart.2025.1605571,"Editorial: Monitoring, early warning, and mitigation of natural and engineered slopes – volume IV",True
+F,OpenAlex,https://openalex.org/W1964010216,2008,10.1016/j.mimet.2008.03.008,Quantifying fungal infection of plant leaves by digital image analysis using Scion Image software,False
+F,OpenAlex,https://openalex.org/W3162742890,2021,10.48175/ijarsct-1147,Light Intensity Adjustment and Severity Estimation for the Generic Disease of Tomato Plants,True
+F,OpenAlex,https://openalex.org/W3138220998,2021,10.1088/1755-1315/694/1/012043,Quantitative assessment of mosaic disease severity based on digital image processing,True
+F,OpenAlex,https://openalex.org/W7225782343,2026,10.20944/preprints202611.1132.v1,Lightweight Pixel-Wise Lesion Segmentation and Severity Estimation of Tobacco Leaf Disease from Close-Up Images: A Group-Aware Benchmark with Robustness Analysis,True
+F,OpenAlex,https://openalex.org/W7169518690,2026,10.1186/s12870-026-09444-3,Comprehensive plant disease classification and severity estimation for sustainable farming via automatic segmentation and multi-scale feature fusion,True
+F,OpenAlex,https://openalex.org/W4414778925,2025,10.21203/rs.3.rs-7768279/v1,Automatic estimation of severity level for late blight in images of celery leaves through the firefly algorithm,True
+F,OpenAlex,https://openalex.org/W2947751455,2017,,Development of a Severity Calculator of a Sweet Pepper Cercospora Leaf Spot Disease Through Digital Image using Marker-Controlled Watershed and Contour Finding Algorithm,True
+F,OpenAlex,https://openalex.org/W7126231290,2026,10.1007/978-3-032-14038-8_1,Enhanced Segmentation-Driven Deep Learning for Rice Bacterial Leaf Blight Severity Analysis,False
+F,OpenAlex,https://openalex.org/W7125939547,2025,10.1109/icmnwc66779.2025.11354413,IoT-Integrated Multi-Modal Deep Learning for Accurate Plant Leaf Disease Detection,True
+F,OpenAlex,https://openalex.org/W7241985183,2026,10.1094/pdis-06-26-1261-re,Quantitative Imaging Reveals In Planta Efficacy of Porphyrin-Based Photodynamic Antibacterials Against Pseudomonas syringae in Tomato Plants,True
+F,OpenAlex,https://openalex.org/W7162018503,2026,10.17632/sjmy6k24d6,Sri Lankan Tea Leaf Dataset,True
+F,OpenAlex,https://openalex.org/W4394963402,2024,10.53846/goediss-10336,Sensing and automatic scoring of sugar-beet fields by using UAV-imagery systems for disease quantification,True
+F,OpenAlex,https://openalex.org/W4402498069,2024,10.3389/fpls.2024.1414324,CFIHL: a variety of chlorophyll a fluorescence transient image datasets of hydroponic lettuce,True
+F,OpenAlex,https://openalex.org/W7196961907,2026,10.18174/720040,Intelligent Crop Protection,True
+F,OpenAlex,https://openalex.org/W4410267409,2025,10.1101/2025.05.07.652206,LLS-SevEst - Late leaf spot severity estimator. A machine learning approach to assessing Nothopassalora personata in peanut,True
+F,OpenAlex,https://openalex.org/W7171366143,2026,10.5281/zenodo.21618961,Multi-Class Litchi Fruit Disease Detection Using a Novel Hybrid Deep Learning and Image Processing Framework with Explainable Artificial Intelligence,True
+F,OpenAlex,https://openalex.org/W7172382681,2026,10.1109/icdca69396.2026.11620221,ResMobNet-Based Cotton Leaf Disease Identification with Attention-Guided Localization and Severity Assessment,True
+F,OpenAlex,https://openalex.org/W2103821071,2006,10.2478/s11535-006-0020-8,Identification of powdery mildew (Erysiphe graminis sp. tritici) and take-all disease (Gaeumannomyces graminis sp. tritici) in wheat (Triticum aestivum L.) by means of leaf reflectance measurements,True
+F,OpenAlex,https://openalex.org/W7136933286,2026,10.22214/ijraset.2026.78153,Deep Learning Approach for Cotton Plant Disease Identification and Severity Evaluation,True
+F,OpenAlex,https://openalex.org/W7237336108,2026,10.1080/10934529.2026.2751694,A predictive intelligence and AI-driven irrigation optimization framework for enhancing crop yield in precision agriculture,True
+F,OpenAlex,https://openalex.org/W4321611112,2023,10.1007/s13313-023-00907-x,"Pucciniastrum minimum is the causal agent of blueberry leaf rust on different Vaccinium species in Hawke’s Bay, New Zealand",True
+F,OpenAlex,https://openalex.org/W7161564123,2026,10.56726/irjmets98188,Deep Learning–Driven Rice Leaf Blast Detection and Severity Classification Using Attention-Enhanced Convolutional Networks,True
+F,OpenAlex,https://openalex.org/W7117450865,2025,10.1111/jph.70211,Optimal Prediction and Prevention of Active Fruit Plant Disease Monitoring Using a Deep Learning Recommendation System for Smart Agriculture,True
+F,OpenAlex,https://openalex.org/W7204104650,2026,10.3389/fpls.2026.1924539,Editorial: Plant pest and disease model forecasting: enhancing precise and data-driven agricultural practices,True
+F,OpenAlex,https://openalex.org/W2905352074,2018,10.1007/s11119-018-09623-9,Multispectral radiometric monitoring of bacterial blight of coffee,False
+F,OpenAlex,https://openalex.org/W7128697035,2025,10.1109/gitcon65266.2025.11377283,Optimized Deep Learning Architecture for Maize Disease Detection Using Efficient Channel Attention and Transfer Learning,True
+F,OpenAlex,https://openalex.org/W1970857888,2013,10.1007/s13238-013-0009-9,Colonization process of Arabidopsis thaliana roots by a green fluorescent protein-tagged isolate of Verticillium dahliae,True
+F,OpenAlex,https://openalex.org/W4404516936,2024,10.1097/wno.0000000000002283,How Advancements in AI Can Help Improve Neuro-Ophthalmologic Diagnostic Clarity,True
+G,OpenAlex,https://openalex.org/W3010125868,2020,10.3390/agriengineering2010009,Assessment of RGB Vegetation Indices to Estimate Chlorophyll Content in Sugar Beet Leaves in the Final Cultivation Stage,True
+G,OpenAlex,https://openalex.org/W2063102185,2014,10.1002/col.21934,Dichromatism causes color variations in leaves and spices,True
+G,OpenAlex,https://openalex.org/W2467572358,2016,10.1371/journal.pone.0157102,Quantifying the Onset and Progression of Plant Senescence by Color Image Analysis for High Throughput Applications,True
+G,OpenAlex,https://openalex.org/W4409357064,2024,10.1109/metroagrifor63043.2024.10948768,Performance Assessment of Machine Learning Algorithms for Yellow Rust Wheat Disease Classification with UAV RGB Images,True
+G,OpenAlex,https://openalex.org/W4411584201,2025,10.1109/ickecs65700.2025.11035743,Plant Leaf Disease Detection Using Machine Learning Models,True
+G,OpenAlex,https://openalex.org/W3134004077,2021,10.5194/egusphere-egu21-15181,High-resolution color variations of Weichselian loess-palaeosol sequences in the Dnieper River basin (Ukraine),True
+G,OpenAlex,https://openalex.org/W2138696814,2014,10.1186/1746-4811-10-36,Estimating rice chlorophyll content and leaf nitrogen concentration with a digital still color camera under natural light,True
+G,OpenAlex,https://openalex.org/W4410376964,2025,10.1111/pce.15610,Light Limitation and Foliar Pathogenic Infection Impact Phloem Anatomy and Function in Pinus radiata D. Don,True
+G,OpenAlex,https://openalex.org/W4380680090,2023,10.56726/irjmets42160,PESTIFY: AN ANDROID APP FOR AUTOMATED PLANT DISEASE DIAGNOSIS VIA IMAGE PROCESSING AND CONVOLUTIONAL NEURAL NETWORKS,True
+G,OpenAlex,https://openalex.org/W2080548031,2012,10.1109/bmei.2012.6512945,"Image analysis application to determine variations in shape, size and color of biological structures: Determination of changes in size and color of the fruit of Solanum sp. in the process of maturation",True
+G,OpenAlex,https://openalex.org/W2048387680,1996,10.1006/jaer.1996.0020,Evaluation of Colour Representations for Maize Images,False
+G,OpenAlex,https://openalex.org/W2897013785,2018,10.1017/s1479262118000291,Systematic establishment of colour descriptor states through image-based phenotyping,True
+G,OpenAlex,https://openalex.org/W2048956901,2012,10.4028/www.scientific.net/amr.465.91,Electrochromic Properties of the Multicolored Polyaniline Nanofilms,True
+G,OpenAlex,https://openalex.org/W4365396831,2023,10.2991/978-94-6463-130-2_14,Approach Toward Natural Dyes for Coloring Songket Ikat Woven Using Hanjuang (Cordyline fruticosa) Extract,True
+G,OpenAlex,https://openalex.org/W4388229915,2023,10.1007/s00265-023-03394-8,Intraspecific color diversity and camouflage associated with ontogeny in an insular land crab,False
+G,OpenAlex,https://openalex.org/W7154150934,2026,10.1594/pangaea.993515,Image–based flower color cover data from restored grasslands and reference sites in Germany,True
+G,OpenAlex,https://openalex.org/W2125027367,2009,10.1007/s10661-009-1233-x,"Semiquantitative color profiling of soils over a land degradation gradient in Sakaerat, Thailand",False
+G,OpenAlex,https://openalex.org/W3190745323,2019,,Sugarcane Yield Estimation by UAV Photogrammetry Survey,True
+G,OpenAlex,https://openalex.org/W4394963402,2024,10.53846/goediss-10336,Sensing and automatic scoring of sugar-beet fields by using UAV-imagery systems for disease quantification,True
+G,OpenAlex,https://openalex.org/W4239114307,2019,10.35940/ijrte.b1014.0782s719,Identification of Chrysanthemum Flower Based on Color and Flower Form using Sobel Edge and Artificial Neural Network,True
+G,OpenAlex,https://openalex.org/W2810453071,2015,,Investigation of factors that influence coloration in polycarbonate based compounded plastics,True
+G,OpenAlex,https://openalex.org/W2146188189,2009,10.1093/pcp/pcp161,Frontiers of Research on Organelle Differentiation,True
+G,OpenAlex,https://openalex.org/W1513425836,2012,10.1201/b11878,Color in Food: Technological and Psychophysical Aspects,True
+G,OpenAlex,https://openalex.org/W4322752970,2022,10.7554/elife.80984.sa1,Decision letter: The circadian clock controls temporal and spatial patterns of floral development in sunflower,True
+G,OpenAlex,https://openalex.org/W4322707390,2022,10.7554/elife.80984.sa2,Author response: The circadian clock controls temporal and spatial patterns of floral development in sunflower,True
+G,OpenAlex,https://openalex.org/W4322707330,2022,10.7554/elife.80984.sa0,Editor's evaluation: The circadian clock controls temporal and spatial patterns of floral development in sunflower,True
+B,OpenAlex,https://openalex.org/W7222884549,2026,10.1038/s41531-026-01577-4,"Computer vision, Parkinson’s disease, and the unfinished work of clinical translation",True
+B,OpenAlex,https://openalex.org/W7167079996,2026,10.1088/2515-7620/ae85e2,Canopy-normalized UAV measurement of fungicide efficacy in wheat rust: revealing treatment-induced bias in disease observability,True
+C,OpenAlex,https://openalex.org/W3033619965,2020,,Estudio de los efectos de los extractos de punica granatum y theobroma cacao sobre un modelo de fotocarcinogénesis en ratones SKH-1,True
+C,OpenAlex,https://openalex.org/W7216681146,2023,,Penggunaan Aplikasi Berbasis Visi Komputer dalam Diagnosis dan Monitoring Tingkat Keparahan Penyakit Busuk Buah Kakao (Phytophthora palmivora) Pada Dua Jenis Klon yang Berbeda di Kabupaten Gowa = Use of Computer Vision-Based Applications in Diagnosis and Monitoring the Severity of Cocoa Pod Rot Disease (Phytophthora palmivora) in Two Different Types of Clones in Gowa Regency,True
+D,OpenAlex,https://openalex.org/W4316654905,2022,10.14397/jals.2022.56.6.1,"Evaluation of Leaf Area, Canopy Coverage Light Interception, and Exposure Setting in Wheat Using RGB Color Vegetation Indices",True
+D,OpenAlex,https://openalex.org/W2803767135,2018,10.1186/s13007-018-0308-5,Land-based crop phenotyping by image analysis: consistent canopy characterization from inconsistent field illumination,True
+D,OpenAlex,https://openalex.org/W2994745136,2019,10.3390/rs11243001,Color Calibration of Proximal Sensing RGB Images of Oilseed Rape Canopy via Deep Learning Combined with K-Means Algorithm,True
+D,OpenAlex,https://openalex.org/W7203602248,2026,10.15482/usda.adc/32050500,Data from: Proxima Green: RGB Color Metrics for Turfgrass Phenotyping in Controlled Conditions,True
+D,OpenAlex,https://openalex.org/W3108766424,2020,10.1007/978-1-0716-1201-9_18,Light Drones for Basic In-Field Phenotyping and Precision Farming Applications: RGB Tools Based on Image Analysis,False
+D,OpenAlex,https://openalex.org/W7170032709,2026,10.1016/j.plaphe.2026.100262,LUF-net: A physically informed color calibration method for UAV RGB images based on exposure and irradiance information,True
+D,OpenAlex,https://openalex.org/W2367782609,2010,,Image processing methods to determine the fractional vegetation cover of winter wheat using digital camera,True
+D,OpenAlex,https://openalex.org/W4296312579,2022,10.1016/j.patcog.2022.109021,Self-Supervised Leaf Segmentation under Complex Lighting Conditions,False
+D,OpenAlex,https://openalex.org/W4402481775,2024,10.1186/s13007-024-01268-2,GRABSEEDS: extraction of plant organ traits through image analysis,True
+D,OpenAlex,https://openalex.org/W4388680545,2023,10.1186/s13007-023-01103-0,"Free and open-source software for object detection, size, and colour determination for use in plant phenotyping",True
+D,OpenAlex,https://openalex.org/W4413209601,2025,10.1016/j.compag.2025.110819,High-throughput wheat seedling phenotyping via UAV-based semantic segmentation and ground sample distance driven pixel-to-area mapping,True
+D,OpenAlex,https://openalex.org/W2885557185,2018,10.13031/aim.201801117,RPi Macro Camera: An Inexpensive and Handheld Camera Based on the Raspberry Pi Computer for Plant Phenotype Studies,True
+D,OpenAlex,https://openalex.org/W4393650774,2021,10.5281/zenodo.4421753,Quantitative dissection of color patterning in the foliar ornamental Coleus reveals underlying features driving aesthetic value,True
+D,OpenAlex,https://openalex.org/W4400968273,2024,10.2139/ssrn.4893847,Machine Learning-Based Estimation of Growth Parameters and Total Phenolic Contents for Different Lettuce Cultivars Using RGB Images,False
+D,OpenAlex,https://openalex.org/W2606737816,2017,10.1186/s13007-017-0174-6,A nondestructive method to estimate the chlorophyll content of Arabidopsis seedlings,True

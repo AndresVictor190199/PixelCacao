@@ -1,0 +1,15 @@
+method,strip,q95,q95_script25
+hsv_hue_rule,upper,4.379500,4.162000
+hsv_hue_rule,lower,4.554500,4.162000
+cielab_centroid,upper,8.140000,8.292000
+cielab_centroid,lower,8.328500,8.292000
+ycbcr_centroid,upper,7.657250,7.430000
+ycbcr_centroid,lower,8.232250,7.430000
+gaussian_mixture,upper,2.820000,2.670000
+gaussian_mixture,lower,2.896250,2.670000
+rbf_svm,upper,3.639500,3.482000
+rbf_svm,lower,3.764500,3.482000
+hgb_v2,upper,3.846750,3.722000
+hgb_v2,lower,4.017250,3.722000
+m1_centroid,upper,9.612250,9.638000
+m1_centroid,lower,9.782500,9.638000

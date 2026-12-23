@@ -11,6 +11,11 @@ opencv-python==5.0.0.93
 tifffile==2026.7.31
 pillow==12.2.0
 
+# Stage F and the archived RGB classifier (Python 3.14).
+scikit-learn==1.8.0
+joblib==1.5.3
+rasterio==1.5.2
+
 # SAM2 (mask method "sam2", scripts 12 and 22). torch must be the CUDA build that
 # matches your GPU; for an RTX 50xx (Blackwell) that is cu128:
 #   pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128
